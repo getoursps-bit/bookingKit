@@ -53,7 +53,8 @@ export async function seed(db: Queryable, structure: SeedData = data): Promise<v
     LOCALES.map((locale) => [locale, named(CONTENT[locale] as Content, brandName(locale))]),
   ) as Record<Locale, Content>;
   const main = text[DEFAULT_LOCALE];
-  const others = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
+  // Typed as every language, so a site with one language does not narrow it to nothing.
+  const others: Locale[] = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
   const field = (entity: string, key: string, name: string): string => {
     const value = main[entity]?.[key]?.[name];
     if (value === undefined) throw new Error(`languages/${DEFAULT_LOCALE}/content.json has no ${entity}.${key}.${name}`);

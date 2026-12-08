@@ -894,3 +894,18 @@ ends, and the second step stays.
   `pnpm kit update` brings this in, for the new columns and the template.
 - No "change password" screen for a logged-in owner; the reset is the only
   way from the owner side.
+
+## A site with one language (2026-12-08)
+
+What: the first client with a single language (Arabic only, made with
+`pnpm kit new`) did not type-check. `db/seed/seed.ts` filtered the other
+languages with `locale !== DEFAULT_LOCALE`, which TypeScript narrows to an
+empty type when there is only one language; it is now typed as `Locale[]`.
+The home page read the opening status with the Hebrew locale named in the
+code; it now uses the default language.
+
+Verified: lint, typecheck and the unit tests for the default client, and the
+typecheck of the Arabic-only client project.
+
+Not done: no test client has a single language yet, so CI would not catch a
+return of this; a `client.single.json` fixture belongs in the CI matrix.
