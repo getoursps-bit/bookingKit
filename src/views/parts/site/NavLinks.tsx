@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { serviceIcon } from "@/brand";
 import { Icon, type IconName } from "@/views/parts/ui/Icon";
 import { useI18n } from "@/i18n/client";
 import { splitLocale } from "@/i18n/locales";
@@ -17,7 +18,7 @@ export const TOP_LINKS: { href: string; key: MessageKey }[] = [
 
 const BOTTOM: { href: string; key: MessageKey; icon: IconName; book?: boolean }[] = [
   { href: "/", key: "nav.home", icon: "home" },
-  { href: "/services", key: "nav.servicesShort", icon: "scissors" },
+  { href: "/services", key: "nav.servicesShort", icon: serviceIcon },
   { href: "/go/book", key: "nav.book", icon: "calendar", book: true },
   { href: "/products", key: "nav.products", icon: "bag" },
   { href: "/contact", key: "nav.contactShort", icon: "phone" },
@@ -37,7 +38,7 @@ export function NavLinks({ variant, onNavigate }: { variant: "top" | "menu" | "b
     return (
       <ul
         className={
-          variant === "top" ? "flex flex-wrap items-center gap-1 rounded-full bg-surface p-1.5" : "flex flex-col"
+          variant === "top" ? "flex items-center gap-0.5 rounded-full bg-surface p-1 lg:gap-1 lg:p-1.5" : "flex flex-col"
         }
       >
         {TOP_LINKS.map((link) => {
@@ -50,7 +51,7 @@ export function NavLinks({ variant, onNavigate }: { variant: "top" | "menu" | "b
                 aria-current={current ? "page" : undefined}
                 className={
                   variant === "top"
-                    ? `block rounded-full px-4 py-2.5 text-[15px] font-bold text-ink no-underline hover:bg-paper ${current ? "bg-paper text-brand-strong" : ""}`
+                    ? `block rounded-full px-3 py-2 text-sm font-bold whitespace-nowrap text-ink lg:px-4 lg:py-2.5 lg:text-[15px] no-underline hover:bg-paper ${current ? "bg-paper text-brand-strong" : ""}`
                     : `flex min-h-12 items-center border-b border-line px-1 text-lg text-ink no-underline ${current ? "font-semibold text-brand-strong" : ""}`
                 }
               >
@@ -82,7 +83,7 @@ export function NavLinks({ variant, onNavigate }: { variant: "top" | "menu" | "b
                 <Icon name={link.icon} size={22} />
               </span>
             )}
-            <span className={`text-xs ${current || link.book ? "font-bold text-brand-strong" : "text-ink-muted"}`}>
+            <span className={`text-xs whitespace-nowrap ${current || link.book ? "font-bold text-brand-strong" : "text-ink-muted"}`}>
               {t(link.key)}
             </span>
           </>

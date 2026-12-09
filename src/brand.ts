@@ -12,6 +12,9 @@ export const brand = checked.brand;
 export const theme = checked.theme;
 export const languages = checked.languages;
 
+/** The icon that stands for the services. */
+export const serviceIcon = brand.serviceIcon ?? "scissors";
+
 /** The business name in a language, or in the default language when it has no name of its own. */
 export function brandName(locale: string): string {
   return brand.name[locale] ?? brand.name[languages.default]!;

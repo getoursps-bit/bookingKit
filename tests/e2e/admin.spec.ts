@@ -6,17 +6,20 @@ import pg from "pg";
 import sharp from "sharp";
 import { searchPathOption } from "../../src/core/platform/db-schema";
 import { DEV_DATABASE_URL } from "../setup/dev-db";
-import { DEFAULT_LOCALE, LOCALES } from "../../src/i18n/languages.generated";
+import { DEFAULT_LOCALE, LOCALES, PACKS, type Locale } from "../../src/i18n/languages.generated";
 import { APPROVAL, SPLIT_HOURS, strings } from "./client";
 
+/** The site's wording in its default language. */
+const ui = strings(DEFAULT_LOCALE);
+
 // The site's first language after the default one, if there is one.
-const OTHER = LOCALES.find((locale) => locale !== DEFAULT_LOCALE);
+const OTHER: Locale | undefined = LOCALES.find((locale) => locale !== DEFAULT_LOCALE);
 
 // The owner area on a phone: login with password and app code, then every
 // admin page. The staff account is made up for the test and removed after.
 
 test.describe.configure({ mode: "serial" });
-test.use({ viewport: { width: 390, height: 844 }, locale: "he-IL", hasTouch: true });
+test.use({ viewport: { width: 390, height: 844 }, locale: PACKS[DEFAULT_LOCALE].formats, hasTouch: true });
 
 const databaseUrl = process.env.DATABASE_URL ?? DEV_DATABASE_URL;
 const EMAIL = `e2e-${Date.now()}@example.test`;
@@ -114,8 +117,8 @@ test("a wrong app code does not log in", async ({ page }) => {
 });
 
 test("the owner can log in with a code sent to her email instead", async ({ page }) => {
-  await page.goto("/lang/he?back=/admin/login");
-  await page.getByRole("link", { name: "כניסה עם קוד באימייל" }).click();
+  await page.goto(`/lang/${DEFAULT_LOCALE}?back=/admin/login`);
+  await page.getByRole("link", { name: ui["login.emailOption"] }).click();
   await expect(page).toHaveURL(/step=email/);
   await page.locator('input[name="email"]').fill(EMAIL.toUpperCase());
   await page.locator('form[action="/api/admin/auth"] button[type="submit"]').click();
@@ -144,8 +147,8 @@ test("the owner who forgot the password sets a new one with a code by email", as
     secret,
   ]);
   try {
-    await page.goto("/lang/he?back=/admin/login");
-    await page.getByRole("link", { name: "שכחתי סיסמה" }).click();
+    await page.goto(`/lang/${DEFAULT_LOCALE}?back=/admin/login`);
+    await page.getByRole("link", { name: ui["login.forgot"] }).click();
     await expect(page).toHaveURL(/step=reset/);
     await page.locator('input[name="email"]').fill(email);
     await page.locator('form[action="/api/admin/auth"] button[type="submit"]').click();
@@ -162,7 +165,7 @@ test("the owner who forgot the password sets a new one with a code by email", as
     await page.locator('input[name="password"]').fill(fresh);
     await page.locator('form[action="/api/admin/auth"] button[type="submit"]').click();
     await expect(page).toHaveURL(/\/admin\/login\?ok=reset/);
-    await expect(page.getByRole("status")).toContainText("הסיסמה הוחלפה");
+    await expect(page.getByRole("status")).toContainText(ui["login.ok.reset"]);
 
     // The old password no longer works; the new one does, with the app code as before.
     await page.locator('input[name="email"]').fill(email);
@@ -183,18 +186,18 @@ test("the owner who forgot the password sets a new one with a code by email", as
 
 test("the owner logs in and every admin page works on a phone", async ({ page }) => {
   await login(page);
-  await expect(page.getByRole("heading", { level: 1, name: "היום" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: ui["admin.nav.today"] })).toBeVisible();
   const axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations.map((violation) => violation.id)).toEqual([]);
 
   for (const [path, heading] of [
-    ["/admin/calendar", "יומן"],
-    ["/admin/inbox", "הודעות"],
-    ["/admin/customers", "לקוחות"],
-    ["/admin/catalog", "תוכן"],
-    ["/admin/hours", "שעות"],
-    ["/admin/settings", "הגדרות"],
-    ["/admin/stats", "נתונים"],
+    ["/admin/calendar", ui["admin.nav.calendar"]],
+    ["/admin/inbox", ui["admin.nav.inbox"]],
+    ["/admin/customers", ui["admin.nav.customers"]],
+    ["/admin/catalog", ui["admin.nav.catalog"]],
+    ["/admin/hours", ui["admin.nav.hours"]],
+    ["/admin/settings", ui["admin.nav.settings"]],
+    ["/admin/stats", ui["admin.nav.stats"]],
   ] as const) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
@@ -234,15 +237,15 @@ test("the calendar shows the day in Hebrew, right to left", async ({ page }) => 
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   // The day's title comes from the calendar once it has rendered.
   await expect(page.locator(".cal-title")).toHaveText(/\d/);
-  await expect(page.getByRole("button", { name: "יום", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "שבוע", exact: true }).click();
-  await expect(page.getByRole("button", { name: "שבוע", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: ui["cal.day"], exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: ui["cal.week"], exact: true }).click();
+  await expect(page.getByRole("button", { name: ui["cal.week"], exact: true })).toHaveAttribute("aria-pressed", "true");
   // The month shows whole weeks; a click on a day opens that day.
-  await page.getByRole("button", { name: "חודש", exact: true }).click();
-  await expect(page.getByRole("button", { name: "חודש", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: ui["cal.month"], exact: true }).click();
+  await expect(page.getByRole("button", { name: ui["cal.month"], exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".cal-day").first()).toBeVisible();
   await page.locator(".cal-day").nth(10).click();
-  await expect(page.getByRole("button", { name: "יום", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: ui["cal.day"], exact: true })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("each admin page renews the session cookie for another 30 days", async ({ page }) => {
@@ -260,7 +263,7 @@ test("a settings change is saved and shown again", async ({ page }) => {
   const before = await field.inputValue();
   await field.fill("12");
   await field.locator("xpath=ancestor::form").locator('button[type="submit"]').click();
-  await expect(page.getByRole("status")).toContainText("ההגדרות נשמרו");
+  await expect(page.getByRole("status")).toContainText(ui["settings.saved"]);
   await expect(page.locator('input[name="booking.holdMin"]')).toHaveValue("12");
   await sql("delete from settings where key = 'booking.holdMin'");
   expect(before).toBe("10");
@@ -269,9 +272,9 @@ test("a settings change is saved and shown again", async ({ page }) => {
 test("the stats screen shows the period's numbers in both languages and passes axe", async ({ page }) => {
   await login(page);
   await page.goto("/admin/stats?days=7");
-  await expect(page.getByRole("heading", { level: 1, name: "נתונים" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /7\W*ימים/ })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByText("תורים שנקבעו", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: ui["stats.title"] })).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(ui["stats.days"].replace("{n}", "7").replace(/\s+/g, "\\W*")) })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByText(ui["stats.bookings"], { exact: true })).toBeVisible();
   const axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations.map((violation) => violation.id)).toEqual([]);
   await noSideScroll(page);
@@ -314,15 +317,15 @@ test("the owner uploads several gallery photos with no text, and text stays opti
     await expect(file).toHaveAttribute("multiple", "");
     await file.setInputFiles([await photo("a.png", "#a86"), await photo("b.png", "#68a"), await photo("c.png", "#6a8")]);
     await upload.click();
-    await expect(page.getByRole("status").filter({ hasText: "נשמר" })).toBeVisible();
-    await expect(page.getByAltText(strings("he")["gallery.defaultAlt"]!)).not.toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: ui["admin.saved"] })).toBeVisible();
+    await expect(page.getByAltText(ui["gallery.defaultAlt"]!)).not.toHaveCount(0);
     expect(await added()).toHaveLength(3);
     // The standard description in the default language, and in the other language when the site has one.
-    expect((await added())[0]).toEqual({ alt_he: strings("he")["gallery.defaultAlt"], alt_en: OTHER ? strings(OTHER)["gallery.defaultAlt"] : null });
+    expect((await added())[0]).toEqual({ alt_he: ui["gallery.defaultAlt"], alt_en: OTHER ? strings(OTHER)["gallery.defaultAlt"] : null });
     await noSideScroll(page);
 
     // With the box ticked the text is kept; one bad file is named and the good one stays.
-    await page.getByLabel("הוספת תיאור וכיתוב").check();
+    await page.getByLabel(ui["catalog.addText"]).check();
     await page.locator('input[name="alt"]').fill(alt);
     await page.locator('input[name="file"]').setInputFiles([
       await photo("good.png", "#86a"),
@@ -347,14 +350,14 @@ test("the owner sets the home page cover photo and removes it", async ({ page })
     await page.goto("/admin/catalog#profile");
     await form.locator('input[name="photo"]').setInputFiles(await photo("cover.png", "#a86"));
     await form.locator('button[type="submit"]').click();
-    await expect(page.getByRole("status").filter({ hasText: "נשמר" })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: ui["admin.saved"] })).toBeVisible();
     await page.goto("/");
     await expect(cover()).toHaveCount(1);
 
     await page.goto("/admin/catalog#profile");
-    await form.getByLabel("הסרת התמונה").check();
+    await form.getByLabel(ui["catalog.removePhoto"]).check();
     await form.locator('button[type="submit"]').click();
-    await expect(page.getByRole("status").filter({ hasText: "נשמר" })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: ui["admin.saved"] })).toBeVisible();
     await page.goto("/");
     await expect(cover()).toHaveCount(0);
   } finally {
@@ -370,14 +373,14 @@ test("the owner uploads a logo, which takes the place of the mark in the header,
     await page.goto("/admin/catalog#profile");
     await form.locator('input[name="logo"]').setInputFiles(await photo("logo.png", "#68a"));
     await form.locator('button[type="submit"]').click();
-    await expect(page.getByRole("status").filter({ hasText: "נשמר" })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: ui["admin.saved"] })).toBeVisible();
     await page.goto("/");
     await expect(logo()).toHaveCount(1);
 
     await page.goto("/admin/catalog#profile");
     await form.locator('input[name="removeLogo"]').check();
     await form.locator('button[type="submit"]').click();
-    await expect(page.getByRole("status").filter({ hasText: "נשמר" })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: ui["admin.saved"] })).toBeVisible();
     await page.goto("/");
     await expect(logo()).toHaveCount(0);
   } finally {
@@ -485,8 +488,8 @@ test("the owner adds, replaces and removes a product photo", async ({ page }) =>
   await added.locator('input[name="name"]').fill(name);
   await added.locator('input[name="price"]').fill("20");
   await added.locator('input[name="photo"]').setInputFiles(await photo("p.png", "#a86"));
-  await added.getByRole("button", { name: "הוספה" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "נשמר" })).toBeVisible();
+  await added.getByRole("button", { name: ui["admin.add"] }).click();
+  await expect(page.getByRole("status").filter({ hasText: ui["admin.saved"] })).toBeVisible();
   try {
     const first = await imageKey();
     expect(first).toMatch(/^products\/.+\.webp$/);
@@ -494,22 +497,22 @@ test("the owner adds, replaces and removes a product photo", async ({ page }) =>
     const item = page.locator("details").filter({ hasText: name });
     await item.locator("summary").click();
     await item.locator('input[name="photo"]').setInputFiles(await photo("q.png", "#68a"));
-    await item.getByRole("button", { name: "שמירה" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "נשמר" })).toBeVisible();
+    await item.getByRole("button", { name: ui["admin.save"] }).click();
+    await expect(page.getByRole("status").filter({ hasText: ui["admin.saved"] })).toBeVisible();
     const second = await imageKey();
     expect(second).toMatch(/^products\//);
     expect(second).not.toBe(first);
 
     // Saving other fields keeps the photo.
     await item.locator("summary").click();
-    await item.getByRole("button", { name: "שמירה" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "נשמר" })).toBeVisible();
+    await item.getByRole("button", { name: ui["admin.save"] }).click();
+    await expect(page.getByRole("status").filter({ hasText: ui["admin.saved"] })).toBeVisible();
     expect(await imageKey()).toBe(second);
 
     await item.locator("summary").click();
-    await item.getByLabel("הסרת התמונה").check();
-    await item.getByRole("button", { name: "שמירה" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "נשמר" })).toBeVisible();
+    await item.getByLabel(ui["catalog.removePhoto"]).check();
+    await item.getByRole("button", { name: ui["admin.save"] }).click();
+    await expect(page.getByRole("status").filter({ hasText: ui["admin.saved"] })).toBeVisible();
     expect(await imageKey()).toBeNull();
   } finally {
     await sql("delete from products where name_he = $1", [name]);

@@ -31,7 +31,7 @@ export function MobileMenu() {
   }, [open]);
 
   return (
-    <div className="md:hidden">
+    <div className="shrink-0 md:hidden">
       <button
         ref={button}
         type="button"

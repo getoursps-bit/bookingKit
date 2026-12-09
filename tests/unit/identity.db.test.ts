@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type pg from "pg";
 import { describe, expect, it } from "vitest";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { openDay } from "../setup/days";
 import { testDbAvailable, withMigratedSchema } from "../setup/db";
 import { bookingView, resendCode, setMessageConsent, startBooking, verifyAndConfirm } from "@/core/booking/flow";
@@ -268,7 +269,7 @@ describe.skipIf(!hasDb)("booking flow", () => {
         // Not stored yet: only the owner of the address on file may replace it.
         expect(await emailsOf(pool, customerId)).toEqual([{ value: "old@example.com", verified: true }]);
 
-        const sent = await resendCode(started.held.appointmentId, "email", "g1", pool, "he", "new@example.com");
+        const sent = await resendCode(started.held.appointmentId, "email", "g1", pool, DEFAULT_LOCALE, "new@example.com");
         expect(sent).toMatchObject({ ok: true, channel: "email", to: "old@example.com" });
         const code = await lastCode(pool, "old@example.com");
         const done = await verifyAndConfirm(started.held.appointmentId, code, "g1", { db: pool }, "new@example.com");
@@ -283,7 +284,7 @@ describe.skipIf(!hasDb)("booking flow", () => {
         const customerId = await verifiedCustomer(pool, 42, "old@example.com");
         const started = await startBooking(holdInput(42, "11:30", { email: "new@example.com" }), undefined, { db: pool });
         if (!started.ok || !("held" in started)) throw new Error("expected a hold");
-        const sent = await resendCode(started.held.appointmentId, "messaging", "h1", pool, "he", "new@example.com");
+        const sent = await resendCode(started.held.appointmentId, "messaging", "h1", pool, DEFAULT_LOCALE, "new@example.com");
         expect(sent).toMatchObject({ ok: true, channel: "messaging", to: phone(42) });
         const done = await verifyAndConfirm(started.held.appointmentId, await lastCode(pool, phone(42)), "h1", { db: pool }, null);
         if (!done.ok) throw new Error(done.reason);

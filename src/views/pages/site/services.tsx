@@ -1,3 +1,4 @@
+import { serviceIcon } from "@/brand";
 import { ServiceCard } from "@/views/parts/site/cards";
 import { PageHeader } from "@/views/parts/site/PageHeader";
 import { BookButton } from "@/views/parts/site/landing";
@@ -18,7 +19,7 @@ export default async function ServicesPage() {
   const [services, tags] = await Promise.all([listServices({ activeOnly: true }), serviceTags(locale)]);
   return (
     <>
-      <PageHeader icon="scissors" title={t("services.title")} intro={t("services.finalPrice")} />
+      <PageHeader icon={serviceIcon} title={t("services.title")} intro={t("services.finalPrice")} />
       <div className="grid gap-3.5 sm:grid-cols-2 md:gap-5 lg:grid-cols-3">
         {services.map((service) => (
           <ServiceCard key={service.id} service={service} tag={tags.label(service)} />

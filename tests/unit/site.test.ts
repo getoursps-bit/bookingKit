@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatDuration, formatPrice } from "@/i18n/format";
 import { translator } from "@/i18n/translator";
+import { DEFAULT_LOCALE, type Locale, LOCALES } from "@/i18n/locales";
 import { attributionFromUrl, encodeAttribution, readAttribution } from "@/core/website/attribution";
 import { displayPhone, socialLink, wazeLink, whatsappLink } from "@/core/platform/links";
 import type { OpeningHours } from "@/core/booking/catalog";
@@ -10,14 +11,17 @@ import { jsonLdString, localBusinessJsonLd } from "@/core/website/seo";
 // Fictional test number in the 0555 range.
 const CHAT = "+972555000123";
 const SECRET = "test-only-secret-test-only-secret-00";
+// Hebrew wording is checked only when this client has Hebrew.
+const HE = "he" as Locale;
+const HAS_HE = (LOCALES as readonly string[]).includes(HE);
 
 describe("whatsappLink", () => {
-  it("uses the international number without + or a leading 0, and percent-encodes Hebrew text", () => {
-    const text = translator("he")("products.orderText", { name: "מרכך", price: formatPrice(6990) });
+  it("uses the international number without + or a leading 0, and percent-encodes the text", () => {
+    const text = translator(DEFAULT_LOCALE)("products.orderText", { name: "מרכך", price: formatPrice(6990) });
     const link = whatsappLink(CHAT, text)!;
     expect(link.startsWith("https://wa.me/972555000123?text=")).toBe(true);
     expect(decodeURIComponent(link.split("?text=")[1]!)).toBe(text);
-    expect(link).not.toMatch(/[א-ת]/);
+    expect(link).toMatch(/^[\x21-\x7e]+$/);
   });
 
   it("returns null without a usable number", () => {
@@ -40,15 +44,18 @@ describe("other links and formats", () => {
     expect(displayPhone(CHAT)).toBe("055-500-0123");
   });
 
-  it("formats prices and durations in Hebrew", () => {
+  it("formats prices in the default language", () => {
     expect(formatPrice(22000)).toMatch(/220/);
     expect(formatPrice(22000)).toContain("₪");
     expect(formatPrice(6990)).toMatch(/69\.90/);
-    expect(formatDuration(50)).toBe("50 דקות");
-    expect(formatDuration(60)).toBe("שעה");
-    expect(formatDuration(80)).toBe("שעה ו-20 דקות");
-    expect(formatDuration(100)).toBe("שעה ו-40 דקות");
-    expect(formatDuration(150)).toBe("שעתיים ו-30 דקות");
+  });
+
+  it.runIf(HAS_HE)("formats durations in Hebrew", () => {
+    expect(formatDuration(50, HE)).toBe("50 דקות");
+    expect(formatDuration(60, HE)).toBe("שעה");
+    expect(formatDuration(80, HE)).toBe("שעה ו-20 דקות");
+    expect(formatDuration(100, HE)).toBe("שעה ו-40 דקות");
+    expect(formatDuration(150, HE)).toBe("שעתיים ו-30 דקות");
   });
 });
 

@@ -1,5 +1,6 @@
 import type pg from "pg";
 import { describe, expect, it } from "vitest";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { testDbAvailable, withMigratedSchema } from "../setup/db";
 import { bucketByWeek, getStats, periodBounds, weekStartOf } from "@/core/stats";
 import { localDateTimeToUtc } from "@/core/platform/time";
@@ -100,7 +101,7 @@ describe.skipIf(!hasDb)("getStats", () => {
         [at("2026-10-25"), at("2026-09-01")],
       );
 
-      const stats = await getStats(7, { locale: "he", now: NOW }, pool);
+      const stats = await getStats(7, { locale: DEFAULT_LOCALE, now: NOW }, pool);
       expect(stats.bookings).toEqual({ total: 3, online: 2, owner: 1, imported: 0, cancelled: 1 });
       expect(stats.visits).toEqual({ completed: 1, noShow: 1 });
       expect(stats.clicks).toEqual({ book: 6, orderWhatsapp: 2 });

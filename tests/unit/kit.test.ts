@@ -71,7 +71,7 @@ describe.skipIf(!isKit)("pnpm kit new", () => {
       expect(read("tests/setup/dev-db.ts")).not.toContain("5435");
       expect(read("CLAUDE.md")).toMatch(/^# Physio Studio\n/);
       expect(read("CLAUDE.md")).not.toContain("5435");
-      expect(read(".github/workflows/ci.yml")).toContain("client: [client.json, tests/fixtures/client.notes.json, tests/fixtures/client.plain.json, tests/fixtures/client.requests.json]");
+      expect(read(".github/workflows/ci.yml")).toContain("client: [client.json, tests/fixtures/client.notes.json, tests/fixtures/client.plain.json, tests/fixtures/client.requests.json, tests/fixtures/client.single.json]");
       expect(read("src/extensions.generated.ts")).toContain("extensions/approval/extension");
       expect(read("src/extensions.generated.ts")).not.toContain("pets");
       expect(read("src/app/brand.css")).toContain("#1f6f78");

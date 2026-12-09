@@ -17,8 +17,9 @@ jobs:
         # The default client; a second one with another name, palette, fonts
         # and languages; a plain one with no extensions; and one with the ai
         # extension alone, so nothing quietly depends on the default or on
-        # an extension being on.
-        client: [client.json, tests/fixtures/client.sample.json, tests/fixtures/client.plain.json, tests/fixtures/client.notes.json, tests/fixtures/client.requests.json]
+        # an extension being on; and one in a single language that is not
+        # Hebrew, so nothing assumes Hebrew or a second language.
+        client: [client.json, tests/fixtures/client.sample.json, tests/fixtures/client.plain.json, tests/fixtures/client.notes.json, tests/fixtures/client.requests.json, tests/fixtures/client.single.json]
     services:
       postgres:
         image: postgres:16-alpine
