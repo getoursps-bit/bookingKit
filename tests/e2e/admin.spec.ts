@@ -4,6 +4,7 @@ import argon2 from "argon2";
 import { generate, generateSecret } from "otplib";
 import pg from "pg";
 import sharp from "sharp";
+import { SEED as seed } from "../../db/seed/structure";
 import { searchPathOption } from "../../src/core/platform/db-schema";
 import { DEV_DATABASE_URL } from "../setup/dev-db";
 import { DEFAULT_LOCALE, LOCALES, PACKS, type Locale } from "../../src/i18n/languages.generated";
@@ -391,35 +392,41 @@ test("the owner uploads a logo, which takes the place of the mark in the header,
 test("the owner adds a second opening range to a day, and the site lists both", async ({ page }) => {
   test.skip(!SPLIT_HOURS, "a second range a day belongs to the split-hours extension");
   const t = strings(DEFAULT_LOCALE);
+  // The client's own Monday: the second range starts an hour after it closes.
+  const day = seed.opening_hours.find((hours) => hours.weekday === 1)!;
+  test.skip(day.closed, "the client's seed has Monday closed");
+  const at = (time: string, hours: number) => `${String(Number(time.slice(0, 2)) + hours).padStart(2, "0")}${time.slice(2)}`;
+  const [opens, closes] = [day.opens!, day.closes!];
+  const [opens2, closes2, clash] = [at(closes, 1), at(closes, 2), at(opens, 1)];
   const monday = () => page.getByRole("group", { name: t["day.1"]! });
   const save = () => page.locator('section[aria-labelledby="weekly"]').getByRole("button", { name: t["admin.save"]! }).click();
   await login(page);
   // Late in the evening, after the seeded closing time, so no other test's free times move.
   await page.goto("/admin/hours");
   await monday().getByLabel(t["hours.split"]!).check();
-  await monday().getByLabel(t["hours.opens2"]!).selectOption("20:00");
-  await monday().getByLabel(t["hours.closes2"]!).selectOption("21:00");
+  await monday().getByLabel(t["hours.opens2"]!).selectOption(opens2);
+  await monday().getByLabel(t["hours.closes2"]!).selectOption(closes2);
   await save();
   await expect(monday().getByLabel(t["hours.split"]!)).toBeChecked();
   await page.goto("/hours");
   const row = page.getByRole("row", { name: new RegExp(t["day.1"]!) });
-  await expect(row).toContainText("09:00");
-  await expect(row).toContainText("20:00");
+  await expect(row).toContainText(opens);
+  await expect(row).toContainText(opens2);
 
   // A second range that starts before the first one closes is refused.
   await page.goto("/admin/hours");
-  await monday().getByLabel(t["hours.opens2"]!).selectOption("12:00");
+  await monday().getByLabel(t["hours.opens2"]!).selectOption(clash);
   await save();
   await expect(page.getByText(t["admin.error.invalid"]!)).toBeVisible();
   await page.goto("/hours");
-  await expect(row).toContainText("20:00");
+  await expect(row).toContainText(opens2);
 
   await page.goto("/admin/hours");
   await monday().getByLabel(t["hours.split"]!).uncheck();
   await save();
   await page.goto("/hours");
-  await expect(row).toContainText("09:00");
-  await expect(row).not.toContainText("20:00");
+  await expect(row).toContainText(opens);
+  await expect(row).not.toContainText(opens2);
 });
 
 test("the owner approves one booking request and refuses another with a reason", async ({ page }) => {
