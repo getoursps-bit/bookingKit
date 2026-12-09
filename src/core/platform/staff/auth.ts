@@ -8,6 +8,7 @@ import { newRawToken, secretHash } from "../identity/hash";
 import { Notify } from "../notify";
 import { claimOne } from "../outbox";
 import { hit } from "../rateLimits";
+import type { Role } from "./permissions";
 
 // Staff login, two ways to the same 30-day session cookie (it renews on use,
 // so the home-screen app stays in):
@@ -25,7 +26,7 @@ export const EMAIL_PENDING_COOKIE = "bk_admin_mail";
 export const RESET_PENDING_COOKIE = "bk_admin_reset";
 const LOCK = { windowMin: 15, maxFailures: 10 };
 
-export type Staff = { id: number; email: string };
+export type Staff = { id: number; email: string; role: Role };
 
 export function hashPassword(password: string): Promise<string> {
   return argon2.hash(password, { type: argon2.argon2id });
@@ -265,7 +266,7 @@ export async function resolveSession(raw: string | undefined, db: Db = getPool()
        where session_hash = $1 and expires_at > now()
          and expires_at < now() + make_interval(days => $2::int) - interval '1 hour'
        returning staff_id)
-     select s.id::int, s.email from staff s
+     select s.id::int, s.email, s.role from staff s
      where s.id = coalesce((select staff_id from session),
                            (select staff_id from staff_sessions where session_hash = $1 and expires_at > now()))`,
     [secretHash(raw), SESSION_DAYS],
@@ -279,13 +280,23 @@ export async function revokeSession(raw: string | undefined, db: Db = getPool())
   await query("delete from staff_sessions where session_hash = $1", [secretHash(raw)], db);
 }
 
-/** Makes a staff account, or resets the password and authenticator key of the one with this email. */
-export async function saveStaff(email: string, passwordHash: string, totpSecret: string, db?: Db): Promise<void> {
+/**
+ * Makes a staff account, or resets the password and authenticator key of the
+ * one with this email. A new account gets `role`; an existing one keeps its
+ * role unless one is given.
+ */
+export async function saveStaff(
+  email: string,
+  passwordHash: string,
+  totpSecret: string,
+  db?: Db,
+  role?: Role,
+): Promise<void> {
   await query(
-    `insert into staff (email, password_hash, totp_secret) values ($1, $2, $3)
+    `insert into staff (email, password_hash, totp_secret, role) values ($1, $2, $3, coalesce($4, 'owner'))
      on conflict (email) do update set password_hash = excluded.password_hash, totp_secret = excluded.totp_secret,
-       totp_last_step = null, failed_logins = 0, locked_until = null`,
-    [email, passwordHash, totpSecret],
+       totp_last_step = null, failed_logins = 0, locked_until = null, role = coalesce($4, staff.role)`,
+    [email, passwordHash, totpSecret, role ?? null],
     db,
   );
 }

@@ -9,6 +9,7 @@ import type { MessageKey } from "@/i18n/t";
 import { translator } from "@/i18n/translator";
 import { customerBookings, customerConsents } from "@/core/booking/owner-data";
 import { getCustomer } from "@/core/booking/customers";
+import { can } from "@/core/platform/staff/permissions";
 import { requireStaffPage } from "@/core/platform/staff/session";
 
 export async function generateMetadata() {
@@ -29,7 +30,7 @@ export default async function CustomerPage({
 }) {
   const { id: raw } = await params;
   const notice = await searchParams;
-  const { csrf } = await requireStaffPage();
+  const { csrf, staff } = await requireStaffPage("customers.view");
   const { t, locale } = await getI18n();
   const id = /^\d+$/.test(raw) ? Number(raw) : NaN;
   const customer = Number.isNaN(id) ? null : await getCustomer(id);
@@ -56,15 +57,19 @@ export default async function CustomerPage({
         )}
 
         <Panel id="notes" title={t("customers.notes")}>
-          <ActionForm action="/api/admin/customers" csrf={csrf} name="notes" hidden={{ id }} className="flex flex-col gap-3">
-            <label htmlFor="notes" className="visually-hidden">
-              {t("customers.notes")}
-            </label>
-            <textarea id="notes" name="notes" maxLength={2000} defaultValue={customer.notes ?? ""} className="input min-h-28" />
-            <button type="submit" className="btn btn-primary self-start">
-              {t("admin.save")}
-            </button>
-          </ActionForm>
+          {can(staff, "customers.edit") ? (
+            <ActionForm action="/api/admin/customers" csrf={csrf} name="notes" hidden={{ id }} className="flex flex-col gap-3">
+              <label htmlFor="notes" className="visually-hidden">
+                {t("customers.notes")}
+              </label>
+              <textarea id="notes" name="notes" maxLength={2000} defaultValue={customer.notes ?? ""} className="input min-h-28" />
+              <button type="submit" className="btn btn-primary self-start">
+                {t("admin.save")}
+              </button>
+            </ActionForm>
+          ) : (
+            <p className="whitespace-pre-line">{customer.notes ?? t("admin.none")}</p>
+          )}
         </Panel>
 
         <Panel id="bookings" title={t("customers.bookings")}>
@@ -108,6 +113,7 @@ export default async function CustomerPage({
         </Panel>
       </div>
 
+      {can(staff, "customers.data") ? (
       <Panel id="manage" title={t("admin.nav.settings")}>
         <div className="flex flex-col gap-5">
           <ActionForm action="/api/admin/customers" csrf={csrf} name="merge" hidden={{ id }} className="flex flex-wrap items-end gap-2">
@@ -133,6 +139,7 @@ export default async function CustomerPage({
           </ActionForm>
         </div>
       </Panel>
+      ) : null}
     </div>
   );
 }

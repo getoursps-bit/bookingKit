@@ -19,7 +19,7 @@ const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6];
 /** Weekly opening hours and time off. A time off over booked visits lists them with "cancel and notify". */
 export default async function HoursPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const search = await searchParams;
-  const { csrf } = await requireStaffPage();
+  const { csrf } = await requireStaffPage("hours.edit");
   const { t } = await getI18n();
   const days = WEEKDAYS.map((weekday) => t(`day.${weekday}` as MessageKey));
   const hours = await getOpeningHours();

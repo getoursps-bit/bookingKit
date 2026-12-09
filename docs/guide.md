@@ -78,7 +78,9 @@ node worker/staff-create.js owner@example.com
 
 Add the printed key to an authenticator app (Google Authenticator, 1Password,
 Microsoft Authenticator). Running the command again for the same email resets
-the password and the key.
+the password and the key. An account made this way is an **owner**; add
+`--role=manager` (or `reception`, `viewer`) for another role. Everyone else
+is usually invited from the owner area's **Team** page instead.
 
 ### 4. Email (set this up first)
 
@@ -303,6 +305,24 @@ time are not touched, so move or cancel them yourself.
   engines" (turn off on launch day).
 - **WhatsApp numbers**: the automated sender and the salon chat number.
 - **Monthly limits**: the most messages and the most AI spend per month.
+
+### Team (owners only)
+
+Who can log in to the owner area, and what each person may do.
+
+- **Roles**: *owner* (everything, including the team), *manager* (everything
+  except the team), *reception* (calendar, bookings and customers; no
+  settings, content, hours or stats), *viewer* (looks without changing
+  anything). The menu shows each person only what their role allows, and the
+  server refuses the rest even if someone types the address.
+- **Invite someone**: enter their email and a role. They get an email with a
+  link (valid 7 days, works once); the link is also shown to you, so you can
+  send it on WhatsApp if email is not set up. They open it, add the key to an
+  authenticator app, choose a password, and are in.
+- **Change a role**, **sign someone out on every device** (a lost phone), or
+  **remove** them. There is always at least one owner: the last owner cannot
+  be removed or made something else, and nobody can change their own role or
+  remove themselves.
 
 ---
 

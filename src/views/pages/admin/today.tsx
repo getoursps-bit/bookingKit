@@ -10,6 +10,7 @@ import { bookingsBetween } from "@/core/booking/owner-data";
 import { failedMessages, ownerDevices, recentEvents } from "@/core/platform/owner-data";
 import { getConfig } from "@/core/platform/config";
 import { getFeatures } from "@/core/platform/features";
+import { can } from "@/core/platform/staff/permissions";
 import { requireStaffPage } from "@/core/platform/staff/session";
 import { localDateOf, localDayBounds } from "@/core/platform/time";
 import { addLocalDays } from "@/core/booking/slots";
@@ -22,7 +23,7 @@ export async function generateMetadata() {
 /** Today: the next bookings, new events, messages that failed, and alerts per device. */
 export default async function TodayPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const search = await searchParams;
-  const { csrf } = await requireStaffPage();
+  const { csrf, staff } = await requireStaffPage("bookings.view");
   const { t, locale } = await getI18n();
   const now = new Date();
   const today = localDateOf(now);
@@ -37,7 +38,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-extrabold">{t("admin.nav.today")}</h1>
       <AdminNotice {...search} />
-      {extensionViews().map((views) => (views.today ? <Fragment key={views.id}>{views.today({ csrf })}</Fragment> : null))}
+      {extensionViews().map((views) => (views.today ? <Fragment key={views.id}>{views.today({ csrf, can: (permission) => can(staff, permission) })}</Fragment> : null))}
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel id="next" title={t("today.next")}>
           {bookings.length === 0 ? (
@@ -149,11 +150,13 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
                           t("today.noReceipt")
                         )}
                       </span>
-                      <ActionForm action="/api/admin/push" csrf={csrf} name="remove" hidden={{ id: device.id }}>
-                        <button type="submit" className="btn btn-secondary min-h-10 px-3">
-                          {t("today.removeDevice")}
-                        </button>
-                      </ActionForm>
+                      {can(staff, "settings.edit") ? (
+                        <ActionForm action="/api/admin/push" csrf={csrf} name="remove" hidden={{ id: device.id }}>
+                          <button type="submit" className="btn btn-secondary min-h-10 px-3">
+                            {t("today.removeDevice")}
+                          </button>
+                        </ActionForm>
+                      ) : null}
                     </li>
                   ))}
                 </ul>

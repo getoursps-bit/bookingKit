@@ -74,7 +74,7 @@ function SettingInput({
 /** Booking rules, switches, the two WhatsApp numbers and the monthly caps. */
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const notice = await searchParams;
-  const { csrf } = await requireStaffPage();
+  const { csrf } = await requireStaffPage("settings.edit");
   const { t } = await getI18n();
   const settings = await getAllSettings();
   // The extensions' settings join the core's: switches first in "features", limits last in "caps".

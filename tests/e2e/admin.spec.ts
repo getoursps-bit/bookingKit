@@ -56,18 +56,18 @@ test.afterAll(async () => {
   await sql("delete from fake_messages where recipient = $1", [EMAIL]);
 });
 
-async function login(page: Page) {
+async function login(page: Page, account: { email: string; secret: string } = { email: EMAIL, secret: SECRET }) {
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/admin\/login/);
-  await page.locator('input[name="email"]').fill(EMAIL);
+  await page.locator('input[name="email"]').fill(account.email);
   await page.locator('input[name="password"]').fill(PASSWORD);
   await page.locator('form[action="/api/admin/auth"] button[type="submit"]').click();
   const code = page.locator('input[name="code"]');
   await expect(code).toBeVisible();
   // Wait for a fresh time step, so this code was not used by an earlier test.
   const step = Math.floor(Date.now() / 30_000);
-  await sql("update staff set totp_last_step = $2 where email = $1", [EMAIL, step - 1]);
-  await code.fill(await generate({ secret: SECRET }));
+  await sql("update staff set totp_last_step = $2 where email = $1", [account.email, step - 1]);
+  await code.fill(await generate({ secret: account.secret }));
   await page.locator('form[action="/api/admin/auth"] button[type="submit"]').click();
   await expect(page).toHaveURL(/\/admin$/);
 }
@@ -199,6 +199,7 @@ test("the owner logs in and every admin page works on a phone", async ({ page })
     ["/admin/hours", ui["admin.nav.hours"]],
     ["/admin/settings", ui["admin.nav.settings"]],
     ["/admin/stats", ui["admin.nav.stats"]],
+    ["/admin/staff", ui["admin.nav.staff"]],
   ] as const) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
@@ -523,5 +524,86 @@ test("the owner adds, replaces and removes a product photo", async ({ page }) =>
     expect(await imageKey()).toBeNull();
   } finally {
     await sql("delete from products where name_he = $1", [name]);
+  }
+});
+
+test("a reception user sees only what the role allows, and is refused settings even by address", async ({ page }) => {
+  const email = `e2e-reception-${Date.now()}@example.test`;
+  const secret = generateSecret();
+  await sql("insert into staff (email, password_hash, totp_secret, role) values ($1, $2, $3, 'reception')", [
+    email,
+    await argon2.hash(PASSWORD, { type: argon2.argon2id }),
+    secret,
+  ]);
+  try {
+    await login(page, { email, secret });
+    const menu = page.getByRole("navigation", { name: ui["admin.navLabel"] });
+    await expect(menu.getByRole("link", { name: ui["admin.nav.calendar"] })).toBeVisible();
+    await expect(menu.getByRole("link", { name: ui["admin.nav.settings"] })).toHaveCount(0);
+    await expect(menu.getByRole("link", { name: ui["admin.nav.staff"] })).toHaveCount(0);
+
+    for (const path of ["/admin/settings", "/admin/staff", "/admin/stats", "/admin/hours"]) {
+      await page.goto(path);
+      await expect(page).toHaveURL(/\/admin\?error=forbidden/);
+    }
+    await expect(page.getByText(ui["admin.error.forbidden"])).toBeVisible();
+
+    // The server refuses the action itself, with a valid form.
+    const csrf = (await page.context().cookies()).find((cookie) => cookie.name === "bk_csrf")?.value ?? "";
+    const response = await page.request.post("/api/admin/settings", {
+      form: { csrf, action: "save", keys: "booking.gapMin", "booking.gapMin": "5" },
+      headers: { accept: "application/json" },
+    });
+    expect(response.status()).toBe(403);
+    const exported = await page.request.get("/api/admin/customers/export?id=1");
+    expect(exported.status()).toBe(403);
+  } finally {
+    await sql("delete from staff where email = $1", [email]);
+  }
+});
+
+test("the owner invites someone, who joins with the link and gets the role", async ({ page }) => {
+  const email = `e2e-invite-${Date.now()}@example.test`;
+  // A made-up password for the test account only.
+  const password = "e2e-invited-password-not-real";
+  try {
+    await login(page);
+    await page.goto("/admin/staff");
+    await page.locator('form[action="/api/admin/staff"] input[name="email"]').fill(email);
+    await page.locator("#invite-role").selectOption("viewer");
+    await page.getByRole("button", { name: ui["staff.sendInvite"] }).click();
+    await expect(page).toHaveURL(/ok=staff\.invited/);
+    const link = await page.locator("#invite-link").inputValue();
+    expect(link).toMatch(/\/admin\/invite\/[\w-]{20,}$/);
+    await expect(page.getByText(email)).toBeVisible();
+    await noSideScroll(page);
+    const axe = await new AxeBuilder({ page }).analyze();
+    expect(axe.violations.map((violation) => violation.id)).toEqual([]);
+
+    // The invited person, on another device: no session, only the link.
+    await page.context().clearCookies();
+    await page.goto(new URL(link).pathname);
+    await expect(page.getByRole("heading", { level: 1, name: ui["invite.title"] })).toBeVisible();
+    await noSideScroll(page);
+    const inviteAxe = await new AxeBuilder({ page }).analyze();
+    expect(inviteAxe.violations.map((violation) => violation.id)).toEqual([]);
+    const key = (await page.locator("p.font-mono").innerText()).replace(/\s/g, "");
+    await page.locator('input[name="password"]').fill(password);
+    await page.locator('input[name="code"]').fill(await generate({ secret: key }));
+    await page.getByRole("button", { name: ui["invite.join"] }).click();
+    await expect(page).toHaveURL(/\/admin\?ok=staff\.welcome/);
+    const menu = page.getByRole("navigation", { name: ui["admin.navLabel"] });
+    await expect(menu.getByRole("link", { name: ui["admin.nav.stats"] })).toBeVisible();
+    await expect(menu.getByRole("link", { name: ui["admin.nav.settings"] })).toHaveCount(0);
+    expect(await sql("select role from staff where email = $1", [email])).toEqual([{ role: "viewer" }]);
+
+    // The link works once.
+    await page.context().clearCookies();
+    await page.goto(new URL(link).pathname);
+    await expect(page.getByText(ui["invite.gone"])).toBeVisible();
+  } finally {
+    await sql("delete from staff where email = $1", [email]);
+    await sql("delete from staff_invites where email = $1", [email]);
+    await sql("delete from fake_messages where recipient = $1", [email]);
   }
 });

@@ -10,6 +10,9 @@ for (const extension of EXTENSIONS) {
   for (const needed of extension.requires ?? []) {
     if (!byId.has(needed)) throw new Error(`Extension "${extension.id}" needs "${needed}", which is not on in client.json`);
   }
+  for (const name of Object.keys(extension.permissions ?? {})) {
+    if (!name.startsWith(`${extension.id}.`)) throw new Error(`Extension "${extension.id}": permission "${name}" must start with "${extension.id}."`);
+  }
 }
 
 /** Every extension that is on. */

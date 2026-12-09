@@ -14,7 +14,7 @@ export async function generateMetadata() {
 /** All owner events (read and unread), customer replies to the automated number, and messages that failed. */
 export default async function InboxPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const notice = await searchParams;
-  const { csrf } = await requireStaffPage();
+  const { csrf } = await requireStaffPage("bookings.view");
   const { t } = await getI18n();
   const [events, replies, failed] = await Promise.all([recentEvents({ limit: 100 }), recentReplies(50), failedMessages(50)]);
   const unread = events.some((event) => !event.readAt);

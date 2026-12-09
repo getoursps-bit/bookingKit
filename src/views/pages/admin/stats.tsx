@@ -88,7 +88,7 @@ function RankTable({
  * last twelve weeks.
  */
 export default async function StatsPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
-  await requireStaffPage();
+  await requireStaffPage("stats.view");
   const { t, locale } = await getI18n();
   const days = toPeriod((await searchParams).days);
   const stats = await getStats(days, { locale });
