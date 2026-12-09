@@ -13,7 +13,7 @@ const PHONE_KEYS: string[] = ["whatsapp.senderNumber", "whatsapp.chatNumber"];
  * stored, and only changed values are written, so the audit log stays short.
  */
 export async function POST(request: NextRequest) {
-  const req = await adminRequest(request);
+  const req = await adminRequest(request, "settings.edit");
   if (!req.ok) return req.response;
   const { form, staff } = req;
   const defaults = allSettingDefaults();

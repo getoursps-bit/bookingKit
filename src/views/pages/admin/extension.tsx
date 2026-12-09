@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { extensionViews } from "@/extension/views";
 import { getI18n } from "@/i18n/server";
+import { requireStaffPage } from "@/core/platform/staff/session";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | undefined>> };
 
@@ -23,5 +24,6 @@ export async function generateMetadata({ params }: Props) {
 export default async function ExtensionPage({ params, searchParams }: Props) {
   const page = find((await params).slug);
   if (!page) notFound();
+  await requireStaffPage(page.permission ?? "settings.edit");
   return <>{await page.default({ search: await searchParams })}</>;
 }

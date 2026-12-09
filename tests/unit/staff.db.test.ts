@@ -199,7 +199,7 @@ describe.skipIf(!hasDb)("staff login", () => {
       const session = await createSession(staff.id, "test", pool);
       const { rows } = await pool.query("select session_hash from staff_sessions");
       expect(JSON.stringify(rows)).not.toContain(session.raw);
-      expect(await resolveSession(session.raw, pool)).toEqual({ id: staff.id, email: staff.email });
+      expect(await resolveSession(session.raw, pool)).toEqual({ id: staff.id, email: staff.email, role: "owner" });
       expect(await resolveSession("x".repeat(43), pool)).toBeNull();
       await revokeSession(session.raw, pool);
       expect(await resolveSession(session.raw, pool)).toBeNull();

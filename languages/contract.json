@@ -2306,6 +2306,14 @@
         "en": "Stats"
       }
     },
+    "admin.nav.staff": {
+      "placeholders": [],
+      "text": {
+        "he": "צוות",
+        "ar": "الفريق",
+        "en": "Team"
+      }
+    },
     "admin.logout": {
       "placeholders": [],
       "text": {
@@ -2424,6 +2432,38 @@
         "he": "הנוסח חייב לכלול את אותן מילים בסוגריים מסולסלים כמו קודם.",
         "ar": "يجب أن يتضمن النص نفس الكلمات بين الأقواس المعقوفة كما كان.",
         "en": "The wording must include the same words in curly braces as before."
+      }
+    },
+    "admin.error.forbidden": {
+      "placeholders": [],
+      "text": {
+        "he": "התפקיד שלך לא מאפשר את זה. אפשר לבקש מבעלים.",
+        "ar": "دورك لا يسمح بذلك. اطلب من المالك.",
+        "en": "Your role doesn't allow this. Ask an owner."
+      }
+    },
+    "admin.error.StaffExists": {
+      "placeholders": [],
+      "text": {
+        "he": "לאימייל הזה כבר יש חשבון ניהול.",
+        "ar": "لهذا البريد حساب إدارة بالفعل.",
+        "en": "This email already has an admin account."
+      }
+    },
+    "admin.error.LastOwner": {
+      "placeholders": [],
+      "text": {
+        "he": "חייב להישאר לפחות בעלים אחד. קודם הופכים מישהו אחר לבעלים.",
+        "ar": "يجب أن يبقى مالك واحد على الأقل. اجعل شخصًا آخر مالكًا أولًا.",
+        "en": "There must always be at least one owner. Make someone else an owner first."
+      }
+    },
+    "admin.error.Self": {
+      "placeholders": [],
+      "text": {
+        "he": "אי אפשר לשנות את התפקיד של עצמך או להסיר את עצמך. אפשר לבקש מבעלים אחר.",
+        "ar": "لا يمكنك تغيير دورك أو إزالة نفسك. اطلب من مالك آخر.",
+        "en": "You can't change your own role or remove yourself. Ask another owner."
       }
     },
     "login.title": {
@@ -2676,6 +2716,414 @@
         "he": "הסיסמה הוחלפה ויצאתם מכל המכשירים. אפשר להיכנס עם הסיסמה החדשה.",
         "ar": "تم تغيير كلمة المرور وخرجتم من كل الأجهزة. يمكنكم الدخول بكلمة المرور الجديدة.",
         "en": "Your password was changed and you've been logged out on every device. Log in with the new password."
+      }
+    },
+    "staff.people": {
+      "placeholders": [],
+      "text": {
+        "he": "מי שיש לו גישה",
+        "ar": "من لديهم صلاحية الدخول",
+        "en": "People with access"
+      }
+    },
+    "staff.you": {
+      "placeholders": [],
+      "text": {
+        "he": "(את/ה)",
+        "ar": "(أنت)",
+        "en": "(you)"
+      }
+    },
+    "staff.lastSeen": {
+      "placeholders": [],
+      "text": {
+        "he": "פעילות אחרונה:",
+        "ar": "آخر نشاط:",
+        "en": "Last active:"
+      }
+    },
+    "staff.neverSeen": {
+      "placeholders": [],
+      "text": {
+        "he": "עוד לא נכנס/ה",
+        "ar": "لم يدخل بعد",
+        "en": "Not active yet"
+      }
+    },
+    "staff.devices": {
+      "placeholders": [
+        "count"
+      ],
+      "text": {
+        "he": "מכשירים מחוברים: {count}",
+        "ar": "الأجهزة المتصلة: {count}",
+        "en": "Signed-in devices: {count}"
+      }
+    },
+    "staff.roleLabel": {
+      "placeholders": [],
+      "text": {
+        "he": "תפקיד",
+        "ar": "الدور",
+        "en": "Role"
+      }
+    },
+    "staff.changeRole": {
+      "placeholders": [],
+      "text": {
+        "he": "שינוי תפקיד",
+        "ar": "تغيير الدور",
+        "en": "Change role"
+      }
+    },
+    "staff.signOut": {
+      "placeholders": [],
+      "text": {
+        "he": "ניתוק מכל המכשירים",
+        "ar": "تسجيل الخروج من كل الأجهزة",
+        "en": "Sign out on every device"
+      }
+    },
+    "staff.removeAsk": {
+      "placeholders": [],
+      "text": {
+        "he": "להסיר את האדם הזה. לא תהיה לו יותר אפשרות להיכנס.",
+        "ar": "إزالة هذا الشخص. لن يتمكن من الدخول بعد الآن.",
+        "en": "Remove this person. They will no longer be able to log in."
+      }
+    },
+    "staff.remove": {
+      "placeholders": [],
+      "text": {
+        "he": "הסרה",
+        "ar": "إزالة",
+        "en": "Remove"
+      }
+    },
+    "staff.invite": {
+      "placeholders": [],
+      "text": {
+        "he": "הזמנת אדם",
+        "ar": "دعوة شخص",
+        "en": "Invite someone"
+      }
+    },
+    "staff.inviteHelp": {
+      "placeholders": [
+        "days"
+      ],
+      "text": {
+        "he": "יישלח אימייל עם קישור לבחירת סיסמה. הקישור בתוקף ל-{days} ימים.",
+        "ar": "سيصله بريد فيه رابط لاختيار كلمة مرور. الرابط صالح لمدة {days} أيام.",
+        "en": "They get an email with a link to choose a password. The link is valid for {days} days."
+      }
+    },
+    "staff.inviteNoEmail": {
+      "placeholders": [],
+      "text": {
+        "he": "אימייל לא מוגדר, לכן יוצג קישור שאפשר לשלוח בעצמך.",
+        "ar": "البريد الإلكتروني غير مُعدّ، لذلك سيظهر لك رابط ترسله بنفسك.",
+        "en": "Email isn't set up, so you'll get a link to send them yourself."
+      }
+    },
+    "staff.sendInvite": {
+      "placeholders": [],
+      "text": {
+        "he": "שליחת הזמנה",
+        "ar": "إرسال الدعوة",
+        "en": "Send invitation"
+      }
+    },
+    "staff.waiting": {
+      "placeholders": [],
+      "text": {
+        "he": "הזמנות שממתינות",
+        "ar": "دعوات بانتظار القبول",
+        "en": "Invitations waiting"
+      }
+    },
+    "staff.until": {
+      "placeholders": [],
+      "text": {
+        "he": "בתוקף עד",
+        "ar": "صالحة حتى",
+        "en": "Valid until"
+      }
+    },
+    "staff.cancelInvite": {
+      "placeholders": [],
+      "text": {
+        "he": "ביטול הזמנה",
+        "ar": "سحب الدعوة",
+        "en": "Withdraw"
+      }
+    },
+    "staff.link": {
+      "placeholders": [],
+      "text": {
+        "he": "קישור ההזמנה",
+        "ar": "رابط الدعوة",
+        "en": "Invitation link"
+      }
+    },
+    "staff.linkHelp": {
+      "placeholders": [
+        "days"
+      ],
+      "text": {
+        "he": "זה קישור ההזמנה. אפשר גם לשלוח אותו בעצמך, למשל בוואטסאפ. הוא עובד פעם אחת ובתוקף ל-{days} ימים.",
+        "ar": "هذا رابط الدعوة. يمكنك أيضًا إرساله بنفسك، مثلًا عبر واتساب. يعمل مرة واحدة وصالح لمدة {days} أيام.",
+        "en": "Here is the invitation link. You can also send it yourself, for example on WhatsApp. It works once and is valid for {days} days."
+      }
+    },
+    "staff.invited": {
+      "placeholders": [],
+      "text": {
+        "he": "ההזמנה נשלחה.",
+        "ar": "تم إرسال الدعوة.",
+        "en": "Invitation sent."
+      }
+    },
+    "staff.invitedNoEmail": {
+      "placeholders": [],
+      "text": {
+        "he": "ההזמנה מוכנה. שלחו את הקישור שלמטה.",
+        "ar": "الدعوة جاهزة. أرسل لهم الرابط أدناه.",
+        "en": "Invitation ready. Send them the link below."
+      }
+    },
+    "staff.inviteCancelled": {
+      "placeholders": [],
+      "text": {
+        "he": "ההזמנה בוטלה.",
+        "ar": "تم سحب الدعوة.",
+        "en": "Invitation withdrawn."
+      }
+    },
+    "staff.roleChanged": {
+      "placeholders": [],
+      "text": {
+        "he": "התפקיד שונה.",
+        "ar": "تم تغيير الدور.",
+        "en": "Role changed."
+      }
+    },
+    "staff.signedOut": {
+      "placeholders": [],
+      "text": {
+        "he": "נותק מכל המכשירים.",
+        "ar": "تم تسجيل الخروج من كل الأجهزة.",
+        "en": "Signed out on every device."
+      }
+    },
+    "staff.removed": {
+      "placeholders": [],
+      "text": {
+        "he": "הוסר.",
+        "ar": "تمت الإزالة.",
+        "en": "Removed."
+      }
+    },
+    "staff.welcome": {
+      "placeholders": [],
+      "text": {
+        "he": "ברוכים הבאים! נכנסת לאזור הניהול.",
+        "ar": "أهلًا بك! لقد دخلت إلى منطقة الإدارة.",
+        "en": "Welcome! You are logged in."
+      }
+    },
+    "staff.rolesTitle": {
+      "placeholders": [],
+      "text": {
+        "he": "מה כל תפקיד יכול לעשות",
+        "ar": "ما يمكن لكل دور فعله",
+        "en": "What each role can do"
+      }
+    },
+    "staff.role.owner": {
+      "placeholders": [],
+      "text": {
+        "he": "בעלים",
+        "ar": "مالك",
+        "en": "Owner"
+      }
+    },
+    "staff.role.manager": {
+      "placeholders": [],
+      "text": {
+        "he": "מנהל/ת",
+        "ar": "مدير",
+        "en": "Manager"
+      }
+    },
+    "staff.role.reception": {
+      "placeholders": [],
+      "text": {
+        "he": "קבלה",
+        "ar": "استقبال",
+        "en": "Reception"
+      }
+    },
+    "staff.role.viewer": {
+      "placeholders": [],
+      "text": {
+        "he": "צפייה",
+        "ar": "مشاهدة",
+        "en": "Viewer"
+      }
+    },
+    "staff.roleHelp.owner": {
+      "placeholders": [],
+      "text": {
+        "he": "הכול, כולל ניהול הצוות.",
+        "ar": "كل شيء، بما في ذلك إدارة الفريق.",
+        "en": "Everything, including the team."
+      }
+    },
+    "staff.roleHelp.manager": {
+      "placeholders": [],
+      "text": {
+        "he": "הכול חוץ מניהול הצוות.",
+        "ar": "كل شيء ما عدا إدارة الفريق.",
+        "en": "Everything except the team."
+      }
+    },
+    "staff.roleHelp.reception": {
+      "placeholders": [],
+      "text": {
+        "he": "יומן, תורים ולקוחות. בלי הגדרות, תוכן, שעות או סטטיסטיקה.",
+        "ar": "التقويم والمواعيد والعملاء. بدون الإعدادات أو المحتوى أو الساعات أو الإحصاءات.",
+        "en": "Calendar, appointments and customers. No settings, content, hours or stats."
+      }
+    },
+    "staff.roleHelp.viewer": {
+      "placeholders": [],
+      "text": {
+        "he": "רואה את היומן, הלקוחות והסטטיסטיקה, בלי לשנות דבר.",
+        "ar": "يرى التقويم والعملاء والإحصاءات دون تغيير أي شيء.",
+        "en": "Looks at the calendar, customers and stats, without changing anything."
+      }
+    },
+    "invite.title": {
+      "placeholders": [],
+      "text": {
+        "he": "הצטרפות לאזור הניהול",
+        "ar": "الانضمام إلى منطقة الإدارة",
+        "en": "Join the admin area"
+      }
+    },
+    "invite.gone": {
+      "placeholders": [],
+      "text": {
+        "he": "ההזמנה פגה או שכבר נעשה בה שימוש. אפשר לבקש הזמנה חדשה.",
+        "ar": "انتهت صلاحية هذه الدعوة أو استُخدمت من قبل. اطلب دعوة جديدة.",
+        "en": "This invitation has expired or was already used. Ask for a new one."
+      }
+    },
+    "invite.intro": {
+      "placeholders": [
+        "role"
+      ],
+      "text": {
+        "he": "הוזמנת בתפקיד {role}:",
+        "ar": "أنت مدعو بدور {role}:",
+        "en": "You are invited as {role}:"
+      }
+    },
+    "invite.step1": {
+      "placeholders": [],
+      "text": {
+        "he": "1. הוספת המפתח לאפליקציית האימות",
+        "ar": "1. أضف المفتاح إلى تطبيق المصادقة",
+        "en": "1. Add the key to your authenticator app"
+      }
+    },
+    "invite.keyHelp": {
+      "placeholders": [],
+      "text": {
+        "he": "אפשר להשתמש באפליקציה כמו Google Authenticator או 1Password. בטלפון הכפתור פותח את האפליקציה; אחרת מקלידים את המפתח.",
+        "ar": "استخدم تطبيقًا مثل Google Authenticator أو 1Password. على الهاتف يفتح الزر التطبيق؛ وإلا فاكتب المفتاح.",
+        "en": "Use an app such as Google Authenticator or 1Password. On a phone, the button opens the app; otherwise type the key."
+      }
+    },
+    "invite.openApp": {
+      "placeholders": [],
+      "text": {
+        "he": "פתיחה באפליקציית האימות",
+        "ar": "فتح في تطبيق المصادقة",
+        "en": "Open in authenticator app"
+      }
+    },
+    "invite.step2": {
+      "placeholders": [],
+      "text": {
+        "he": "2. בחירת סיסמה",
+        "ar": "2. اختر كلمة مرور",
+        "en": "2. Choose a password"
+      }
+    },
+    "invite.code": {
+      "placeholders": [],
+      "text": {
+        "he": "קוד בן 6 ספרות מהאפליקציה",
+        "ar": "رمز من 6 أرقام من التطبيق",
+        "en": "6-digit code from the app"
+      }
+    },
+    "invite.join": {
+      "placeholders": [],
+      "text": {
+        "he": "הצטרפות",
+        "ar": "انضمام",
+        "en": "Join"
+      }
+    },
+    "invite.error.Short": {
+      "placeholders": [],
+      "text": {
+        "he": "הסיסמה קצרה מדי.",
+        "ar": "كلمة المرور قصيرة جدًا.",
+        "en": "The password is too short."
+      }
+    },
+    "invite.error.Code": {
+      "placeholders": [],
+      "text": {
+        "he": "הקוד שגוי. בדקו שהמפתח נוסף, ונסו את הקוד החדש.",
+        "ar": "الرمز غير صحيح. تأكد من إضافة المفتاح ثم جرّب الرمز الجديد.",
+        "en": "The code is wrong. Check the key was added, then try the new code."
+      }
+    },
+    "invite.error.Gone": {
+      "placeholders": [],
+      "text": {
+        "he": "ההזמנה פגה או שכבר נעשה בה שימוש.",
+        "ar": "انتهت صلاحية هذه الدعوة أو استُخدمت من قبل.",
+        "en": "This invitation has expired or was already used."
+      }
+    },
+    "invite.error.StaffExists": {
+      "placeholders": [],
+      "text": {
+        "he": "לאימייל הזה כבר יש חשבון ניהול. אפשר פשוט להיכנס.",
+        "ar": "لهذا البريد حساب إدارة بالفعل. سجّل الدخول بدلًا من ذلك.",
+        "en": "This email already has an admin account. Log in instead."
+      }
+    },
+    "invite.error.Locked": {
+      "placeholders": [],
+      "text": {
+        "he": "יותר מדי ניסיונות. אפשר לנסות שוב בעוד 15 דקות.",
+        "ar": "محاولات كثيرة. يمكنك المحاولة مجددًا بعد 15 دقيقة.",
+        "en": "Too many attempts. You can try again in 15 minutes."
+      }
+    },
+    "invite.error.expired": {
+      "placeholders": [],
+      "text": {
+        "he": "הדף פג תוקף. נסו שוב.",
+        "ar": "انتهت صلاحية الصفحة. حاول مرة أخرى.",
+        "en": "This page has expired. Please try again."
       }
     },
     "today.next": {
@@ -5290,6 +5738,26 @@
               "he": "איפוס סיסמה לניהול %BRAND%",
               "ar": "إعادة تعيين كلمة مرور إدارة %BRAND%",
               "en": "%BRAND% admin password reset"
+            }
+          }
+        },
+        "staff_invite:email": {
+          "body": {
+            "placeholders": [
+              "link"
+            ],
+            "text": {
+              "he": "הוזמנת לאזור הניהול של %BRAND%. להצטרפות, לחצו על הקישור ובחרו סיסמה: {link}. הקישור בתוקף ל-7 ימים. אם לא ציפית להזמנה, אפשר להתעלם מהאימייל.",
+              "ar": "تمت دعوتك إلى منطقة الإدارة في %BRAND%. للانضمام، افتح الرابط واختر كلمة مرور: {link}. الرابط صالح لمدة 7 أيام. إذا لم تكن تتوقع هذه الدعوة، يمكنك تجاهل هذا البريد.",
+              "en": "You have been invited to the %BRAND% admin area. To join, open the link and choose a password: {link}. The link is valid for 7 days. If you did not expect this invitation, you can ignore this email."
+            }
+          },
+          "subject": {
+            "placeholders": [],
+            "text": {
+              "he": "הזמנה לניהול %BRAND%",
+              "ar": "دعوة إلى إدارة %BRAND%",
+              "en": "Invitation to the %BRAND% admin area"
             }
           }
         },

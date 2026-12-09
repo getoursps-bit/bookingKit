@@ -5,6 +5,7 @@ import type { Db } from "@/core/platform/db";
 import type { Appointment } from "@/core/booking/appointments";
 import type { Service } from "@/core/booking/catalog";
 import type { HourRange } from "@/core/booking/hours";
+import type { GrantedRole } from "@/core/platform/staff/permissions";
 
 // An extension is a client's customisation, added to the core through the
 // points below and nothing else. Its folder is extensions/<id>/ with:
@@ -153,6 +154,12 @@ export type Extension = {
       vars?(appointment: Appointment, locale: Locale, db: Db): Promise<Record<string, string>>;
     }
   >;
+  /**
+   * Its own permissions (R9.3), each named "<its id>.<name>", with the roles
+   * that have it besides the owner, who has them all. Its screens and actions
+   * ask for them with the core's `can()`, like the core's own.
+   */
+  permissions?: Record<string, readonly GrantedRole[]>;
   /** Form actions of the owner's content screen that belong to the extension, by the form's `action`. */
   catalogActions?: Record<string, (form: Form, ctx: { staffId: number }) => Promise<ActionResult>>;
 };

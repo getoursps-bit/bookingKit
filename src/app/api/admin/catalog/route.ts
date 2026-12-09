@@ -50,7 +50,7 @@ async function dropOldPhoto(old: string | null, kept: string | null) {
 
 /** Services, products, gallery captions, the salon profile and message wording. */
 export async function POST(request: NextRequest) {
-  const req = await adminRequest(request);
+  const req = await adminRequest(request, "content.edit");
   if (!req.ok) return req.response;
   const { form, files, staff } = req;
   const writer = { staffId: staff.id };

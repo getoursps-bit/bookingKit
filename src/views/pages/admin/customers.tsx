@@ -30,7 +30,7 @@ export default async function CustomersPage({
   searchParams: Promise<{ q?: string; sort?: string; page?: string; ok?: string; error?: string }>;
 }) {
   const { q: rawQ = "", sort: rawSort, page: rawPage, ...notice } = await searchParams;
-  await requireStaffPage();
+  await requireStaffPage("customers.view");
   const { t } = await getI18n();
   const q = rawQ.slice(0, 80);
   const sort = toSort(rawSort);

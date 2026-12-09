@@ -6,6 +6,7 @@ import { AdminServiceWorker } from "@/views/parts/admin/AdminPush";
 import { Icon } from "@/views/parts/ui/Icon";
 import { extensionAdminPages } from "@/extension/views";
 import { getI18n } from "@/i18n/server";
+import { permissionsOf } from "@/core/platform/staff/permissions";
 import { requireStaffPage } from "@/core/platform/staff/session";
 
 /** Every admin page needs a signed-in staff member; the login page sits outside this group. */
@@ -36,9 +37,17 @@ export default async function AdminLayout({ children }: { children: ReactNode })
               </form>
             </div>
             <p className="truncate text-sm text-ink-muted" dir="ltr">
-              {staff.email}
+              {staff.email} · <span dir="auto">{t(`staff.role.${staff.role}`)}</span>
             </p>
-            <AdminNav extra={extensionAdminPages().map((page) => ({ href: page.href, icon: page.icon, label: say(page.label) }))} />
+            <AdminNav
+              allowed={permissionsOf(staff.role)}
+              extra={extensionAdminPages().map((page) => ({
+                href: page.href,
+                icon: page.icon,
+                label: say(page.label),
+                permission: page.permission,
+              }))}
+            />
           </>
         }
       >

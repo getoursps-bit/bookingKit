@@ -6,8 +6,10 @@ import AdminFrame from "./pages/admin/frame";
 import AdminExtension from "./pages/admin/extension";
 import AdminHours from "./pages/admin/hours";
 import AdminInbox from "./pages/admin/inbox";
+import AdminInvite from "./pages/admin/invite";
 import AdminLogin from "./pages/admin/login";
 import AdminSettings from "./pages/admin/settings";
+import AdminStaff from "./pages/admin/staff";
 import AdminStats from "./pages/admin/stats";
 import AdminToday from "./pages/admin/today";
 import SiteAccessibility from "./pages/site/accessibility";
@@ -53,7 +55,9 @@ export const KIT_VIEWS = {
   "admin.inbox": AdminInbox,
   "admin.settings": AdminSettings,
   "admin.stats": AdminStats,
+  "admin.staff": AdminStaff,
   "admin.extension": AdminExtension,
   "admin.frame": AdminFrame,
   "admin.login": AdminLogin,
+  "admin.invite": AdminInvite,
 };

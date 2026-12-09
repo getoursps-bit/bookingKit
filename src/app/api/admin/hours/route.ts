@@ -13,7 +13,7 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** Weekly hours, time off, and cancelling the bookings that fall in a time off. */
 export async function POST(request: NextRequest) {
-  const req = await adminRequest(request);
+  const req = await adminRequest(request, "hours.edit");
   if (!req.ok) return req.response;
   const { form, staff } = req;
   const back = "/admin/hours";

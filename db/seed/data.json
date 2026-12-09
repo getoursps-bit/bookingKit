@@ -135,6 +135,10 @@
       "channel": "email"
     },
     {
+      "key": "staff_invite",
+      "channel": "email"
+    },
+    {
       "key": "confirmation",
       "channel": "messaging",
       "category": "utility",

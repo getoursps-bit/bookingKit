@@ -75,6 +75,10 @@
       "body": "Your code to reset the admin password: {code}. The code is valid for 10 minutes. If you did not ask to reset your password, you can ignore this email and your password will not change.",
       "subject": "%BRAND% admin password reset"
     },
+    "staff_invite:email": {
+      "body": "You have been invited to the %BRAND% admin area. To join, open the link and choose a password: {link}. The link is valid for 7 days. If you did not expect this invitation, you can ignore this email.",
+      "subject": "Invitation to the %BRAND% admin area"
+    },
     "confirmation:messaging": {
       "body": "Your %BRAND% appointment is booked for {when}. To view, change or cancel: {link}"
     },

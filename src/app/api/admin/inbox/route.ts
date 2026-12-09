@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 /** Read marks for owner events. */
 export async function POST(request: NextRequest) {
-  const req = await adminRequest(request);
+  const req = await adminRequest(request, "bookings.view");
   if (!req.ok) return req.response;
   const back = req.form.back === "/admin" ? "/admin" : "/admin/inbox";
   if (req.form.action === "readAll") {

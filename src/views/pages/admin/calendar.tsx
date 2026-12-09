@@ -4,6 +4,7 @@ import { getI18n } from "@/i18n/server";
 import { getOpeningHours, listServices } from "@/core/booking/catalog";
 import { hourRanges } from "@/core/booking/hours";
 import { extensionAdminPages } from "@/extension/views";
+import { can } from "@/core/platform/staff/permissions";
 import { requireStaffPage } from "@/core/platform/staff/session";
 
 export async function generateMetadata() {
@@ -13,7 +14,7 @@ export async function generateMetadata() {
 
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ appointment?: string }> }) {
   const { appointment } = await searchParams;
-  const { csrf } = await requireStaffPage();
+  const { csrf, staff } = await requireStaffPage("bookings.view");
   const { t, locale } = await getI18n();
   const [services, hours] = await Promise.all([listServices({ activeOnly: true }), getOpeningHours()]);
   const focusId = appointment && /^\d+$/.test(appointment) ? Number(appointment) : null;
@@ -22,6 +23,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       <h1 className="text-2xl font-semibold">{t("cal.title")}</h1>
       <Calendar
         csrf={csrf}
+        readOnly={!can(staff, "bookings.manage")}
         focusId={focusId}
         pendingHref={extensionAdminPages().find((page) => page.pending)?.href ?? null}
         hours={hours.flatMap((day) => {

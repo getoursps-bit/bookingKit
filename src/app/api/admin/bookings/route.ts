@@ -4,15 +4,14 @@ import { bookingsBetween } from "@/core/booking/owner-data";
 import { ownerCancel, ownerExtend, ownerMove, ownerSetStatus } from "@/core/booking/owner";
 import { ownerCreateBooking } from "@/core/booking/service";
 import { normalizePhone } from "@/core/platform/links";
-import { resolveSession, SESSION_COOKIE } from "@/core/platform/staff/auth";
-import { adminRequest, backTo } from "@/core/platform/staff/http";
+import { adminData, adminRequest, backTo } from "@/core/platform/staff/http";
 
 export const dynamic = "force-dynamic";
 
 /** `GET ?start&end` (ISO): the calendar's bookings. */
 export async function GET(request: NextRequest) {
-  const staff = await resolveSession(request.cookies.get(SESSION_COOKIE)?.value);
-  if (!staff) return NextResponse.json({ error: "Login" }, { status: 401 });
+  const req = await adminData(request, "bookings.view");
+  if (!req.ok) return req.response;
   const start = new Date(request.nextUrl.searchParams.get("start") ?? "");
   const end = new Date(request.nextUrl.searchParams.get("end") ?? "");
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end.getTime() - start.getTime() > 45 * 86_400_000) {
@@ -24,7 +23,7 @@ export async function GET(request: NextRequest) {
 
 /** Owner booking actions: create, move, extend, cancel, completed / no-show. */
 export async function POST(request: NextRequest) {
-  const req = await adminRequest(request);
+  const req = await adminRequest(request, "bookings.manage");
   if (!req.ok) return req.response;
   const { form, staff } = req;
   const id = Number(form.id);

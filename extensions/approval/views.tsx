@@ -117,7 +117,7 @@ async function TodayRequests({ csrf }: { csrf: string }) {
 }
 
 async function RequestsPage({ search }: { search: Record<string, string | undefined> }) {
-  const { csrf } = await requireStaffPage();
+  const { csrf } = await requireStaffPage("bookings.manage");
   const { t } = await i18n();
   return (
     <div className="flex flex-col gap-4">
@@ -150,7 +150,7 @@ async function Ended({ appointmentId }: { appointmentId: number }) {
 
 /** Approve or refuse, posted from the today page or the requests screen, and back to where it came from. */
 async function decide(request: NextRequest, action: "approve" | "refuse") {
-  const req = await adminRequest(request);
+  const req = await adminRequest(request, "bookings.manage");
   if (!req.ok) return req.response;
   const { form, staff } = req;
   const back = form.back === "/admin" ? "/admin" : PAGE;
@@ -164,9 +164,9 @@ async function decide(request: NextRequest, action: "approve" | "refuse") {
 export default defineViews({
   id: "approval",
   settings: { features: ["booking.approval"] },
-  today: ({ csrf }) => <TodayRequests csrf={csrf} />,
+  today: ({ csrf, can }) => (can("bookings.manage") ? <TodayRequests csrf={csrf} /> : null),
   adminPages: {
-    requests: { label: "admin.nav.requests", icon: "check", pending: true, default: ({ search }) => <RequestsPage search={search} /> },
+    requests: { label: "admin.nav.requests", icon: "check", pending: true, permission: "bookings.manage", default: ({ search }) => <RequestsPage search={search} /> },
   },
   manage: ({ appointment }) => (appointment.status === "cancelled" ? <Ended appointmentId={appointment.id} /> : null),
   actions: {

@@ -323,7 +323,8 @@
       "catalog": "Content",
       "hours": "Hours",
       "settings": "Settings",
-      "stats": "Stats"
+      "stats": "Stats",
+      "staff": "Team"
     },
     "logout": "Log out",
     "save": "Save",
@@ -340,7 +341,11 @@
       "NoRule": "Service not found.",
       "storageOff": "Photo uploads aren't set up yet.",
       "photo": "The photo could not be saved. Use a JPG, PNG or WebP of up to 8 MB.",
-      "placeholders": "The wording must include the same words in curly braces as before."
+      "placeholders": "The wording must include the same words in curly braces as before.",
+      "forbidden": "Your role doesn't allow this. Ask an owner.",
+      "StaffExists": "This email already has an admin account.",
+      "LastOwner": "There must always be at least one owner. Make someone else an owner first.",
+      "Self": "You can't change your own role or remove yourself. Ask another owner."
     }
   },
   "login": {
@@ -378,6 +383,66 @@
     "ok": {
       "out": "You've logged out.",
       "reset": "Your password was changed and you've been logged out on every device. Log in with the new password."
+    }
+  },
+  "staff": {
+    "people": "People with access",
+    "you": "(you)",
+    "lastSeen": "Last active:",
+    "neverSeen": "Not active yet",
+    "devices": "Signed-in devices: {count}",
+    "roleLabel": "Role",
+    "changeRole": "Change role",
+    "signOut": "Sign out on every device",
+    "removeAsk": "Remove this person. They will no longer be able to log in.",
+    "remove": "Remove",
+    "invite": "Invite someone",
+    "inviteHelp": "They get an email with a link to choose a password. The link is valid for {days} days.",
+    "inviteNoEmail": "Email isn't set up, so you'll get a link to send them yourself.",
+    "sendInvite": "Send invitation",
+    "waiting": "Invitations waiting",
+    "until": "Valid until",
+    "cancelInvite": "Withdraw",
+    "link": "Invitation link",
+    "linkHelp": "Here is the invitation link. You can also send it yourself, for example on WhatsApp. It works once and is valid for {days} days.",
+    "invited": "Invitation sent.",
+    "invitedNoEmail": "Invitation ready. Send them the link below.",
+    "inviteCancelled": "Invitation withdrawn.",
+    "roleChanged": "Role changed.",
+    "signedOut": "Signed out on every device.",
+    "removed": "Removed.",
+    "welcome": "Welcome! You are logged in.",
+    "rolesTitle": "What each role can do",
+    "role": {
+      "owner": "Owner",
+      "manager": "Manager",
+      "reception": "Reception",
+      "viewer": "Viewer"
+    },
+    "roleHelp": {
+      "owner": "Everything, including the team.",
+      "manager": "Everything except the team.",
+      "reception": "Calendar, appointments and customers. No settings, content, hours or stats.",
+      "viewer": "Looks at the calendar, customers and stats, without changing anything."
+    }
+  },
+  "invite": {
+    "title": "Join the admin area",
+    "gone": "This invitation has expired or was already used. Ask for a new one.",
+    "intro": "You are invited as {role}:",
+    "step1": "1. Add the key to your authenticator app",
+    "keyHelp": "Use an app such as Google Authenticator or 1Password. On a phone, the button opens the app; otherwise type the key.",
+    "openApp": "Open in authenticator app",
+    "step2": "2. Choose a password",
+    "code": "6-digit code from the app",
+    "join": "Join",
+    "error": {
+      "Short": "The password is too short.",
+      "Code": "The code is wrong. Check the key was added, then try the new code.",
+      "Gone": "This invitation has expired or was already used.",
+      "StaffExists": "This email already has an admin account. Log in instead.",
+      "Locked": "Too many attempts. You can try again in 15 minutes.",
+      "expired": "This page has expired. Please try again."
     }
   },
   "today": {

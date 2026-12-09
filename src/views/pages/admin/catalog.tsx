@@ -217,7 +217,7 @@ function Item({ title, children }: { title: string; children: ReactNode }) {
 /** Everything the public site shows: services and prices, products, gallery, profile, message wording. */
 export default async function CatalogPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const search = await searchParams;
-  const { csrf } = await requireStaffPage();
+  const { csrf } = await requireStaffPage("content.edit");
   const { t, locale } = await getI18n();
   const words: Words = { t, locale };
   const inactive = ` (${translator(locale)("catalog.inactive")})`;

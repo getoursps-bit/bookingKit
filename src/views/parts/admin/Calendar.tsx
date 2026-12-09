@@ -107,8 +107,11 @@ export function Calendar({
   hours,
   focusId,
   pendingHref,
+  readOnly = false,
 }: {
   csrf: string;
+  /** The staff member may look but not book, move or change (a viewer's role). The server refuses it too. */
+  readOnly?: boolean;
   services: Service[];
   hours: DayHours[];
   focusId: number | null;
@@ -209,7 +212,7 @@ export function Calendar({
       start: booking.start,
       end: booking.end,
       className: `cal-event cal-event-${booking.status}`,
-      editable: booking.status === "confirmed" || booking.status === "pending",
+      editable: !readOnly && (booking.status === "confirmed" || booking.status === "pending"),
       extendedProps: booking,
     }));
   }
@@ -239,7 +242,7 @@ export function Calendar({
 
   /** Dragging across free times (day and week only) opens the form at the first one. */
   function onSelect(info: DateSelectInfo) {
-    if (info.allDay) return;
+    if (info.allDay || readOnly) return;
     setSelected(null);
     setNewStart(info.start);
   }
@@ -250,6 +253,7 @@ export function Calendar({
       api()?.changeView("timeGridDay", info.date);
       return;
     }
+    if (readOnly) return;
     setSelected(null);
     setNewStart(info.date);
   }
@@ -390,7 +394,7 @@ export function Calendar({
           <span className="whitespace-pre-line">{selected.summary}</span>
         </p>
       ) : null}
-      {selected.status === "pending" ? (
+      {selected.status === "pending" && !readOnly ? (
         <div className="flex flex-col gap-2 border-t border-line pt-4">
           <p className="text-sm text-ink-muted">{t("cal.pendingNote")}</p>
           {pendingHref ? (
@@ -407,7 +411,7 @@ export function Calendar({
           </button>
         </div>
       ) : null}
-      {selected.status === "confirmed" ? (
+      {selected.status === "confirmed" && !readOnly ? (
         <div className="flex flex-col gap-2 border-t border-line pt-4">
           <div className="grid grid-cols-2 gap-2">
             <button type="button" className="btn btn-primary" onClick={() => act("completed")}>
@@ -543,11 +547,13 @@ export function Calendar({
               </button>
             ))}
           </div>
-          <button type="button" onClick={startNew} className="btn btn-primary min-h-11 px-4">
-            <Icon name="plus" size={18} />
-            <span className="hidden sm:inline">{t("cal.new")}</span>
-            <span className="visually-hidden sm:hidden">{t("cal.new")}</span>
-          </button>
+          {readOnly ? null : (
+            <button type="button" onClick={startNew} className="btn btn-primary min-h-11 px-4">
+              <Icon name="plus" size={18} />
+              <span className="hidden sm:inline">{t("cal.new")}</span>
+              <span className="visually-hidden sm:hidden">{t("cal.new")}</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -572,9 +578,9 @@ export function Calendar({
             allDaySlot={false}
             nowIndicator
             height="auto"
-            selectable
+            selectable={!readOnly}
             selectMirror
-            editable
+            editable={!readOnly}
             eventDurationEditable
             eventStartEditable
             navLinks

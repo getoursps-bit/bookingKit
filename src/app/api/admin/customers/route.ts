@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 /** Notes, merging two records, and erasing personal data on request. Each is audited. */
 export async function POST(request: NextRequest) {
-  const req = await adminRequest(request);
+  const req = await adminRequest(request, (action) => (action === "notes" ? "customers.edit" : "customers.data"));
   if (!req.ok) return req.response;
   const { form, staff } = req;
   const id = Number(form.id);

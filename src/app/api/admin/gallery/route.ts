@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
  * not lose the rest; without JavaScript they all arrive here together.
  */
 export async function POST(request: NextRequest) {
-  const req = await adminRequest(request);
+  const req = await adminRequest(request, "content.edit");
   if (!req.ok) return req.response;
   const { form, files, staff } = req;
   const back = "/admin/catalog#gallery";

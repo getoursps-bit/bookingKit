@@ -49,7 +49,7 @@ export type ExtensionViews = {
   /** More fields for one weekday on the owner's hours form, under the core's opening and closing time. `more` is what its manifest's `openingRanges` loaded. */
   hoursFields?(props: { weekday: number; more: { opens: string; closes: string }[] }): ReactNode;
   /** On the owner's today page, before the next bookings. */
-  today?(props: { csrf: string }): ReactNode;
+  today?(props: { csrf: string; can(permission: string): boolean }): ReactNode;
   /**
    * Screens of its own in the owner area, by slug: served at /admin/x/<slug>,
    * with an entry in the menu. `label` is the key of a string, `icon` one of
@@ -58,7 +58,14 @@ export type ExtensionViews = {
    */
   adminPages?: Record<
     string,
-    { label: string; icon: string; pending?: boolean; default(props: { search: Record<string, string | undefined> }): Promise<ReactNode> | ReactNode }
+    {
+      label: string;
+      icon: string;
+      pending?: boolean;
+      /** What a staff member needs to see the screen and its menu entry (R9.3). Without it, only roles with "settings.edit". */
+      permission?: string;
+      default(props: { search: Record<string, string | undefined> }): Promise<ReactNode> | ReactNode;
+    }
   >;
   /** Forms its views post, by name: served at /api/ext/<id>/<name>. The handler checks its own form. */
   actions?: Record<string, (request: NextRequest) => Promise<Response>>;
@@ -82,7 +89,7 @@ export function extensionLandingPages(): Record<string, ExtensionLandingPage> {
 }
 
 /** The owner screens the extensions bring, with their address. */
-export function extensionAdminPages(): { href: string; slug: string; label: string; icon: string; pending: boolean }[] {
+export function extensionAdminPages(): { href: string; slug: string; label: string; icon: string; pending: boolean; permission: string }[] {
   return VIEWS.flatMap((views) =>
     Object.entries(views.adminPages ?? {}).map(([slug, page]) => ({
       href: `/admin/x/${slug}`,
@@ -90,6 +97,7 @@ export function extensionAdminPages(): { href: string; slug: string; label: stri
       label: page.label,
       icon: page.icon,
       pending: page.pending === true,
+      permission: page.permission ?? "settings.edit",
     })),
   );
 }
