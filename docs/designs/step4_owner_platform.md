@@ -507,6 +507,17 @@ Today the `staff` table has no role: everyone signed in can do everything.
   signature would not match. Without a licence a site runs with one seat and
   the free features.
 - Inviting past the limit shows "your plan has N seats" with how to upgrade.
+- **Built (2026-12-10)**: roles, `can()`, the navigation, extension
+  permissions and the team page with invitations, role changes, sign out
+  everywhere and remove (R9.1–R9.4). Details settled while building: the
+  permission list is `bookings.view`, `bookings.manage`, `customers.view`,
+  `customers.edit`, `customers.data` (merge, export, erase), `content.edit`,
+  `hours.edit`, `stats.view`, `settings.edit`, `staff.manage`; an invited
+  person opens the link, adds a new authenticator key and chooses a password
+  on one page (proved by a code from the app), so a team works without
+  email; the link is also shown to the owner to send by hand; the last owner
+  cannot be demoted or removed, and nobody changes their own role. The seat
+  limit and the licence are **not built**: they wait for the decision below.
 - Charging for it stays manual at first (an invoice from you); the licence
   is reissued when a client upgrades.
 

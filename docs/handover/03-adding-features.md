@@ -96,11 +96,16 @@ extensions/<id>/
    });
    ```
 3. **Views** `views.tsx` with `defineViews({ id: "<id>", ... })`: an owner
-   screen is `adminPages` (served at `/admin/x/<slug>`, with a menu entry);
-   a form it posts is `actions` (served at `/api/ext/<id>/<name>`; the
-   handler checks staff, CSRF and the form itself); a panel on the customer
-   record is `customer`; on the today page `today`; settings switches go in
-   `settings`.
+   screen is `adminPages` (served at `/admin/x/<slug>`, with a menu entry;
+   give it the `permission` it needs, or only owners and managers see it);
+   a form it posts is `actions` (served at `/api/ext/<id>/<name>`; an owner
+   form's handler starts with `adminRequest(request, "<permission>")`, which
+   checks the login, CSRF and the role); a panel on the customer record is
+   `customer`; on the today page `today` (it gets `can()` to hide what the
+   role may not do); settings switches go in `settings`.
+   Permissions of its own go in the manifest's `permissions`, named
+   `<id>.<name>`, with the roles that have each besides the owner; a core
+   permission (`bookings.manage`…) is reused when it fits.
 4. **Tables**: `migrations/0001_<id>.sql`. Prefix tables (`ext_<id>_…`),
    `enable row level security` on each, reference core rows by id with
    foreign keys, and never alter a core table from an extension. These

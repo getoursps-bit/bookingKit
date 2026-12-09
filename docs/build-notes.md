@@ -923,3 +923,27 @@ What:
 Verified: on a fresh Postgres for each client, as CI does (migrate and seed twice, lint, typecheck, unit tests, build, browser tests): default 265 unit / 64 browser passed; sample 248 / 63; plain 251 / 60; notes 258 / 61; requests 256 / 61; single 243 / 49. No failures.
 
 Not done: pet and AI browser tests still check a few Hebrew sentences from those extensions' own packs (they run only for Hebrew clients today). The local kit database had hours changed by earlier runs, which fails two hours tests locally; a fresh database passes.
+
+## Step 4, stage 2: admin roles, permissions and invitations (R9.1–R9.4, 2026-12-10)
+
+What:
+
+- Roles `owner`, `manager`, `reception`, `viewer` (migration `0016_staff_roles.sql`, additive; every existing account becomes an owner). The permissions are a fixed list in `src/core/platform/staff/permissions.ts`: `bookings.view`, `bookings.manage`, `customers.view`, `customers.edit`, `customers.data`, `content.edit`, `hours.edit`, `stats.view`, `settings.edit`, `staff.manage`; the owner has all.
+- One check, `can(staff, permission)`, on the server everywhere: `requireStaffPage(permission)` on every owner page, `adminRequest(request, permission)` in every owner API route (per action where they differ), `adminData()` for the calendar feed and the customer export. Someone without the permission is sent to the today page with a notice, even by typed address. The menu hides what the role cannot use; the calendar is read-only without `bookings.manage`, the customer record hides notes editing and merge/export/erase, the today page hides removing devices.
+- Extensions: a `permissions` point in the manifest (names must start with `<id>.`, checked at start-up), a `permission` on each `adminPages` screen (default: `settings.edit`), and `can()` passed to `today()`. The approval screen and panel need `bookings.manage`.
+- Team page `/admin/staff` (view `admin.staff`, owners only): invite by email with a role, withdraw an invitation, change a role, sign out on every device, remove. All audited. The last owner cannot be demoted or removed; nobody changes their own role or removes themselves (the staff table is locked for the check, so two owners demoting each other cannot leave none).
+- Invitations (`staff_invites`, `src/core/platform/staff/team.ts`): a random link valid 7 days, only its hash stored, a newer invitation to the same address replaces the older. Emailed through `Notify` (new outbox kind `staff_invite`, email only, outside the monthly cap, template in every pack) and also shown once to the owner, so a team works without email. The link opens `/admin/invite/<token>` (view `admin.invite`): the authenticator key (kept from the first opening), a password and a code from the app, then straight into the owner area.
+- `pnpm staff:create <email> --role=<role>`; new icon `team`; strings in he, en, ar.
+
+Verified:
+
+- `tests/unit/team.db.test.ts`: the role matrix; invite, open, accept once; expired, replaced and withdrawn links; last owner and self rules; sign out everywhere; remove; audit rows; the token is not stored.
+- `tests/e2e/admin.spec.ts`: a reception user does not see settings or team in the menu, is sent back from settings, team, stats and hours by address, and gets 403 from the settings API and the customer export; the owner invites a viewer, who joins with the link on a phone and gets only the viewer's menu; the link works once; axe clean and no sideways scroll on both new pages.
+- On a fresh database per client, as CI does (migrate and seed twice, unit, browser): default 275 unit / 66 browser; sample 258 / 65; plain 261 / 62; notes 268 / 63; requests 266 / 63; single 253 / 51. Lint, typecheck, build pass.
+
+Not done:
+
+- The seat limit (R9.5) and paid modules (R9.6): waiting for the decision between a signed licence and a plain number.
+- MCP tokens (R4.2) will need `can()` too when MCP is built.
+- Each client needs `migrate.js` and `seed.js` after `pnpm kit update` brings this in (the table, the column and the invitation template).
+- On the shared local kit database, the hours and JSON-LD browser checks fail after other clients' runs; a fresh database passes (as noted on 2026-12-09).
