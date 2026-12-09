@@ -35,7 +35,10 @@ export async function SiteHeader({ profile, logoUrl }: { profile: BusinessProfil
         <MobileMenu />
         <Link href={lp("/")} className="flex min-w-0 items-center gap-2 text-ink no-underline md:gap-3">
           <Logo url={logoUrl} size="sm" />
-          <span className="truncate font-display text-[19px] leading-tight font-semibold sm:text-[22px] md:text-[26px]">{name}</span>
+          {/* Between tablet and wide-screen width the links pill needs the room: the name is kept for screen readers only. */}
+          <span className="truncate font-display text-[19px] leading-tight font-semibold sm:text-[22px] md:max-xl:sr-only xl:text-[26px]">
+            {name}
+          </span>
         </Link>
 
         <nav aria-label={t("nav.main")} className="hidden md:block">
