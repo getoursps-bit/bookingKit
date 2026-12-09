@@ -3,19 +3,22 @@ import { expect, type Page, test } from "@playwright/test";
 import pg from "pg";
 import { searchPathOption } from "../../src/core/platform/db-schema";
 import { DEV_DATABASE_URL } from "../setup/dev-db";
-import { DEFAULT_LOCALE, LOCALES, PACKS } from "../../src/i18n/languages.generated";
+import { DEFAULT_LOCALE, LOCALES, PACKS, type Locale } from "../../src/i18n/languages.generated";
 import { SEED as seed } from "../../db/seed/structure";
 import { CONTENT } from "../../src/i18n/packs.generated";
 import { PETS, strings } from "./client";
+
+/** The site's wording in its default language. */
+const ui = strings(DEFAULT_LOCALE);
 
 // The client's own starting content, as the default language shows it.
 const content = CONTENT[DEFAULT_LOCALE] as { service: Record<string, { name: string }>; product: Record<string, { name: string }> };
 const FIRST_SERVICE = content.service[seed.services[0]!.key]!.name;
 const FIRST_PRODUCT = seed.products[0] ? content.product[seed.products[0].key]!.name : null;
 
-const he = strings("he");
+const he = ui;
 // The site's languages after the default one; the switch test uses the first.
-const OTHERS = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
+const OTHERS: Locale[] = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
 const OTHER = OTHERS[0];
 const other = OTHER ? strings(OTHER) : null;
 
@@ -81,13 +84,13 @@ test.describe("without JavaScript", () => {
 
   test("pages render their content", async ({ page }) => {
     await page.goto("/services");
-    await expect(page.getByRole("heading", { level: 1, name: "שירותים ומחירים" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: ui["services.title"] })).toBeVisible();
     await expect(page.getByRole("heading", { name: FIRST_SERVICE, exact: true })).toBeVisible();
     await page.goto("/hours");
     // Each day of the client's own starting hours: closed, or the time it opens.
     for (const day of seed.opening_hours) {
       const row = page.getByRole("row", { name: new RegExp(he[`day.${day.weekday}`]!) });
-      await expect(row).toContainText(day.closed ? "סגור" : day.opens!);
+      await expect(row).toContainText(day.closed ? ui["hours.closed"] : day.opens!);
     }
   });
 });
@@ -112,7 +115,7 @@ test("the WhatsApp order link names the product and its price for the chat numbe
   test.skip(!FIRST_PRODUCT, "this client's starting content has no products");
   await page.goto("/products");
   const link = page.locator('a[href^="/go/order/"]').filter({ hasText: FIRST_PRODUCT! }).first();
-  await expect(link).toHaveText(/^הזמנה בוואטסאפ/);
+  await expect(link).toHaveText(new RegExp(`^${ui["products.order"]}`));
   const href = await link.getAttribute("href");
   expect(href).toMatch(/^\/go\/order\/\d+$/);
 
@@ -124,7 +127,7 @@ test("the WhatsApp order link names the product and its price for the chat numbe
   expect(text).toContain(FIRST_PRODUCT!);
   const price = seed.products[0]!.price_agorot / 100;
   expect(text).toContain(Number.isInteger(price) ? String(price) : price.toFixed(2));
-  expect(response.headers()["location"]).not.toMatch(/[א-ת]/);
+  expect(response.headers()["location"]).toMatch(/^[\x21-\x7e]+$/);
 });
 
 test("book links count the click and reach the booking page", async ({ request }) => {
@@ -191,19 +194,19 @@ const IPHONE_SAFARI =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 
 /** The floating card appears only once the page's scripts run, so the buttons and the install listener are live. */
-const installReady = (page: Page) => expect(page.getByRole("complementary", { name: "התקנה כאפליקציה" })).toBeVisible();
+const installReady = (page: Page) => expect(page.getByRole("complementary", { name: ui["pwa.install"] })).toBeVisible();
 
 for (const [browserName, userAgent, step] of [
-  ["iPhone Safari", IPHONE_SAFARI, "הוספה למסך הבית"],
-  ["Mac Safari", MAC_SAFARI, "Add to Dock"],
+  ["iPhone Safari", IPHONE_SAFARI, ui["pwa.ios2"]],
+  ["Mac Safari", MAC_SAFARI, ui["pwa.mac2"]],
 ] as const) {
   test(`${browserName} gets the install button and its steps`, async ({ browser }) => {
-    const context = await browser.newContext({ userAgent, locale: "he-IL", viewport: { width: 390, height: 844 } });
+    const context = await browser.newContext({ userAgent, locale: PACKS[DEFAULT_LOCALE].formats, viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
     await page.goto("/");
     await installReady(page);
-    await page.locator("main").getByRole("button", { name: "התקנה כאפליקציה" }).click();
-    await expect(page.getByRole("dialog", { name: "התקנת האפליקציה" })).toContainText(step);
+    await page.locator("main").getByRole("button", { name: ui["pwa.install"] }).click();
+    await expect(page.getByRole("dialog", { name: ui["pwa.stepsTitle"] })).toContainText(step);
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(axe.violations.map((violation) => violation.id)).toEqual([]);
     await context.close();
@@ -221,22 +224,22 @@ test("the install button opens the browser's own dialog when there is one", asyn
     });
     window.dispatchEvent(event);
   });
-  await page.locator("main").getByRole("button", { name: "התקנה כאפליקציה" }).click();
+  await page.locator("main").getByRole("button", { name: ui["pwa.install"] }).click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { prompted?: boolean }).prompted)).toBe(true);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("the install card closes for the visit, the home button stays, and the app itself shows neither", async ({ browser }) => {
-  const context = await browser.newContext({ locale: "he-IL" });
+  const context = await browser.newContext({ locale: PACKS[DEFAULT_LOCALE].formats });
   const page = await context.newPage();
-  const card = page.getByRole("complementary", { name: "התקנה כאפליקציה" });
+  const card = page.getByRole("complementary", { name: ui["pwa.install"] });
   await page.goto("/");
-  await card.getByRole("button", { name: "סגירה" }).click();
+  await card.getByRole("button", { name: ui["dialog.close"] }).click();
   await expect(card).toHaveCount(0);
   await page.goto("/products");
   await expect(card).toHaveCount(0);
   await page.goto("/");
-  await expect(page.locator("main").getByRole("button", { name: "התקנה כאפליקציה" })).toBeVisible();
+  await expect(page.locator("main").getByRole("button", { name: ui["pwa.install"] })).toBeVisible();
 
   const installed = await context.newPage();
   await installed.addInitScript(() => {
@@ -245,7 +248,7 @@ test("the install card closes for the visit, the home button stays, and the app 
       query.includes("standalone") ? ({ ...real(query), matches: true } as MediaQueryList) : real(query);
   });
   await installed.goto("/");
-  await expect(installed.getByRole("button", { name: "התקנה כאפליקציה" })).toHaveCount(0);
+  await expect(installed.getByRole("button", { name: ui["pwa.install"] })).toHaveCount(0);
   await context.close();
 });
 

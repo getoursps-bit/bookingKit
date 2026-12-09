@@ -33,16 +33,16 @@ export async function SiteHeader({ profile, logoUrl }: { profile: BusinessProfil
     <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur">
       <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-2 px-4 py-3 md:gap-4 md:px-6 md:py-5">
         <MobileMenu />
-        <Link href={lp("/")} className="flex items-center gap-2.5 text-ink no-underline md:gap-3">
+        <Link href={lp("/")} className="flex min-w-0 items-center gap-2 text-ink no-underline md:gap-3">
           <Logo url={logoUrl} size="sm" />
-          <span className="font-display text-[22px] font-semibold md:text-[26px]">{name}</span>
+          <span className="truncate font-display text-[19px] leading-tight font-semibold sm:text-[22px] md:text-[26px]">{name}</span>
         </Link>
 
         <nav aria-label={t("nav.main")} className="hidden md:block">
           <NavLinks variant="top" />
         </nav>
 
-        <div className="flex items-center gap-3 md:gap-4">
+        <div className="flex shrink-0 items-center gap-3 md:gap-4">
           <Link href={lp("/accessibility")} className="hidden text-sm font-semibold text-ink-muted xl:inline">
             {t("nav.a11yShort")}
           </Link>
@@ -55,7 +55,7 @@ export async function SiteHeader({ profile, logoUrl }: { profile: BusinessProfil
           <a
             href="/go/book"
             rel="nofollow"
-            className="btn btn-primary min-h-11 px-5 text-[15px] md:min-h-12 md:px-6 md:text-base"
+            className="btn btn-primary min-h-11 px-4 text-[14px] whitespace-nowrap sm:px-5 sm:text-[15px] md:min-h-12 md:px-6 md:text-base"
           >
             {t("home.bookNow")}
           </a>

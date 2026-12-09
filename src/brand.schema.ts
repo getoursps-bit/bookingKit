@@ -58,6 +58,9 @@ export type FontId = keyof typeof FONTS;
 /** Icons that can be the brand mark. Closed shapes only: the app icon fills the shape. */
 export const BRAND_MARKS = ["paw", "sparkle", "navigate", "chat"] as const;
 
+/** Icons that can stand for the services (menu, owner menu, services page). */
+export const SERVICE_ICONS = ["scissors", "sparkle", "paw", "cup"] as const;
+
 const hex = z.string().regex(/^#[0-9a-f]{6}$/, "a colour as #rrggbb in lower case");
 const font = z.enum(Object.keys(FONTS) as [FontId, ...FontId[]]);
 const length = z.string().regex(/^(\d*\.)?\d+(rem|px)$/, "a length in rem or px");
@@ -92,6 +95,8 @@ export const clientSchema = z
       name: z.record(language, z.string().min(1)),
       /** The icon shown where there is no logo, and on the app icon. */
       mark: z.enum(BRAND_MARKS),
+      /** The icon for the services in the menus and on the services page. Scissors when not set. */
+      serviceIcon: z.enum(SERVICE_ICONS).optional(),
       /** Wording that belongs to this client, per language: replaces the same keys of languages/<code>/messages.json. */
       messages: z.record(language, z.record(z.string(), z.string())),
     }),

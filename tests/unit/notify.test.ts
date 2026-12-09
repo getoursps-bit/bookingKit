@@ -8,6 +8,7 @@ import { driverNames } from "@/core/platform/notify/drivers";
 import { smtpDriver } from "@/core/platform/notify/drivers/email-smtp";
 import { createTwilio, twilioForm } from "@/core/platform/notify/drivers/messaging-twilio";
 import type { OutgoingMessage } from "@/core/platform/notify/types";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
 
 const saved = { ...process.env };
 
@@ -27,7 +28,7 @@ const message: OutgoingMessage = {
   providerTemplate: "HX00000000000000000000000000000000",
   params: ["Monday 10:00"],
   buttonParam: "token-part",
-  locale: "he",
+  locale: DEFAULT_LOCALE,
 };
 
 describe("the channels and their drivers", () => {

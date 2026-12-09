@@ -9,7 +9,7 @@ import { pick } from "@/i18n/content";
 import { isLocalizedPath, localePath, splitLocale } from "@/i18n/locales";
 import { isolate } from "@/i18n/t";
 import { translator } from "@/i18n/translator";
-import { type Locale, LOCALES } from "@/i18n/locales";
+import { DEFAULT_LOCALE, type Locale, LOCALES } from "@/i18n/locales";
 
 const en = flatten(enFile);
 const he = flatten(heFile);
@@ -29,15 +29,19 @@ const packs = readdirSync(LANGUAGES, { withFileTypes: true })
 // English as a language of this client, when it has it; these checks are skipped otherwise.
 const EN = "en" as Locale;
 const HAS_EN = (LOCALES as readonly string[]).includes(EN);
+// Hebrew, likewise: its exact wording is checked only when this client has it.
+const HE = "he" as Locale;
+const HAS_HE = (LOCALES as readonly string[]).includes(HE);
 
 describe("translator()", () => {
   it("fills placeholders and isolates left-to-right values", () => {
-    expect(translator("he")("site.callUs", { phone: "050-1234567" })).toBe("לשאלות אפשר להתקשר: ⁨050-1234567⁩");
+    expect(translator(DEFAULT_LOCALE)("site.callUs", { phone: "050-1234567" })).toContain("⁨050-1234567⁩");
+    if (HAS_HE) expect(translator(HE)("site.callUs", { phone: "050-1234567" })).toBe("לשאלות אפשר להתקשר: ⁨050-1234567⁩");
     if (HAS_EN) expect(translator(EN)("site.callUs", { phone: "050-1234567" })).toContain("⁨050-1234567⁩");
   });
 
   it("leaves unknown placeholders visible", () => {
-    expect(translator("he")("site.callUs")).toContain("{phone}");
+    expect(translator(DEFAULT_LOCALE)("site.callUs")).toContain("{phone}");
   });
 
   it("isolates numbers", () => {
@@ -59,11 +63,11 @@ describe("the language packs", () => {
 });
 
 describe.skipIf(!HAS_EN)("language addresses", () => {
-  it("adds /en to public pages and leaves Hebrew at the plain address", () => {
+  it("adds /en to public pages and leaves the default language at the plain address", () => {
     expect(localePath(EN, "/")).toBe("/en");
     expect(localePath(EN, "/book?step=pets")).toBe("/en/book?step=pets");
     expect(localePath(EN, "/?source=app")).toBe("/en?source=app");
-    expect(localePath("he", "/en/services")).toBe("/services");
+    expect(localePath(DEFAULT_LOCALE, "/en/services")).toBe("/services");
     expect(localePath(EN, "/en/services")).toBe("/en/services");
   });
 
@@ -85,8 +89,8 @@ describe.skipIf(!HAS_EN)("language addresses", () => {
     expect(splitLocale("/en")).toEqual({ locale: "en", path: "/" });
     expect(splitLocale("/en/b/abc")).toEqual({ locale: "en", path: "/b/abc" });
     expect(splitLocale("/en?x=1")).toEqual({ locale: "en", path: "/?x=1" });
-    expect(splitLocale("/english")).toEqual({ locale: "he", path: "/english" });
-    expect(splitLocale("/services")).toEqual({ locale: "he", path: "/services" });
+    expect(splitLocale("/english")).toEqual({ locale: DEFAULT_LOCALE, path: "/english" });
+    expect(splitLocale("/services")).toEqual({ locale: DEFAULT_LOCALE, path: "/services" });
   });
 });
 
@@ -96,7 +100,7 @@ describe.skipIf(!HAS_EN)("owner content and formats in English", () => {
     expect(pick(EN, row("Haircut"), "name")).toBe("Haircut");
     expect(pick(EN, row(undefined), "name")).toBe("תספורת");
     expect(pick(EN, row("  "), "name")).toBe("תספורת");
-    expect(pick("he", row("Haircut"), "name")).toBe("תספורת");
+    expect(pick(DEFAULT_LOCALE, row("Haircut"), "name")).toBe("תספורת");
   });
 
   it("formats prices and durations", () => {

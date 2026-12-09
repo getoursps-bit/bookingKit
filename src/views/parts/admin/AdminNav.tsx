@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { serviceIcon } from "@/brand";
 import { Icon, type IconName } from "@/views/parts/ui/Icon";
 import { useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/t";
@@ -13,7 +14,7 @@ const LINKS: { href: string; key: MessageKey; icon: IconName }[] = [
   { href: "/admin/inbox", key: "admin.nav.inbox", icon: "bell" },
   { href: "/admin/customers", key: "admin.nav.customers", icon: "user" },
   { href: "/admin/stats", key: "admin.nav.stats", icon: "chart" },
-  { href: "/admin/catalog", key: "admin.nav.catalog", icon: "scissors" },
+  { href: "/admin/catalog", key: "admin.nav.catalog", icon: serviceIcon },
   { href: "/admin/hours", key: "admin.nav.hours", icon: "clock" },
   { href: "/admin/settings", key: "admin.nav.settings", icon: "settings" },
 ];

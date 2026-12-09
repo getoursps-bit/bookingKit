@@ -909,3 +909,17 @@ typecheck of the Arabic-only client project.
 
 Not done: no test client has a single language yet, so CI would not catch a
 return of this; a `client.single.json` fixture belongs in the CI matrix.
+
+## Single-language test client, service icon, header wrapping, Next.js 16.4.6 (2026-12-09)
+
+What:
+
+- A sixth CI test client, `tests/fixtures/client.single.json`: Arabic only, no extensions. `pnpm kit new` now passes it into client projects' CI matrices too.
+- The tests no longer name a language. Unit tests use `DEFAULT_LOCALE`; checks of Hebrew wording run only when the client has Hebrew (`HAS_HE`), as the English ones already did. The browser tests read the site's wording with `strings(DEFAULT_LOCALE)` (about 140 Hebrew literals replaced by message keys), and `tests/e2e/client.ts` gained `lead()` and `sharedStart()` for text with placeholders. Test data (pet and customer names) stays Hebrew; it is data, not interface text.
+- `brand.serviceIcon` in `client.json` (optional; `scissors`, `sparkle`, `paw` or `cup`; scissors when not set) picks the icon for the services in the site menu, the owner menu and the services page. New icon `cup`: a cupping cup.
+- Header: the business name truncates instead of pushing the book button; the book button and the desktop links never wrap; both are a little smaller on phones and at tablet width.
+- Next.js and eslint-config-next 16.4.3 → 16.4.6 (security advisories), and a pnpm override `cross-spawn@7` → `^7.1.1` (critical advisory through argon2 → cross-env). `pnpm audit --prod` now finds nothing.
+
+Verified: on a fresh Postgres for each client, as CI does (migrate and seed twice, lint, typecheck, unit tests, build, browser tests): default 265 unit / 64 browser passed; sample 248 / 63; plain 251 / 60; notes 258 / 61; requests 256 / 61; single 243 / 49. No failures.
+
+Not done: pet and AI browser tests still check a few Hebrew sentences from those extensions' own packs (they run only for Hebrew clients today). The local kit database had hours changed by earlier runs, which fails two hours tests locally; a fresh database passes.

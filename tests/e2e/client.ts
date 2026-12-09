@@ -45,3 +45,13 @@ export function strings(lang: string): Strings {
   for (const key of Object.keys(out)) out[key] = out[key]!.replaceAll("{brand}", name);
   return out as Strings;
 }
+
+/** The fixed words before a string's first placeholder: "Code sent to {to}." → "Code sent to". */
+export const lead = (text: string) => text.split("{")[0]!.trim();
+
+/** The words several strings start with, such as the shared opening of the confirmation messages. */
+export function sharedStart(...texts: string[]): string {
+  let start = texts[0]!;
+  for (const text of texts) while (!text.startsWith(start)) start = start.slice(0, -1);
+  return start.trim();
+}

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { generate } from "otplib";
 import type pg from "pg";
 import { describe, expect, it } from "vitest";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { openDay } from "../setup/days";
 import { testDbAvailable, withMigratedSchema } from "../setup/db";
 import { ownerCancel, ownerExtend, ownerMove } from "@/core/booking/owner";
@@ -77,7 +78,7 @@ describe.skipIf(!hasDb)("staff login", () => {
   it("logs in with a code sent to the staff email, once, and keeps only its hash", async () => {
     await withMigratedSchema(async (pool) => {
       const staff = await addStaff(pool);
-      expect(await sendEmailCode("Owner@Example.test", "he", pool)).toEqual({ ok: true });
+      expect(await sendEmailCode("Owner@Example.test", DEFAULT_LOCALE, pool)).toEqual({ ok: true });
       const { rows } = await pool.query<{ body: string }>(
         "select body from fake_messages where recipient = $1 and template_key = 'staff_code' order by id desc limit 1",
         [staff.email],
@@ -99,13 +100,13 @@ describe.skipIf(!hasDb)("staff login", () => {
   it("answers the same for an unknown email, limits sends, and voids a code after five wrong tries", async () => {
     await withMigratedSchema(async (pool) => {
       const staff = await addStaff(pool);
-      expect(await sendEmailCode("nobody@example.test", "he", pool)).toEqual({ ok: true });
+      expect(await sendEmailCode("nobody@example.test", DEFAULT_LOCALE, pool)).toEqual({ ok: true });
       const none = await pool.query(
         "select count(*)::int as n from fake_messages where recipient = 'nobody@example.test'",
       );
       expect(none.rows[0].n).toBe(0);
 
-      await sendEmailCode(staff.email, "he", pool);
+      await sendEmailCode(staff.email, DEFAULT_LOCALE, pool);
       const { rows } = await pool.query<{ body: string }>(
         "select body from fake_messages where recipient = $1 and template_key = 'staff_code' order by id desc limit 1",
         [staff.email],
@@ -115,9 +116,9 @@ describe.skipIf(!hasDb)("staff login", () => {
       for (let i = 0; i < 5; i++) expect(await checkEmailCode(staff.email, wrong, pool)).toBeNull();
       expect(await checkEmailCode(staff.email, code, pool)).toBeNull();
 
-      await sendEmailCode(staff.email, "he", pool);
-      await sendEmailCode(staff.email, "he", pool);
-      expect(await sendEmailCode(staff.email, "he", pool)).toEqual({ ok: false, reason: "Locked" });
+      await sendEmailCode(staff.email, DEFAULT_LOCALE, pool);
+      await sendEmailCode(staff.email, DEFAULT_LOCALE, pool);
+      expect(await sendEmailCode(staff.email, DEFAULT_LOCALE, pool)).toEqual({ ok: false, reason: "Locked" });
     });
   });
 
@@ -126,7 +127,7 @@ describe.skipIf(!hasDb)("staff login", () => {
       const staff = await addStaff(pool);
       const phone = await createSession(staff.id, "phone", pool);
       const laptop = await createSession(staff.id, "laptop", pool);
-      expect(await sendResetCode("Owner@Example.test", "he", pool)).toEqual({ ok: true });
+      expect(await sendResetCode("Owner@Example.test", DEFAULT_LOCALE, pool)).toEqual({ ok: true });
       const code = await lastCode(pool, staff.email, "staff_reset");
       expect(code).toMatch(/^\d{6}$/);
       const stored = await pool.query("select reset_code_hash from staff where id = $1", [staff.id]);
@@ -159,12 +160,12 @@ describe.skipIf(!hasDb)("staff login", () => {
   it("keeps the reset code apart from the login code, answers the same for an unknown email, and limits it", async () => {
     await withMigratedSchema(async (pool) => {
       const staff = await addStaff(pool);
-      expect(await sendResetCode("nobody@example.test", "he", pool)).toEqual({ ok: true });
+      expect(await sendResetCode("nobody@example.test", DEFAULT_LOCALE, pool)).toEqual({ ok: true });
       const none = await pool.query("select count(*)::int as n from fake_messages where recipient = 'nobody@example.test'");
       expect(none.rows[0].n).toBe(0);
 
-      await sendEmailCode(staff.email, "he", pool);
-      await sendResetCode(staff.email, "he", pool);
+      await sendEmailCode(staff.email, DEFAULT_LOCALE, pool);
+      await sendResetCode(staff.email, DEFAULT_LOCALE, pool);
       const login = await lastCode(pool, staff.email, "staff_code");
       const reset = await lastCode(pool, staff.email, "staff_reset");
       // A login code does not reset the password, and asking for a reset kept the login code alive.
@@ -186,9 +187,9 @@ describe.skipIf(!hasDb)("staff login", () => {
       });
 
       // The third send in 15 minutes is the last one.
-      await sendResetCode(staff.email, "he", pool);
-      await sendResetCode(staff.email, "he", pool);
-      expect(await sendResetCode(staff.email, "he", pool)).toEqual({ ok: false, reason: "Locked" });
+      await sendResetCode(staff.email, DEFAULT_LOCALE, pool);
+      await sendResetCode(staff.email, DEFAULT_LOCALE, pool);
+      expect(await sendResetCode(staff.email, DEFAULT_LOCALE, pool)).toEqual({ ok: false, reason: "Locked" });
     });
   });
 

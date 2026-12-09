@@ -42,6 +42,13 @@ depends on the default client or on an extension being on:
 | `tests/fixtures/client.plain.json` | No extensions at all |
 | `tests/fixtures/client.notes.json` | `ai` and `split-hours` |
 | `tests/fixtures/client.requests.json` | `approval` alone |
+| `tests/fixtures/client.single.json` | Arabic only: one language, and not Hebrew |
+
+Because of the single-language client, a test never names a language. The
+default language's wording comes from `strings(DEFAULT_LOCALE)` (browser
+tests, `tests/e2e/client.ts`) or `translator(DEFAULT_LOCALE)` (unit tests),
+and a check of one language's exact words runs only when the client has it
+(`it.runIf(HAS_HE)`, as `tests/unit/t.test.ts` does for English and Hebrew).
 
 Run the whole check as another client with
 `scripts/with-client.sh <file> <command>`, which swaps `client.json`,
