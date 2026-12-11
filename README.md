@@ -117,6 +117,7 @@ pnpm staff:create owner@example.test
 | `pnpm dev` | Web app with hot reload |
 | `pnpm build` | Production build of the web app and the bundled worker scripts |
 | `pnpm test` | Unit tests (the `*.db.test.ts` ones need the local Postgres) |
+| `pnpm verify` / `pnpm verify:all` | Every check on a fresh local database, for this client / for every test client too; run before a delivery |
 | `pnpm test:e2e` | Browser tests on a phone-size screen (`pnpm exec playwright install chromium` once) |
 | `pnpm lint` / `pnpm typecheck` | ESLint (fails on physical left/right CSS) and TypeScript |
 | `pnpm migrate` | Applies pending SQL migrations; `--check` only lists them |

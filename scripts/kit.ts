@@ -10,13 +10,34 @@
 // and starting content, and INITIAL_PROMPT.md for the first working session.
 // Nothing is installed and no server is contacted.
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  symlinkSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as prompts from "@clack/prompts";
 import { parse, stringify } from "yaml";
 import { clientSchema } from "../src/brand.schema";
-import { type Blueprint, blueprintSchema, clientFrom, contentFrom, DAYS, initialPrompt, languagesOf, problems, seedFrom, startingTheme } from "./kit/blueprint";
+import {
+  type Blueprint,
+  blueprintSchema,
+  clientFrom,
+  contentFrom,
+  DAYS,
+  initialPrompt,
+  languagesOf,
+  problems,
+  seedFrom,
+  startingTheme,
+} from "./kit/blueprint";
 
 export const KIT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -30,7 +51,10 @@ const folders = (dir: string): string[] =>
 export function kitHas(root = KIT_ROOT): { packs: string[]; extensions: { id: string; about: string }[] } {
   return {
     packs: folders(path.join(root, "languages")),
-    extensions: folders(path.join(root, "extensions")).map((id) => ({ id, about: aboutExtension(path.join(root, "extensions", id, "extension.ts")) })),
+    extensions: folders(path.join(root, "extensions")).map((id) => ({
+      id,
+      about: aboutExtension(path.join(root, "extensions", id, "extension.ts")),
+    })),
   };
 }
 
@@ -48,14 +72,21 @@ function aboutExtension(file: string): string {
 export function readBlueprint(text: string, root = KIT_ROOT): Blueprint {
   const parsed = blueprintSchema.safeParse(parse(text));
   if (!parsed.success)
-    throw new Error(`The blueprint is not valid:\n${parsed.error.issues.map((issue) => `  ${issue.path.join(".") || "(top)"}: ${issue.message}`).join("\n")}`);
+    throw new Error(
+      `The blueprint is not valid:\n${parsed.error.issues.map((issue) => `  ${issue.path.join(".") || "(top)"}: ${issue.message}`).join("\n")}`,
+    );
   const kit = kitHas(root);
-  const found = problems(parsed.data, { packs: kit.packs, extensions: kit.extensions.map((extension) => extension.id) });
-  if (found.length) throw new Error(`The blueprint cannot be used yet:\n${found.map((line) => `  ${line}`).join("\n")}`);
+  const found = problems(parsed.data, {
+    packs: kit.packs,
+    extensions: kit.extensions.map((extension) => extension.id),
+  });
+  if (found.length)
+    throw new Error(`The blueprint cannot be used yet:\n${found.map((line) => `  ${line}`).join("\n")}`);
   return parsed.data;
 }
 
-const git = (cwd: string, ...args: string[]): string => execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+const git = (cwd: string, ...args: string[]): string =>
+  execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 
 /** Swaps one piece of a copied file; fails loudly when the kit's file no longer has that piece. */
 function edit(target: string, file: string, changes: [from: string | RegExp, to: string][]): void {
@@ -63,7 +94,8 @@ function edit(target: string, file: string, changes: [from: string | RegExp, to:
   let text = readFileSync(full, "utf8");
   for (const [from, to] of changes) {
     const next = text.replace(from, () => to);
-    if (next === text && String(from) !== to) throw new Error(`${file} no longer has ${String(from)}; scripts/kit.ts needs updating`);
+    if (next === text && String(from) !== to)
+      throw new Error(`${file} no longer has ${String(from)}; scripts/kit.ts needs updating`);
     text = next;
   }
   writeFileSync(full, text);
@@ -86,7 +118,8 @@ export function createProject(
   // The real path: the new project's scripts compare their own path with the one they were started by.
   mkdirSync(options.parent, { recursive: true });
   const target = path.join(realpathSync(options.parent), blueprint.folder);
-  if (existsSync(target)) throw new Error(`${target} already exists. Choose another folder name, or move that folder away yourself.`);
+  if (existsSync(target))
+    throw new Error(`${target} already exists. Choose another folder name, or move that folder away yourself.`);
   const kit = kitHas(root);
   const lower = blueprint.folder.toLowerCase();
   const name = blueprint.name.en ?? blueprint.name[blueprint.languages.default]!;
@@ -94,7 +127,9 @@ export function createProject(
   if (options.repo !== false) {
     // A clone, so the project shares the kit's history and `pnpm kit update` can merge later changes in.
     if (git(root, "status", "--porcelain") !== "")
-      throw new Error("The kit has changes that are not committed. Commit them first: a client's project starts from a kit commit.");
+      throw new Error(
+        "The kit has changes that are not committed. Commit them first: a client's project starts from a kit commit.",
+      );
     git(root, "clone", "-q", "--origin", "kit", root, target);
     git(target, "checkout", "-q", "-B", "main");
   } else {
@@ -110,8 +145,13 @@ export function createProject(
 
   // The client itself.
   // A plain look of its own to start from, never the kit's demo client.
-  const neutral = clientSchema.shape.theme.parse(JSON.parse(readFileSync(path.join(root, "blueprints/neutral-theme.json"), "utf8")));
-  writeFileSync(path.join(target, "client.json"), json(clientSchema.parse(clientFrom(blueprint, startingTheme(neutral, blueprint)))));
+  const neutral = clientSchema.shape.theme.parse(
+    JSON.parse(readFileSync(path.join(root, "blueprints/neutral-theme.json"), "utf8")),
+  );
+  writeFileSync(
+    path.join(target, "client.json"),
+    json(clientSchema.parse(clientFrom(blueprint, startingTheme(neutral, blueprint)))),
+  );
 
   // Its starting content, in every pack the kit has: the reference pack must always match the seed.
   const seedFile = path.join(target, "db/seed/data.json");
@@ -133,7 +173,10 @@ export function createProject(
   ]);
   edit(target, "tests/setup/dev-db.ts", [[/localhost:5435/g, `localhost:${port}`]]);
   edit(target, "README.md", [
-    [/^# bookingKit\n[\s\S]*?(?=\n## Local setup)/, `# ${name}\n\n${blueprint.business}. Made from bookingKit; \`INITIAL_PROMPT.md\` says what was set up and what is left to do.\n`],
+    [
+      /^# bookingKit\n[\s\S]*?(?=\n## Local setup)/,
+      `# ${name}\n\n${blueprint.business}. Made from bookingKit; \`INITIAL_PROMPT.md\` says what was set up and what is left to do.\n`,
+    ],
     [/5435/g, port],
   ]);
   edit(target, "CLAUDE.md", [
@@ -152,13 +195,20 @@ export function createProject(
     [/5435/g, port],
   ]);
 
-  // The test clients that still fit: the ones with pets need the kit's grooming services.
+  // The test clients that no longer fit, left out by `pnpm verify:all`: the
+  // ones with pets need the kit's grooming services.
   if (blueprint.services) {
-    const fixtures = readdirSync(path.join(target, "tests/fixtures"))
+    const skipped = readdirSync(path.join(target, "tests/fixtures"))
       .filter((file) => /^client\..+\.json$/.test(file))
-      .filter((file) => !(JSON.parse(readFileSync(path.join(target, "tests/fixtures", file), "utf8")) as { extensions: string[] }).extensions.includes("pets"))
-      .map((file) => `tests/fixtures/${file}`);
-    edit(target, ".github/workflows/ci.yml", [[/client: \[client\.json[^\]]*\]/, `client: [${["client.json", ...fixtures].join(", ")}]`]]);
+      .filter((file) =>
+        (
+          JSON.parse(readFileSync(path.join(target, "tests/fixtures", file), "utf8")) as { extensions: string[] }
+        ).extensions.includes("pets"),
+      );
+    writeFileSync(
+      path.join(target, "tests/fixtures/skip.txt"),
+      `# Test clients \`pnpm verify:all\` leaves out: pets needs the kit's grooming services.\n${skipped.join("\n")}\n`,
+    );
   }
 
   const now = options.now ?? new Date();
@@ -184,11 +234,16 @@ export function createProject(
   try {
     const tsx = path.join(libraries, ".bin/tsx");
     execFileSync(tsx, [path.join(target, "scripts/apply-client.ts")], { cwd: target, stdio: "pipe" });
-    execFileSync(tsx, [path.join(target, "scripts/lang-check.ts"), ...languagesOf(blueprint)], { cwd: target, stdio: "pipe" });
+    execFileSync(tsx, [path.join(target, "scripts/lang-check.ts"), ...languagesOf(blueprint)], {
+      cwd: target,
+      stdio: "pipe",
+    });
   } catch (error) {
     const output = (error as { stdout?: Buffer; stderr?: Buffer }).stdout?.toString() ?? "";
     const problem = (error as { stderr?: Buffer }).stderr?.toString() ?? "";
-    throw new Error(`The new project's own checks failed (the folder is left at ${target} to look at):\n${output}${problem}`);
+    throw new Error(
+      `The new project's own checks failed (the folder is left at ${target} to look at):\n${output}${problem}`,
+    );
   } finally {
     unlinkSync(modules);
   }
@@ -224,12 +279,16 @@ export type Updated =
  */
 export function updateProject(project: string, options: { from?: string; now?: Date } = {}): Updated {
   const record = path.join(project, "kit.json");
-  if (!existsSync(record)) throw new Error("This is not a client's project made by `pnpm kit new` (there is no kit.json).");
-  if (git(project, "status", "--porcelain") !== "") throw new Error("This project has changes that are not committed. Commit or put them aside first.");
+  if (!existsSync(record))
+    throw new Error("This is not a client's project made by `pnpm kit new` (there is no kit.json).");
+  if (git(project, "status", "--porcelain") !== "")
+    throw new Error("This project has changes that are not committed. Commit or put them aside first.");
   const remotes = git(project, "remote").split("\n");
   if (options.from) git(project, "remote", remotes.includes("kit") ? "set-url" : "add", "kit", options.from);
   else if (!remotes.includes("kit"))
-    throw new Error("This project does not know where the kit is. Run `pnpm kit update --from <the kit's folder or address>` once.");
+    throw new Error(
+      "This project does not know where the kit is. Run `pnpm kit update --from <the kit's folder or address>` once.",
+    );
   git(project, "fetch", "-q", "kit", "main");
   const to = git(project, "rev-parse", "--short", "FETCH_HEAD");
   const changes = Number(git(project, "rev-list", "--count", "HEAD..FETCH_HEAD"));
@@ -260,7 +319,8 @@ export function updateProject(project: string, options: { from?: string; now?: D
   const tsx = path.join(project, "node_modules/.bin/tsx");
   let rewritten = false;
   try {
-    if (existsSync(tsx)) execFileSync(tsx, [path.join(project, "scripts/apply-client.ts")], { cwd: project, stdio: "pipe" });
+    if (existsSync(tsx))
+      execFileSync(tsx, [path.join(project, "scripts/apply-client.ts")], { cwd: project, stdio: "pipe" });
     rewritten = existsSync(tsx);
   } catch {
     // The kit's new code needs libraries that are not installed yet; the person is told to install and run it.
@@ -284,7 +344,11 @@ export function clientProjects(parent: string, root = KIT_ROOT): ClientState[] {
   return folders(parent)
     .filter((folder) => existsSync(path.join(parent, folder, "kit.json")))
     .map((folder) => {
-      const kit = JSON.parse(readFileSync(path.join(parent, folder, "kit.json"), "utf8")) as { commit: string; updated?: string; made: string };
+      const kit = JSON.parse(readFileSync(path.join(parent, folder, "kit.json"), "utf8")) as {
+        commit: string;
+        updated?: string;
+        made: string;
+      };
       let behind: number | null = null;
       try {
         behind = Number(git(root, "rev-list", "--count", `${kit.commit}..main`));
@@ -329,7 +393,10 @@ async function ask(parent: string): Promise<string | null> {
 
   const name: Record<string, string> = {};
   for (const code of languages) {
-    const value = await prompts.text({ message: `The business name in ${code}`, validate: (text) => (text?.trim() ? undefined : "A name is needed") });
+    const value = await prompts.text({
+      message: `The business name in ${code}`,
+      validate: (text) => (text?.trim() ? undefined : "A name is needed"),
+    });
     if (stop(value)) return null;
     name[code] = value.trim();
   }
@@ -343,7 +410,11 @@ async function ask(parent: string): Promise<string | null> {
     message: "The project's folder name, in camelCase",
     placeholder: "physioStudio",
     validate: (text) =>
-      !/^[a-z][a-zA-Z0-9]*$/.test(text ?? "") ? "Letters and digits only, starting with a small letter" : existsSync(path.join(parent, text!)) ? "That folder already exists" : undefined,
+      !/^[a-z][a-zA-Z0-9]*$/.test(text ?? "")
+        ? "Letters and digits only, starting with a small letter"
+        : existsSync(path.join(parent, text!))
+          ? "That folder already exists"
+          : undefined,
   });
   if (stop(folder)) return null;
 
@@ -363,11 +434,22 @@ async function ask(parent: string): Promise<string | null> {
       });
       if (stop(service)) return null;
       if (!service?.trim()) break;
-      const minutes = await prompts.text({ message: "How many minutes does it take?", validate: (text) => (/^[1-9]\d*$/.test(text ?? "") ? undefined : "A whole number of minutes") });
+      const minutes = await prompts.text({
+        message: "How many minutes does it take?",
+        validate: (text) => (/^[1-9]\d*$/.test(text ?? "") ? undefined : "A whole number of minutes"),
+      });
       if (stop(minutes)) return null;
-      const price = await prompts.text({ message: 'Its "from" price in shekels', validate: (text) => (/^\d+(\.\d+)?$/.test(text ?? "") ? undefined : "A number") });
+      const price = await prompts.text({
+        message: 'Its "from" price in shekels',
+        validate: (text) => (/^\d+(\.\d+)?$/.test(text ?? "") ? undefined : "A number"),
+      });
       if (stop(price)) return null;
-      services.push({ key: `service_${services.length + 1}`, name: { [main]: service.trim() }, minutes: Number(minutes), price: Number(price) });
+      services.push({
+        key: `service_${services.length + 1}`,
+        name: { [main]: service.trim() },
+        minutes: Number(minutes),
+        price: Number(price),
+      });
     }
   }
 
@@ -377,7 +459,8 @@ async function ask(parent: string): Promise<string | null> {
       const value = await prompts.text({
         message: `Opening hours on ${day} ("09:00-17:00" or "closed")`,
         initialValue: day === "fri" || day === "sat" ? "closed" : "09:00-17:00",
-        validate: (text) => (/^(closed|\d{2}:\d{2}-\d{2}:\d{2})$/.test(text ?? "") ? undefined : 'Like "09:00-17:00", or "closed"'),
+        validate: (text) =>
+          /^(closed|\d{2}:\d{2}-\d{2}:\d{2})$/.test(text ?? "") ? undefined : 'Like "09:00-17:00", or "closed"',
       });
       if (stop(value)) return null;
       hours[day] = value;
@@ -386,7 +469,11 @@ async function ask(parent: string): Promise<string | null> {
 
   const wishes: string[] = [];
   for (;;) {
-    const wish = await prompts.text({ message: wishes.length ? "Another wish (empty to finish)" : "Something this client wishes for that is their own (empty for none)" });
+    const wish = await prompts.text({
+      message: wishes.length
+        ? "Another wish (empty to finish)"
+        : "Something this client wishes for that is their own (empty for none)",
+    });
     if (stop(wish)) return null;
     if (!wish?.trim()) break;
     wishes.push(wish.trim());
@@ -411,7 +498,10 @@ async function main(): Promise<void> {
   const flag = (name: string) => (args.indexOf(name) >= 0 ? args[args.indexOf(name) + 1] : undefined);
 
   if (args[0] === "update") {
-    if (!client) throw new Error("`pnpm kit update` is run inside a client's project. In the kit, `pnpm kit status` lists the projects.");
+    if (!client)
+      throw new Error(
+        "`pnpm kit update` is run inside a client's project. In the kit, `pnpm kit status` lists the projects.",
+      );
     const result = updateProject(KIT_ROOT, { from: flag("--from") });
     if (result.state === "level") console.log(`Already level with the kit (${result.commit}).`);
     else if (result.state === "conflicts") {
@@ -424,25 +514,38 @@ async function main(): Promise<void> {
     } else {
       console.log(`Updated from the kit: ${result.from} to ${result.to} (${result.changes} changes).`);
       if (result.librariesChanged) console.log("Run `pnpm install`, then `pnpm brand`, and commit what it writes.");
-      if (result.migrations.length) console.log(`New database changes to apply with \`pnpm migrate\`:\n${result.migrations.map((file) => `  ${file}`).join("\n")}`);
-      console.log("Now run the checks before releasing: pnpm typecheck && pnpm lint && pnpm lang:check && pnpm test && pnpm test:e2e");
+      if (result.migrations.length)
+        console.log(
+          `New database changes to apply with \`pnpm migrate\`:\n${result.migrations.map((file) => `  ${file}`).join("\n")}`,
+        );
+      console.log(
+        "Now run the checks before releasing: pnpm typecheck && pnpm lint && pnpm lang:check && pnpm test && pnpm test:e2e",
+      );
     }
     return;
   }
 
   if (args[0] === "status") {
-    if (client) throw new Error("`pnpm kit status` is run in the kit. Here, `pnpm kit update` takes in the kit's changes.");
+    if (client)
+      throw new Error("`pnpm kit status` is run in the kit. Here, `pnpm kit update` takes in the kit's changes.");
     const projects = clientProjects(path.resolve(flag("--in") ?? path.join(KIT_ROOT, "..")));
     if (projects.length === 0) console.log("No client project is next to the kit yet.");
     for (const project of projects) {
-      const state = project.behind === null ? "from a commit this kit does not have" : project.behind === 0 ? "level" : `${project.behind} changes behind`;
+      const state =
+        project.behind === null
+          ? "from a commit this kit does not have"
+          : project.behind === 0
+            ? "level"
+            : `${project.behind} changes behind`;
       console.log(`${project.folder}: ${state} (kit ${project.commit}, taken ${project.updated})`);
     }
     return;
   }
 
   if (args[0] !== "new") {
-    console.log("Usage: pnpm kit new [blueprint.yaml] [--into <folder>] | pnpm kit status | pnpm kit update [--from <kit>]");
+    console.log(
+      "Usage: pnpm kit new [blueprint.yaml] [--into <folder>] | pnpm kit status | pnpm kit update [--from <kit>]",
+    );
     process.exitCode = 2;
     return;
   }
