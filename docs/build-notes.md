@@ -973,3 +973,25 @@ Not done:
 - Orders and invoices (R2.7–R2.9) arrive with their modules; they reuse the bulk pattern. The `bulkActions` point waits for the first module list the core must show.
 - Seats per plan and paid modules (R9.6) are still open.
 - Each client needs `migrate` after `pnpm kit update` (migration 0017), and `STAFF_SEATS` on its server if it has more than one person.
+
+## Checks on the machine, CI by hand, the running version in /healthz (2026-12-11)
+
+Why: the CI workflow ran six check jobs on every push and pull request, plus an image job on `main`. From 2026-12-09, GitHub refused every run in the client repos ("recent account payments have failed or your spending limit needs to be increased"), so no image was being built. The deploy-handover contract (`~/.claude/skills/deploy-handover`) says checks run locally, nothing in CI starts by itself, and a delivery is one `deliver-<name>` tag.
+
+What:
+
+- `pnpm verify` / `pnpm verify:all` (`scripts/verify.sh`): a fresh database `verify` in the project's own local Postgres per client (started if needed), migrate and seed twice as the app role, lint, types, language check, unit tests, build, the bundled scripts start, browser tests; the dependency audit once at the end. `verify:all` adds every `tests/fixtures/client.*.json` except those listed in `tests/fixtures/skip.txt`; `kit new` writes that file (the pets fixtures need the kit's grooming services) instead of trimming a CI matrix.
+- `.github/workflows/ci.yml` is replaced by `checks.yml`: the "Run workflow" button only, one job (checks for `client.json`), and, when "image" is ticked, the `linux/amd64` image pushed as `ghcr.io/<repo>:sha-<commit>`.
+- `/healthz` answers `{"status","version"}`; `version` is the build argument `COMMIT` (`APP_COMMIT` in the image), `unknown` without it.
+- `clientAddress()` (rate-limit key): `CF-Connecting-IP`, then the last `X-Forwarded-For` entry, then `X-Real-IP`. The first `X-Forwarded-For` entry, which a visitor can write, is no longer used.
+- Optional `.githooks/pre-push` (`git config core.hooksPath .githooks`) runs `pnpm verify`.
+- Docs: CLAUDE.md (commands and "done means"), README commands, handover 03 and 05.
+
+Verified:
+
+- `pnpm verify:all` on this commit: default 285 unit / 67 browser; notes 278 / 64; plain 271 / 63; requests 276 / 64; sample 268 / 66; single 263 / 52; audit clean. `tests/unit/client-address.test.ts` covers the address rule; `kit.test.ts` checks the skip list.
+
+Not done:
+
+- `checks.yml` was not run in GitHub (the account's Actions are refused until billing is fixed).
+- Clients take this with `pnpm kit update`; their old `ci.yml` (trimmed matrix) is deleted in the merge.

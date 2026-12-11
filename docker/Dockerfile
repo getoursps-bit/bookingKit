@@ -19,6 +19,10 @@ COPY . .
 RUN pnpm build
 
 FROM node:22-bookworm-slim AS runtime
+# The commit this image is built from, shown as `version` by /healthz:
+#   docker build --build-arg COMMIT=$(git rev-parse HEAD) ...
+ARG COMMIT=unknown
+ENV APP_COMMIT=$COMMIT
 # The app handles SIGTERM itself (src/instrumentation.ts), not Next.js.
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0 NEXT_MANUAL_SIG_HANDLE=true
 WORKDIR /app

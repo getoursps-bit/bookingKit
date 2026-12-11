@@ -18,7 +18,10 @@ export async function readFormWithFiles(
   const type = request.headers.get("content-type") ?? "";
   if (type.includes("application/json")) {
     const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-    return { form: Object.fromEntries(Object.entries(body).map(([key, value]) => [key, String(value ?? "")])), files: {} };
+    return {
+      form: Object.fromEntries(Object.entries(body).map(([key, value]) => [key, String(value ?? "")])),
+      files: {},
+    };
   }
   const data = await request.formData().catch(() => null);
   const form: Record<string, string> = {};
@@ -46,10 +49,16 @@ export function wantsJson(request: NextRequest): boolean {
   return (request.headers.get("accept") ?? "").includes("application/json");
 }
 
-/** The client address, used only as a rate-limit key. The proxy in front sets X-Forwarded-For. */
+/**
+ * The client address, used only as a rate-limit key. Cloudflare sets
+ * CF-Connecting-IP; without it, the last X-Forwarded-For entry is the one our
+ * own proxy added. The first entry is whatever the visitor sent, so it is
+ * never used.
+ */
 export function clientAddress(request: NextRequest): string {
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return (forwarded || request.headers.get("x-real-ip") || "unknown").slice(0, 100);
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
+  const address = request.headers.get("cf-connecting-ip")?.trim() || forwarded || request.headers.get("x-real-ip");
+  return (address || "unknown").slice(0, 100);
 }
 
 export function csrfOk(request: NextRequest, form: Record<string, string>): boolean {

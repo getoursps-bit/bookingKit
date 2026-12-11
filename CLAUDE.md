@@ -58,7 +58,7 @@ in `docs/reference/` to explain why the engine works the way it does.
 - AI never blocks or changes a booking.
 - Migrations are plain SQL, additive first, and never run on app start-up.
 - Ask before choosing a provider, adding a paid service, or changing a decision in a design. Record the answer, with the date, where it belongs.
-- Done means: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e` and `pnpm build` pass for the default client and the test clients; a short note in `docs/build-notes.md` (what, what was verified, what is not done); committed on a branch and merged into `main`.
+- Done means: `pnpm verify:all` passes (lint, types, unit and browser tests, build, for the default client and the test clients); a short note in `docs/build-notes.md` (what, what was verified, what is not done); committed on a branch and merged into `main`.
 
 ## Handover docs
 
@@ -90,6 +90,10 @@ requirements win and the design is corrected.
 - `pnpm kit status` lists the client projects next to the kit and how far behind each is; `pnpm kit update`, run in a client's project, merges the kit's later changes in.
 - `pnpm lang:check [code]` checks the language packs against the reference pack and the seed.
 - `pnpm dev`, `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build`.
+- `pnpm verify` runs every check on a fresh local database; `pnpm verify:all`
+  does it for every test client too. CI starts nothing by itself
+  (`.github/workflows/checks.yml` is a button); a delivery is a
+  `deliver-<name>` tag.
 - `pnpm test:e2e` needs `pnpm exec playwright install chromium` once; it starts its own server on port 3600.
 - `VISUAL=1 pnpm test:e2e visual` compares page pictures (`--update-snapshots` takes them).
 - `pnpm worker` runs the worker; `pnpm staff:create <email>` makes an owner account.

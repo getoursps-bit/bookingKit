@@ -97,9 +97,11 @@ Provider setup steps (Resend, Meta WhatsApp templates and webhook) are in
 How it is done today: the **app agent** (a session in the client's repo)
 writes `DEPLOY.md` in the client repo, a handover with names only, no
 secret values; the **server agent** (a session with access to the VPS)
-follows it. `~/Containers/sarah/DEPLOY.md` is the model; copy its headings:
-App, Image, Containers, Environment variables, Database, Storage, Persistent
-folders, Resources, Check after deploy, Deploy notes, Questions.
+follows it. The `deploy-handover` skill (`~/.claude/skills/deploy-handover`)
+gives the template and the server's contract; `~/Containers/mustafaHijama/DEPLOY.md`
+is the model in that template. The image is built with
+`--build-arg COMMIT=<full sha>`, so `/healthz` shows `"version"`, the running
+commit, from outside.
 
 Order on the server:
 
@@ -117,25 +119,36 @@ Order on the server:
 
 ## Each later release
 
-1. Merge into the client's `main`; wait for CI's `image` job.
+1. Run `pnpm verify:all` in the client's project, merge into its `main`, and
+   mark the delivery with a tag: `git tag deliver-<name> && git push origin
+   deliver-<name>`. The server builds that tag itself (server-build mode); in
+   registry mode, press "Run workflow" on Checks (manual) with "image" ticked.
 2. On the server, with the new tag: `migrate.js --check`, `migrate.js`
    (and `seed.js` if the build notes say so).
 3. Switch web and worker to the new tag together (on Fluffy Fur's server:
    `bin/ffctl deploy <tag>`; elsewhere, the server's own compose).
-4. Check `/healthz`, the home page and `/admin`.
+4. Check `/healthz` (its `version` is the new commit), the home page and `/admin`.
 5. Roll back by switching the tag back.
 
 When a kit update brings a new environment variable or migration, add it to
 the client's `DEPLOY.md` "Later commits" with the commit that needs it.
 
-## CI (`.github/workflows/ci.yml`)
+## Checks and CI (`pnpm verify`, `.github/workflows/checks.yml`)
 
-On every pull request and push to `main`, for each test client in the
-matrix: install, apply that client file with `pnpm brand`, migrate and seed
-twice, lint, typecheck, unit tests, build, check the bundled scripts start,
-browser tests, dependency audit. On `main` only: build the image, run each
-script in it, push by SHA. A client project's matrix is trimmed by
-`pnpm kit new` to the test clients that fit it.
+Checks run on the developer's machine, where they cost nothing:
+`pnpm verify` (this project's client) and `pnpm verify:all` (every test
+client in `tests/fixtures/`, except those in `tests/fixtures/skip.txt`). For
+each, `scripts/verify.sh` makes a fresh database in the project's local
+Postgres, migrates and seeds twice as the app role, then runs lint, types,
+the language check, unit tests, the build, the bundled scripts, the browser
+tests, and finally the dependency audit. `git config core.hooksPath .githooks`
+runs `pnpm verify` before each push, if a developer wants that.
+
+Nothing in GitHub Actions starts by itself. A workflow that ran six check
+jobs on every push used up the account's minutes in December 2026, after
+which GitHub refused every run. `checks.yml` runs only from the "Run
+workflow" button: one job with the checks for `client.json`, and, when
+"image" is ticked, the image for `linux/amd64` pushed as `sha-<commit>`.
 
 The kit is at `git@github.com:getoursps-bit/bookingKit.git` (remote
 `origin`). Each client repo needs its own host for CI

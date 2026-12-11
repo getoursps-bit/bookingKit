@@ -1,0 +1,4 @@
+#!/bin/sh
+# Optional: run every check before a push. Switch on with
+#   git config core.hooksPath .githooks
+exec pnpm verify

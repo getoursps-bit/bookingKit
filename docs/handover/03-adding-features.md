@@ -120,7 +120,7 @@ extensions/<id>/
    on erase; add `export`).
 6. **Turn it on for the default client only if the default client uses it.**
    Otherwise add a test client in `tests/fixtures/client.<name>.json` with it
-   on, and add that file to the CI matrix (`.github/workflows/ci.yml`).
+   on; `pnpm verify:all` runs every `tests/fixtures/client.*.json`.
 7. **Tests**: `tests/unit/<id>.test.ts` or `.db.test.ts`, wrapped in
    `describe.skipIf(!hasExtension("<id>"))`, so the suite passes for clients
    that have it off. A core test never mentions an extension.

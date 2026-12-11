@@ -23,6 +23,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tests.json",
     "test": "vitest run",
+    "verify": "scripts/verify.sh",
+    "verify:all": "scripts/verify.sh --all",
     "test:e2e": "playwright test",
     "format": "prettier --write ."
   },
