@@ -1,6 +1,7 @@
 import AdminCalendar from "./pages/admin/calendar";
 import AdminCatalog from "./pages/admin/catalog";
 import AdminCustomer from "./pages/admin/customer";
+import AdminBookings from "./pages/admin/bookings";
 import AdminCustomers from "./pages/admin/customers";
 import AdminFrame from "./pages/admin/frame";
 import AdminExtension from "./pages/admin/extension";
@@ -48,6 +49,7 @@ export const KIT_VIEWS = {
   "site.offline": SiteOffline,
   "admin.today": AdminToday,
   "admin.calendar": AdminCalendar,
+  "admin.bookings": AdminBookings,
   "admin.customers": AdminCustomers,
   "admin.customer": AdminCustomer,
   "admin.catalog": AdminCatalog,

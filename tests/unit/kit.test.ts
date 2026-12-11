@@ -29,6 +29,7 @@ describe.skipIf(!isKit)("a client's blueprint", () => {
     expect(check({ extensions: ["teleport"] })[0]).toContain('no extension "teleport"');
     expect(check({ extensions: ["pets"] })[0]).toContain("leave `services` and `products` out");
     expect(check({ services: [] })[0]).toContain("at least one service");
+    expect(check({ hours: undefined })[0]).toContain("opening hours of every day");
     expect(check({ hours: { sun: "17:00-09:00", mon: "closed", tue: "closed", wed: "closed", thu: "closed", fri: "closed", sat: "closed" } })[0]).toContain(
       "17:00 is not before 09:00",
     );
@@ -48,6 +49,11 @@ describe.skipIf(!isKit)("pnpm kit new", () => {
       expect(client.brand.name).toEqual({ he: "סטודיו פיזיו", en: "Physio Studio" });
       expect(client.extensions).toEqual(["approval", "map-links"]);
       expect(client.theme.colors.brand).toBe("#1f6f78");
+      // What the blueprint leaves out of the look comes from the neutral theme, not the kit's demo client.
+      const neutral = JSON.parse(readFileSync(path.join(KIT_ROOT, "blueprints/neutral-theme.json"), "utf8")) as { colors: Record<string, string>; fonts: { display: string } };
+      const kitTheme = (JSON.parse(readFileSync(path.join(KIT_ROOT, "client.json"), "utf8")) as { theme: { colors: Record<string, string> } }).theme;
+      expect(client.theme.colors.paper).toBe(neutral.colors.paper);
+      expect(client.theme.colors.paper).not.toBe(kitTheme.colors.paper);
       expect(client.brand.messages.en).toEqual({ "home.servicesTitle": "Our treatments" });
       expect(read("client.json")).not.toMatch(/fluff/i);
 

@@ -269,6 +269,21 @@ Proposal:
   same pattern.
 - Every delete or archive asks for confirmation, names how many items, and
   is allowed only to roles that have the permission (part 9).
+- **Decided and built (2026-12-11)**: archive for 30 days, then delete for
+  good. What was built: `archived_at` and `archived_by` on bookings
+  (migration 0017); a **Bookings** screen with upcoming, past and deleted
+  lists, check boxes and an action bar (cancel, delete, restore); a delete
+  button on a finished booking in the calendar; bulk delete of days off on
+  the hours screen; the worker's daily `archive_purge` deletes for good what
+  was archived 30 days ago. Archived bookings are left out of the calendar,
+  the customers list and record, and the statistics. The new permission
+  `bookings.archive` is the owner's and the manager's. The shared pattern is
+  `pickedIds` (`src/core/platform/bulk.ts`) on the server and `BulkForm` /
+  `PickBox` (`src/views/parts/admin/BulkForm.tsx`) in the views; a module's
+  list reuses both, so the `bulkActions` point is added when the first
+  module list (shop orders) needs the core to show it. A new extension
+  point, `bookingsDeleted`, lets an extension remove files it keeps for a
+  booking (pets: its photos) before the booking is deleted for good.
 
 ## 3. Advanced statistics
 
@@ -516,14 +531,20 @@ Today the `staff` table has no role: everyone signed in can do everything.
   person opens the link, adds a new authenticator key and chooses a password
   on one page (proved by a code from the app), so a team works without
   email; the link is also shown to the owner to send by hand; the last owner
-  cannot be demoted or removed, and nobody changes their own role. The seat
-  limit and the licence are **not built**: they wait for the decision below.
+  cannot be demoted or removed, and nobody changes their own role.
+- **Seat limit, decided and built (2026-12-11)**: a plain number,
+  `STAFF_SEATS`, in the server's environment (unset means 1), not the
+  licence for now. Everyone with access and every waiting invitation takes
+  a seat; inviting past the limit, or accepting after the limit was
+  lowered, is refused with "every seat in your plan is taken". The team
+  page shows seats used of the plan's. Paid modules (R9.6) and seats per
+  plan are still open.
 - Charging for it stays manual at first (an invoice from you); the licence
   is reissued when a client upgrades.
 
-**Decision needed.** The licence above, or a simpler number in the
-environment (`STAFF_SEATS=3`). The number is enough as long as only you deploy
-clients' servers; the licence matters once a client or another developer
+**Decided 2026-12-11.** The simpler number in the environment
+(`STAFF_SEATS=3`) for now. It is enough as long as only you deploy clients'
+servers; the licence above comes back once a client or another developer
 can change the server's settings.
 
 ## Order of work
@@ -557,9 +578,7 @@ extension also adds it to `client.json` and runs `pnpm brand`.
 
 ## Decisions needed before building
 
-1. **Delete**: archive with 30 days to restore and then delete for good
-   (proposed), or delete at once? (Invoices and orders: decided, they can be
-   deleted; see part 2.)
+1. ~~**Delete**~~: decided 2026-12-11, archive for 30 days (part 2).
 2. **MCP and the AI rule**: accept the wording in part 4, or keep MCP
    read-only?
 3. **Notification channels**: which of SMS, customer push, Telegram, and
@@ -567,8 +586,8 @@ extension also adds it to `client.json` and runs `pnpm brand`.
 4. **Online payment**: which provider, when a client needs it. (Cash
    recorded by the owner is decided and comes first.)
 5. **Google**: one shared Google Cloud project, or one per client?
-6. **Seat limit**: signed licence or a plain number in the environment?
-   How many seats in each plan, and which features are paid?
+6. **Seat limit**: decided 2026-12-11, a plain number (`STAFF_SEATS`).
+   Still open: how many seats in each plan, and which features are paid?
 7. **Part 6**: Sarah's list of other improvements.
 
 ## Not in this step

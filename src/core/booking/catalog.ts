@@ -147,11 +147,19 @@ export async function addTimeOff(entry: Omit<TimeOff, "id">, { staffId, db }: Wr
   }, db);
 }
 
-export async function removeTimeOff(id: number, { staffId, db }: Writer): Promise<void> {
-  await withTransaction(async (client) => {
-    const removed = await query("delete from time_off where id = $1 returning id", [id], client);
-    if (removed.length) {
-      await writeAudit(client, { staffId, actor: "staff", entity: "time_off", entityId: id, action: "delete" });
+/** Deletes days off, one or many, in one transaction, with one audit row each. Returns how many were deleted. */
+export async function removeTimeOff(ids: number | number[], { staffId, db }: Writer): Promise<number> {
+  const list = Array.isArray(ids) ? ids : [ids];
+  return withTransaction(async (client) => {
+    const removed = await query<TimeOff>(
+      `delete from time_off where id = any($1::bigint[])
+       returning id::int, starts_at as start, ends_at as "end", reason`,
+      [list],
+      client,
+    );
+    for (const entry of removed) {
+      await writeAudit(client, { staffId, actor: "staff", entity: "time_off", entityId: entry.id, action: "delete", before: entry });
     }
+    return removed.length;
   }, db);
 }

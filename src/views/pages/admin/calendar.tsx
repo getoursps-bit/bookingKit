@@ -24,6 +24,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       <Calendar
         csrf={csrf}
         readOnly={!can(staff, "bookings.manage")}
+        canArchive={can(staff, "bookings.archive")}
         focusId={focusId}
         pendingHref={extensionAdminPages().find((page) => page.pending)?.href ?? null}
         hours={hours.flatMap((day) => {

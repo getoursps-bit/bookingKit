@@ -7,7 +7,7 @@ import rules from "./seed.json" with { type: "json" };
 import { describeLines, petLines, petServiceTags, previewService } from "./server/lines";
 import { listPets } from "./server/pets";
 import { PET_SETTINGS, petAi } from "./server/photo-ai";
-import { deleteExpiredPhotos } from "./server/photos";
+import { deleteBookingPhotos, deleteExpiredPhotos } from "./server/photos";
 import { type AgeGroup, type PetRequest, seedServiceRules, setServiceRule, type Species, type WeightGroup } from "./server/rules";
 
 // Pets: the customisation of a grooming salon. A booking is for one or more
@@ -51,6 +51,7 @@ export default defineExtension({
   provides: { ai: petAi },
   /** Pet photos are deleted 90 days after their visit. */
   cleanup: async (db, now) => ({ photos: await deleteExpiredPhotos(now, db) }),
+  bookingsDeleted: (appointmentIds, db) => deleteBookingPhotos(appointmentIds, db),
   /** Which service each kind and size of pet gets by default. */
   seed: (db, { serviceIds }) => seedServiceRules(db, rules.service_rules, serviceIds),
 });

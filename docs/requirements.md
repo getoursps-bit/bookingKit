@@ -25,6 +25,8 @@ record the new date.
 | D6 | The kit is **not made mainly for Israel**. No country's tax or invoice rules are built in. Invoices and orders **can be deleted**, one at a time and in bulk. | 2026-11-18 |
 | D7 | Currency, time zone and country become per-client settings; Israel (ILS, Asia/Jerusalem, +972) stays the default so existing clients do not change. | 2026-11-18 |
 | D8 | Admin access for more people is a **paid tier**: the number of staff seats is limited per client, and each user has permissions. | 2026-11-18 |
+| D9 | A deleted booking is **archived for 30 days** (hidden, restorable), then deleted for good. | 2026-12-11 |
+| D10 | The seat limit is, for now, a **plain number in the server's environment** (`STAFF_SEATS`, unset means 1). A signed licence may replace it later. | 2026-12-11 |
 
 ## R1. The customers page lists customers (bug)
 
@@ -54,8 +56,8 @@ Layer: core. Decision needed: none.
 | R2.8 | Deleting an invoice made by an outside invoice service asks that service to void it where possible, and says when it cannot. | |
 | R2.9 | Deleting a paid order does not refund it; refund is its own action. | |
 
-Layer: core pattern, used by modules. Decision needed: whether a deleted
-booking is archived for 30 days first (proposed) or deleted at once.
+Layer: core pattern, used by modules. Decided 2026-12-11 (D9): a deleted
+booking is archived for 30 days first, then deleted for good.
 
 ## R3. Advanced statistics
 
@@ -181,8 +183,9 @@ Decision needed: one Google Cloud project for all clients, or one each.
 | R9.6 | The same mechanism switches paid modules on (for example MCP, connectors, advanced statistics, shop). | |
 | R9.7 | A staff member who forgot the password sets a new one from the login page: a 6-digit code is sent to the account's email, and the code and the new password (at least 12 characters) are entered together. Every session of the account then ends, and the person logs in as usual, with the new password and the app code, or with an email login code. Offered only when email is set up. Agreed 2026-11-24. | The old password is refused and the new one works; devices that were logged in are logged out; an unknown email gets the same answer as a known one; five wrong codes void the code |
 
-Decision needed: a signed licence or a plain number in the server's
-settings; seats per plan; which modules are paid.
+Decided 2026-12-11 (D10): a plain number in the server's settings
+(`STAFF_SEATS`) for now. Still open: seats per plan and which modules are
+paid (R9.6).
 
 ## How clients get all of this
 
@@ -197,10 +200,9 @@ settings; seats per plan; which modules are paid.
 Listed with the requirement they block. When one is answered, write it into
 the decisions table above with the date, and remove it here.
 
-1. Delete a booking at once, or archive for 30 days first (R2).
-2. The AI rule wording for MCP write tools (R4.5).
-3. Notification channels and providers (R5).
-4. Sarah's list of other improvements (R6).
-5. Online payment provider (R7.9), when a client needs it.
-6. Google Cloud project: shared or per client (R8).
-7. Seat limit: licence or plain number; seats per plan; paid modules (R9).
+1. The AI rule wording for MCP write tools (R4.5).
+2. Notification channels and providers (R5).
+3. Sarah's list of other improvements (R6).
+4. Online payment provider (R7.9), when a client needs it.
+5. Google Cloud project: shared or per client (R8).
+6. Seats per plan and which modules are paid (R9.6). (How seats are limited is decided: D10.)

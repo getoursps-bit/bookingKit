@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { createSession, hashPassword, newTotpSecret, resolveSession } from "@/core/platform/staff/auth";
 import { allPermissions, permissionsOf, roleCan, ROLES } from "@/core/platform/staff/permissions";
+import { resetConfigForTests } from "@/core/platform/config";
 import {
   acceptInvite,
   cancelInvite,
@@ -13,7 +14,9 @@ import {
   listStaff,
   openInvite,
   removeStaff,
+  seatsUsed,
   signOutEverywhere,
+  staffSeats,
 } from "@/core/platform/staff/team";
 import { testDbAvailable, withMigratedSchema } from "../setup/db";
 
@@ -47,7 +50,7 @@ describe("roles and permissions (R9.2)", () => {
 
   it("keeps reception to the calendar, bookings and customers", () => {
     expect(permissionsOf("reception").sort()).toEqual(["bookings.manage", "bookings.view", "customers.edit", "customers.view"]);
-    for (const denied of ["settings.edit", "content.edit", "hours.edit", "stats.view", "customers.data", "staff.manage"]) {
+    for (const denied of ["settings.edit", "content.edit", "hours.edit", "stats.view", "customers.data", "staff.manage", "bookings.archive"]) {
       expect(roleCan("reception", denied)).toBe(false);
     }
   });
@@ -184,5 +187,41 @@ describe.skipIf(!hasDb)("the team (R9.1, R9.4)", () => {
       const audit = await pool.query("select action, before from audit_log where action = 'remove'");
       expect(audit.rows).toEqual([{ action: "remove", before: { email: "helper@example.test", role: "manager" } }]);
     });
+  });
+
+  it("keeps to the plan's seats (R9.5): waiting invitations count, and a lowered limit stops an accept", async () => {
+    const before = process.env.STAFF_SEATS;
+    try {
+      process.env.STAFF_SEATS = "2";
+      resetConfigForTests();
+      await withMigratedSchema(async (pool) => {
+        const owner = await addStaff(pool, "owner@example.test");
+        expect(staffSeats()).toBe(2);
+        const first = await createInvite({ email: "one@example.test", role: "reception", invitedBy: owner, locale: DEFAULT_LOCALE }, pool);
+        expect(first.ok).toBe(true);
+        expect(await seatsUsed(pool)).toBe(2);
+        expect(await createInvite({ email: "two@example.test", role: "viewer", invitedBy: owner, locale: DEFAULT_LOCALE }, pool)).toEqual({
+          ok: false,
+          reason: "Seats",
+        });
+        // Inviting the same address again replaces its invitation, so it needs no new seat.
+        const again = await createInvite({ email: "one@example.test", role: "viewer", invitedBy: owner, locale: DEFAULT_LOCALE }, pool);
+        expect(again.ok).toBe(true);
+
+        process.env.STAFF_SEATS = "1";
+        resetConfigForTests();
+        const token = tokenOf((again as { link: string }).link);
+        const opened = await openInvite(token, pool);
+        expect(await acceptInvite(token, { password: PASSWORD, code: await generate({ secret: opened!.key }) }, pool)).toEqual({
+          ok: false,
+          reason: "Seats",
+        });
+        expect(await listInvites(pool)).toHaveLength(1);
+      });
+    } finally {
+      if (before === undefined) delete process.env.STAFF_SEATS;
+      else process.env.STAFF_SEATS = before;
+      resetConfigForTests();
+    }
   });
 });

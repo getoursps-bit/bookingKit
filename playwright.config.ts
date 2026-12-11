@@ -31,6 +31,8 @@ export default defineConfig({
       APP_BASE_URL: `http://localhost:${port}`,
       SESSION_SECRET: process.env.SESSION_SECRET ?? "e2e-only-secret-e2e-only-secret-000",
       PROVIDERS: "fake",
+      // Room for the invitation tests; a site's own limit is its server's setting.
+      STAFF_SEATS: "10",
       DATABASE_URL: process.env.DATABASE_URL ?? DEV_DATABASE_URL,
     },
   },

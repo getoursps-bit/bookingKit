@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { BulkForm, PickBox } from "@/views/parts/admin/BulkForm";
 import { ActionForm, AdminNotice, Panel } from "@/views/parts/admin/parts";
 import { TIMES, TimeSelect } from "@/views/parts/admin/TimeSelect";
 import { extensionViews } from "@/extension/views";
@@ -66,12 +67,24 @@ export default async function HoursPage({ searchParams }: { searchParams: Promis
       </Panel>
 
       <Panel id="timeoff" title={t("hours.timeOff")}>
-        {timeOff.length === 0 ? <p className="mb-4 text-ink-muted">{t("admin.none")}</p> : null}
+        {timeOff.length === 0 ? (
+          <p className="mb-4 text-ink-muted">{t("admin.none")}</p>
+        ) : (
+          <div className="mb-3">
+            <BulkForm
+              id="timeoff-bulk"
+              endpoint="/api/admin/hours"
+              csrf={csrf}
+              actions={[{ action: "remove", label: "admin.delete", ask: "hours.deleteAsk", danger: true }]}
+            />
+          </div>
+        )}
         <ul className="mb-4 flex flex-col gap-3">
           {timeOff.map((entry, index) => (
             <li key={entry.id} className="rounded-2xl bg-paper p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span>
+                <PickBox id={entry.id} form="timeoff-bulk" label={entry.reason ?? t("hours.timeOff")} />
+                <span className="flex-1">
                   <Time value={entry.start} /> – <Time value={entry.end} />
                   {entry.reason ? <span className="text-ink-muted"> · {entry.reason}</span> : null}
                 </span>

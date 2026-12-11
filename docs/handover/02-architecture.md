@@ -119,7 +119,7 @@ import only those, so an extension that is off is not in the build. The core
 asks `src/extension/registry.ts` at each point ("which fields does a line
 have?", "is approval needed?"). Server points are typed in
 `src/extension/types.ts` (bookingLines, serviceTags, previewService,
-describeLines, customerData, cleanup, settings, minute, daily, bookingNotes,
+describeLines, customerData, bookingsDeleted, cleanup, settings, minute, daily, bookingNotes,
 monthlyCost, provides, openingRanges, approval, customerMessages,
 catalogActions, seed, messages). UI points are in `src/extension/views.ts`
 (lineFields, manage, customer, catalog, privacy, settings, contactLinks,
@@ -153,7 +153,10 @@ what a role may do is the fixed list in `src/core/platform/staff/permissions.ts`
 checked on the server with `can(staff, "<permission>")` by
 `requireStaffPage(permission)` on pages and `adminRequest(request, permission)`
 / `adminData()` in owner API routes. Owners invite people from `/admin/staff`
-(`staff/team.ts`); the last owner can never be demoted or removed. Sessions are hashed in `staff_sessions`, CSRF token on every form. Customer
+(`staff/team.ts`), up to the seats of the plan (`STAFF_SEATS` in the
+server's environment); the last owner can never be demoted or removed.
+Deleting bookings archives them for 30 days (`src/core/booking/archive.ts`);
+the worker's `archive_purge` then deletes them for good. Sessions are hashed in `staff_sessions`, CSRF token on every form. Customer
 identity: a code to a phone or email, trusted devices, rate limits
 (`rate_limits` table). Webhooks are signed (`WEBHOOK_SECRET_MESSAGING`).
 Every change by staff is written to `audit_log` with `writeAudit()`. Row

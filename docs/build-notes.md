@@ -947,3 +947,29 @@ Not done:
 - MCP tokens (R4.2) will need `can()` too when MCP is built.
 - Each client needs `migrate.js` and `seed.js` after `pnpm kit update` brings this in (the table, the column and the invitation template).
 - On the shared local kit database, the hours and JSON-LD browser checks fail after other clients' runs; a fresh database passes (as noted on 2026-12-09).
+
+## Step 4, stage 3: delete bookings (archive), bulk actions, seat limit, neutral start for new clients (R2, R9.5, 2026-12-11)
+
+Decisions by the owner of the kit, 2026-12-11: a deleted booking is archived for 30 days, then deleted for good (D9); the seat limit is a plain number in the server's environment for now (D10); `kit new` needs opening hours and starts a client from a neutral look; the unmerged `login-email-first` branch (an optional authenticator app) was deleted, since email-code login is already in `main`.
+
+What:
+
+- Bookings: `archived_at`, `archived_by` (migration `0017_booking_archive.sql`, additive). `src/core/booking/archive.ts`: `archiveBookings` (a booking still ahead is cancelled first through `ownerCancel`, so the customer is told and the time freed; holds and released times are skipped), `restoreBookings`, `cancelBookings`, `listBookings`, `purgeArchived` (worker daily job `archive_purge` at 04:00, 500 a run, audited as the system). Archived bookings are left out of the calendar and day view, the customers list counts, the customer record and the stats.
+- Owner screens: **Bookings** (`/admin/bookings`, view `admin.bookings`, menu icon `list`) with upcoming, past and deleted tabs, check boxes, select all, and an action bar that asks once and names the count (cancel, delete, restore); delete on a done or no-show booking in the calendar; bulk delete of days off on the hours screen.
+- Permission `bookings.archive` (owner, manager); reception can still cancel. Every delete, restore and day-off delete has its own audit row.
+- The bulk pattern for modules: `pickedIds()` (`src/core/platform/bulk.ts`) and `BulkForm` / `PickBox` (`src/views/parts/admin/BulkForm.tsx`; a row with forms of its own links its box with the `form` attribute). Extension point `bookingsDeleted`: pets deletes the photo files of bookings about to be deleted for good.
+- Seat limit (R9.5): `STAFF_SEATS` (default 1). People with access and waiting invitations take seats; inviting past the limit, or accepting after it was lowered, is refused. The team page shows "seats: used of N" and hides the invite form when full.
+- `kit new`: `hours` is required in a blueprint (services already were, unless pets is on); the look starts from `blueprints/neutral-theme.json` (passes the contrast checks), with Alexandria for an Arabic site, instead of the kit's demo client.
+- Strings in he, en, ar; docs: requirements, design parts 2 and 9, guide, handover 02, 03, 05, `env.example`.
+
+Verified:
+
+- `tests/unit/archive.db.test.ts`: archive cancels a future booking and tells the customer, skips holds, hides archived bookings everywhere, audit rows; restore; purge after 30 days only; bulk cancel; bulk day-off delete; `pickedIds`. `team.db.test.ts`: the seat limit on invite, re-invite and accept. `kit.test.ts`: hours required, neutral look.
+- `tests/e2e/admin.spec.ts`: the owner ticks two past bookings, deletes them, finds them under Deleted (axe clean, no sideways scroll), selects all and restores them; reception gets 403 when deleting through the API; the Bookings page is in the phone-width tour.
+- On a fresh database per client, as CI does: default 282 unit / 67 browser; sample 265 / 66; plain 268 / 63; notes 275 / 64; requests 273 / 64; single 260 / 52. Lint, typecheck and build pass.
+
+Not done:
+
+- Orders and invoices (R2.7–R2.9) arrive with their modules; they reuse the bulk pattern. The `bulkActions` point waits for the first module list the core must show.
+- Seats per plan and paid modules (R9.6) are still open.
+- Each client needs `migrate` after `pnpm kit update` (migration 0017), and `STAFF_SEATS` on its server if it has more than one person.

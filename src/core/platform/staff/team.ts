@@ -59,7 +59,27 @@ export async function listInvites(db: Db = getPool()): Promise<Invite[]> {
 }
 
 export type InviteResult =
-  { ok: true; link: string; emailed: boolean } | { ok: false; reason: "invalid" | "StaffExists" };
+  { ok: true; link: string; emailed: boolean } | { ok: false; reason: "invalid" | "StaffExists" | "Seats" };
+
+/**
+ * R9.5: how many people may have access to the owner area. A plain number in
+ * the server's environment, `STAFF_SEATS` (decided 2026-12-11), so the owner
+ * area and the database cannot raise it. Unset, a site has one seat.
+ */
+export function staffSeats(): number {
+  return getConfig().STAFF_SEATS;
+}
+
+/** Seats taken: everyone with access, and the invitations still waiting (but not one to `replacing`, which a new invitation replaces). */
+export async function seatsUsed(db: Db = getPool(), replacing?: string): Promise<number> {
+  const [row] = await query<{ used: number }>(
+    `select (select count(*) from staff)::int
+          + (select count(*) from staff_invites where expires_at > now() and lower(email) <> coalesce($1, ''))::int as used`,
+    [replacing ?? null],
+    db,
+  );
+  return row?.used ?? 0;
+}
 
 /**
  * Invites a person by email with a role. A new invitation to the same address
@@ -76,6 +96,7 @@ export async function createInvite(
   const role = input.role;
   const [existing] = await query("select 1 from staff where lower(email) = $1", [email], db);
   if (existing) return { ok: false, reason: "StaffExists" };
+  if ((await seatsUsed(db, email)) >= staffSeats()) return { ok: false, reason: "Seats" };
 
   const raw = newRawToken();
   const link = new URL(`/admin/invite/${raw}`, getConfig().APP_BASE_URL).toString();
@@ -153,7 +174,7 @@ export async function openInvite(raw: string, db: Db = getPool()): Promise<OpenI
 }
 
 export type AcceptResult =
-  { ok: true; staffId: number } | { ok: false; reason: "Gone" | "Short" | "Code" | "StaffExists" };
+  { ok: true; staffId: number } | { ok: false; reason: "Gone" | "Short" | "Code" | "StaffExists" | "Seats" };
 
 /**
  * Accepts an invitation: the person chose a password and typed a code from
@@ -181,6 +202,10 @@ export async function acceptInvite(
   const passwordHash = await hashPassword(input.password);
 
   return withTransaction(async (client): Promise<AcceptResult> => {
+    // The seats are counted again under the lock: the limit may have been lowered since the invitation.
+    await client.query("lock table staff in share row exclusive mode");
+    const [{ people } = { people: 0 }] = await query<{ people: number }>("select count(*)::int as people from staff", [], client);
+    if (people >= staffSeats()) return { ok: false, reason: "Seats" };
     const [row] = await query<{ id: number; email: string; role: Role; invitedBy: number | null }>(
       `delete from staff_invites where token_hash = $1 and expires_at > now()
        returning id::int, email, role, invited_by::int as "invitedBy"`,

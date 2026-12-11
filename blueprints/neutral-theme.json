@@ -1,0 +1,41 @@
+{
+  "fonts": { "sans": "rubik", "display": "rubik", "languages": {}, "displayLanguages": {} },
+  "colors": {
+    "ink": "#1f2933",
+    "ink-soft": "#3e4c59",
+    "ink-muted": "#5b6774",
+    "canvas": "#fafaf9",
+    "paper": "#f1f3f4",
+    "surface": "#ffffff",
+    "placeholder": "#e4e7eb",
+    "brand": "#2f5d62",
+    "brand-strong": "#244a4e",
+    "brand-deep": "#1b3a3d",
+    "brand-soft": "#e6eeee",
+    "brand-ink": "#ffffff",
+    "tint-pink": "#f6e4e8",
+    "tint-pink-ink": "#6b2a37",
+    "tint-yellow": "#fbefd0",
+    "tint-yellow-ink": "#6b4a10",
+    "tint-mint": "#e2f2ea",
+    "tint-mint-ink": "#1e5b3f",
+    "tint-lilac": "#e7e5f3",
+    "tint-lilac-ink": "#3f3a66",
+    "peach": "#f3efec",
+    "peach-soft": "#f9f7f5",
+    "peach-ink": "#3e4c59",
+    "line": "#e4e7eb",
+    "line-strong": "#b9c0c8",
+    "field-line": "#7b8794",
+    "night": "#1f2933",
+    "night-ink": "#e6eeee",
+    "night-line": "#7b8794"
+  },
+  "radius": { "card": "1rem", "control": "0.625rem", "tile": "0.75rem", "panel": "1rem", "pill": "999px" },
+  "shadows": {
+    "card": "none",
+    "float": "0 8px 24px color-mix(in srgb, var(--color-brand) 10%, transparent)",
+    "lift": "none"
+  },
+  "appIcon": { "from": "#2f5d62", "to": "#1b3a3d", "mark": "#ffffff" }
+}

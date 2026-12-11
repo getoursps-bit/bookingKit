@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import * as prompts from "@clack/prompts";
 import { parse, stringify } from "yaml";
 import { clientSchema } from "../src/brand.schema";
-import { type Blueprint, blueprintSchema, clientFrom, contentFrom, DAYS, initialPrompt, languagesOf, problems, seedFrom } from "./kit/blueprint";
+import { type Blueprint, blueprintSchema, clientFrom, contentFrom, DAYS, initialPrompt, languagesOf, problems, seedFrom, startingTheme } from "./kit/blueprint";
 
 export const KIT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -109,8 +109,9 @@ export function createProject(
   }
 
   // The client itself.
-  const kitClient = clientSchema.parse(JSON.parse(readFileSync(path.join(root, "client.json"), "utf8")));
-  writeFileSync(path.join(target, "client.json"), json(clientSchema.parse(clientFrom(blueprint, kitClient))));
+  // A plain look of its own to start from, never the kit's demo client.
+  const neutral = clientSchema.shape.theme.parse(JSON.parse(readFileSync(path.join(root, "blueprints/neutral-theme.json"), "utf8")));
+  writeFileSync(path.join(target, "client.json"), json(clientSchema.parse(clientFrom(blueprint, startingTheme(neutral, blueprint)))));
 
   // Its starting content, in every pack the kit has: the reference pack must always match the seed.
   const seedFile = path.join(target, "db/seed/data.json");
