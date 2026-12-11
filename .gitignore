@@ -28,3 +28,4 @@ tests/e2e/*-snapshots/
 # client's project is a clone of the kit and must not carry the others'.
 blueprints/*
 !blueprints/example.yaml
+!blueprints/neutral-theme.json

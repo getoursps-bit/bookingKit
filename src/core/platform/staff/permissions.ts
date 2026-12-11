@@ -16,6 +16,8 @@ const CORE = {
   "bookings.view": ["manager", "reception", "viewer"],
   /** Make, move, extend, cancel and mark bookings; mark messages read; answer bookings that wait. */
   "bookings.manage": ["manager", "reception"],
+  /** Delete bookings (archive them for 30 days) and restore them, one or many. */
+  "bookings.archive": ["manager"],
   "customers.view": ["manager", "reception", "viewer"],
   /** A customer's notes. */
   "customers.edit": ["manager", "reception"],
@@ -23,7 +25,7 @@ const CORE = {
   "customers.data": ["manager"],
   /** Services, products, gallery, profile and message wording. */
   "content.edit": ["manager"],
-  /** Opening hours and days off. */
+  /** Opening hours and days off, including deleting days off. */
   "hours.edit": ["manager"],
   "stats.view": ["manager", "viewer"],
   /** Settings and the owner devices that get alerts. */

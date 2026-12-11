@@ -118,6 +118,16 @@ export async function acceptSuggestion(
   return true;
 }
 
+/** Deletes the photo files of bookings about to be deleted for good; their rows go with the bookings. */
+export async function deleteBookingPhotos(appointmentIds: number[], db: Db = getPool()): Promise<void> {
+  const rows = await query<{ key: string }>(
+    "select storage_key as key from pet_photos where appointment_id = any($1::bigint[])",
+    [appointmentIds],
+    db,
+  );
+  for (const row of rows) await getStorage().delete(row.key);
+}
+
 /** Deletes photos 90 days after their visit. Run daily by the worker. */
 export async function deleteExpiredPhotos(now: Date = new Date(), db: Db = getPool()): Promise<number> {
   const rows = await query<{ id: number; key: string }>(

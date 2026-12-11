@@ -48,7 +48,9 @@ Every name is in `env.example` with a comment. Required: `APP_BASE_URL`,
 `SESSION_SECRET` (`openssl rand -hex 32`; changing it logs everyone out and
 breaks private links), `DATABASE_URL` (the app's restricted role),
 `DB_SCHEMA` (empty means `app`), `PROVIDERS=real`, `SITE_NOINDEX=true` until
-launch.
+launch. `STAFF_SEATS` is how many people the client's plan lets into the
+owner area, the owner included (empty means 1); raise it here when a client
+pays for more seats.
 
 Each outside service is **all or nothing**: fill all its keys or none. A
 half-filled service stops start-up and names the missing key; an empty one

@@ -200,6 +200,7 @@ test("the owner logs in and every admin page works on a phone", async ({ page })
     ["/admin/settings", ui["admin.nav.settings"]],
     ["/admin/stats", ui["admin.nav.stats"]],
     ["/admin/staff", ui["admin.nav.staff"]],
+    ["/admin/bookings", ui["admin.nav.bookings"]],
   ] as const) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
@@ -227,6 +228,50 @@ test("the customers page lists customers without a search, and the search narrow
     await page.getByRole("button", { name: t["customers.find"]! }).click();
     await expect(page.getByText(t["customers.none"]!)).toBeVisible();
   } finally {
+    await sql("delete from customers where id = $1", [customer!.id]);
+  }
+});
+
+test("the owner deletes past bookings in bulk, finds them under deleted, and restores them (R2)", async ({ page }) => {
+  const name = `e2e bulk ${Date.now()}`;
+  const [customer] = await sql<{ id: string }>("insert into customers (display_name, source) values ($1, 'owner') returning id", [name]);
+  // Two visits that are over, a day ago, at their own minutes.
+  const [first, second] = [1, 2].map((minute) => new Date(Date.now() - 86_400_000 + minute * 60_000));
+  await sql(
+    `insert into appointments (customer_id, starts_at, ends_at, status, created_by)
+     values ($1, $2, $2::timestamptz + interval '1 minute', 'completed', 'owner'),
+            ($1, $3, $3::timestamptz + interval '1 minute', 'completed', 'owner')`,
+    [customer!.id, first, second],
+  );
+  try {
+    await login(page);
+    await page.goto("/admin/bookings?view=past");
+    const rows = page.getByRole("checkbox", { name });
+    await expect(rows).toHaveCount(2);
+    await rows.nth(0).check();
+    await rows.nth(1).check();
+    // The number is wrapped for right-to-left text, so only the digit is looked for.
+    await expect(page.getByText(new RegExp(`${ui["bulk.picked"]!.split("{count}")[0]}.*2`))).toBeVisible();
+    await page.getByRole("button", { name: ui["bookings.archive"], exact: true }).click();
+    await page.getByRole("button", { name: ui["bulk.yes"] }).click();
+    await expect(page).toHaveURL(/ok=bulk\.archived/);
+    await expect(page.getByRole("checkbox", { name })).toHaveCount(0);
+
+    await page.goto("/admin/bookings?view=archived");
+    await expect(page.getByRole("checkbox", { name })).toHaveCount(2);
+    await expect(page.getByText(ui["bookings.goneOn"]!).first()).toBeVisible();
+    await noSideScroll(page);
+    const axe = await new AxeBuilder({ page }).analyze();
+    expect(axe.violations.map((violation) => violation.id)).toEqual([]);
+
+    await page.getByRole("checkbox", { name: ui["bulk.all"] }).check();
+    await page.getByRole("button", { name: ui["bookings.restore"], exact: true }).click();
+    await page.getByRole("button", { name: ui["bulk.yes"] }).click();
+    await expect(page).toHaveURL(/ok=bulk\.restored/);
+    await page.goto("/admin/bookings?view=past");
+    await expect(page.getByRole("checkbox", { name })).toHaveCount(2);
+  } finally {
+    await sql("delete from appointments where customer_id = $1", [customer!.id]);
     await sql("delete from customers where id = $1", [customer!.id]);
   }
 });
@@ -557,6 +602,12 @@ test("a reception user sees only what the role allows, and is refused settings e
     expect(response.status()).toBe(403);
     const exported = await page.request.get("/api/admin/customers/export?id=1");
     expect(exported.status()).toBe(403);
+    // Reception may cancel but not delete bookings.
+    const archived = await page.request.post("/api/admin/bookings", {
+      form: { csrf, action: "archive", ids: "1" },
+      headers: { accept: "application/json" },
+    });
+    expect(archived.status()).toBe(403);
   } finally {
     await sql("delete from staff where email = $1", [email]);
   }

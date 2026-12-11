@@ -4,6 +4,7 @@ import { ownerCancel } from "@/core/booking/owner";
 import { addTimeOff, listTimeOff, removeTimeOff, setOpeningHours, type OpeningHours } from "@/core/booking/catalog";
 import { firstWith } from "@/extension/registry";
 import { adminRequest, backTo } from "@/core/platform/staff/http";
+import { pickedIds } from "@/core/platform/bulk";
 import { localDateTimeToUtc } from "@/core/platform/time";
 
 export const dynamic = "force-dynamic";
@@ -51,9 +52,13 @@ export async function POST(request: NextRequest) {
       await addTimeOff({ start, end, reason: form.reason?.trim().slice(0, 200) || null }, writer);
       return backTo(request, back, { ok: "saved" });
     }
-    case "remove":
-      await removeTimeOff(Number(form.id), writer);
-      return backTo(request, back, { ok: "saved" });
+    case "remove": {
+      // One day off (`id`) or the ticked ones (`pick.<id>`).
+      const ids = form.id ? [Number(form.id)] : pickedIds(form);
+      if (ids.length === 0) return backTo(request, back, { error: "nothingPicked" });
+      await removeTimeOff(ids, writer);
+      return backTo(request, back, { ok: "bulk.deleted" });
+    }
     case "cancelAffected": {
       const [entry] = (await listTimeOff(new Date(0), new Date("9999-01-01"))).filter((row) => row.id === Number(form.id));
       if (!entry) return backTo(request, back, { error: "NotFound" });

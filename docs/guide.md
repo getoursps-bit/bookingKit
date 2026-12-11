@@ -37,6 +37,7 @@ Never commit the filled-in copy.
 | `DATABASE_URL` | The app's own restricted Postgres role (rights on its own schema only) |
 | `PROVIDERS` | `real` on the server. `fake` only on a laptop or in CI |
 | `SITE_NOINDEX` | `true` until launch day |
+| `STAFF_SEATS` | How many people the client's plan lets into the owner area, the owner included. Empty means 1 |
 
 Each outside service is **all or nothing**: fill in all its keys to switch it
 on, or leave them all empty to switch it off. A partly filled service stops the
@@ -225,6 +226,24 @@ The menu has eight screens.
 - **New appointment** (or tap an empty time): for phone and walk-in bookings.
   Tick "Send the customer a confirmation" to send them their private link.
 - Two bookings can never overlap; the database refuses it.
+- A finished booking (done or no-show) has **Delete**: it moves to
+  Bookings › Deleted (see below).
+
+### Bookings
+
+Every appointment as a list, in three tabs: **Upcoming**, **Past** and
+**Deleted**. Tick one or more (or **Select all** on the page), then:
+
+- **Cancel bookings** (upcoming only): each customer gets the cancellation
+  message.
+- **Delete**: the bookings disappear from the calendar, the customers' records
+  and the stats. A booking that is still ahead is cancelled first, and the
+  customer is told. Deleted bookings wait under **Deleted** for 30 days, each
+  showing the day it goes for good, and can be **restored** until then.
+  After 30 days they are deleted for good.
+
+Every action asks once, naming how many bookings, and is written to the log
+with who did it. Deleting and restoring are for owners and managers.
 
 ### Messages
 
@@ -292,7 +311,8 @@ Hebrew one; leave it empty and the site shows the Hebrew text in English too.
 
 The weekly opening hours, and **time off** (holidays, a closed afternoon).
 Time off removes those times from online booking; existing bookings in that
-time are not touched, so move or cancel them yourself.
+time are not touched, so move or cancel them yourself. Tick several entries
+of time off to delete them together.
 
 ### Settings
 
@@ -312,13 +332,17 @@ Who can log in to the owner area, and what each person may do.
 
 - **Roles**: *owner* (everything, including the team), *manager* (everything
   except the team), *reception* (calendar, bookings and customers; no
-  settings, content, hours or stats), *viewer* (looks without changing
+  deleting bookings, settings, content, hours or stats), *viewer* (looks without changing
   anything). The menu shows each person only what their role allows, and the
   server refuses the rest even if someone types the address.
 - **Invite someone**: enter their email and a role. They get an email with a
   link (valid 7 days, works once); the link is also shown to you, so you can
   send it on WhatsApp if email is not set up. They open it, add the key to an
   authenticator app, choose a password, and are in.
+- **Seats**: the page shows how many seats of the plan are taken. Everyone
+  with access and every invitation still waiting takes one. When all are
+  taken, remove someone (or withdraw an invitation) or ask for more seats;
+  the number is set on the server (`STAFF_SEATS`), not in the owner area.
 - **Change a role**, **sign someone out on every device** (a lost phone), or
   **remove** them. There is always at least one owner: the last owner cannot
   be removed or made something else, and nobody can change their own role or

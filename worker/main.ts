@@ -10,6 +10,7 @@ const { getConfig } = await import("../src/core/platform/config");
 const { closePool, getPool } = await import("../src/core/platform/db");
 const { claimDue, markFailed } = await import("../src/core/platform/outbox");
 const { releaseExpiredHolds } = await import("../src/core/booking/appointments");
+const { purgeArchived } = await import("../src/core/booking/archive");
 const { pruneTokens } = await import("../src/core/booking/manageTokens");
 const { pruneRateLimits } = await import("../src/core/platform/rateLimits");
 const { cleanup: cleanupCodes } = await import("../src/core/platform/identity/codes");
@@ -64,6 +65,15 @@ const DAILY: { name: string; hour: number; run: (now: Date) => Promise<unknown> 
       const extra: Record<string, number> = {};
       for (const extension of extensions()) Object.assign(extra, await extension.cleanup?.(db, new Date()));
       log.info({ codes, limits, ...extra }, "daily clean-up");
+    },
+  },
+  // Bookings archived 30 days ago are deleted for good (R2).
+  {
+    name: "archive_purge",
+    hour: 4,
+    run: async (now) => {
+      const deleted = await purgeArchived(now, getPool());
+      if (deleted > 0) log.info({ deleted }, "archived bookings deleted");
     },
   },
   { name: "owner_check", hour: 8, run: (now) => queueDailyCheck(now, getPool()) },

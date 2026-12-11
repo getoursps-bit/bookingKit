@@ -970,6 +970,16 @@
         "en": "All day"
       }
     },
+    "hours.deleteAsk": {
+      "placeholders": [
+        "count"
+      ],
+      "text": {
+        "he": "למחוק {count} פריטים מהרשימה?",
+        "ar": "حذف {count} من العناصر من القائمة؟",
+        "en": "Delete {count} items from the list?"
+      }
+    },
     "day.0": {
       "placeholders": [],
       "text": {
@@ -2258,6 +2268,14 @@
         "en": "Calendar"
       }
     },
+    "admin.nav.bookings": {
+      "placeholders": [],
+      "text": {
+        "he": "תורים",
+        "ar": "الحجوزات",
+        "en": "Bookings"
+      }
+    },
     "admin.nav.inbox": {
       "placeholders": [],
       "text": {
@@ -2464,6 +2482,22 @@
         "he": "אי אפשר לשנות את התפקיד של עצמך או להסיר את עצמך. אפשר לבקש מבעלים אחר.",
         "ar": "لا يمكنك تغيير دورك أو إزالة نفسك. اطلب من مالك آخر.",
         "en": "You can't change your own role or remove yourself. Ask another owner."
+      }
+    },
+    "admin.error.nothingPicked": {
+      "placeholders": [],
+      "text": {
+        "he": "לא סומן כלום. מסמנים פריט אחד או יותר ומנסים שוב.",
+        "ar": "لم يتم تحديد أي شيء. حدّد عنصرًا واحدًا أو أكثر ثم أعد المحاولة.",
+        "en": "Nothing was ticked. Tick one or more and try again."
+      }
+    },
+    "admin.error.Seats": {
+      "placeholders": [],
+      "text": {
+        "he": "כל המקומות בתוכנית שלך תפוסים. אפשר להסיר מישהו או לבקש עוד מקומות.",
+        "ar": "كل المقاعد في خطتك مشغولة. أزل أحدًا، أو اطلب مقاعد إضافية.",
+        "en": "Every seat in your plan is taken. Remove someone, or ask for more seats."
       }
     },
     "login.title": {
@@ -2991,9 +3025,9 @@
     "staff.roleHelp.reception": {
       "placeholders": [],
       "text": {
-        "he": "יומן, תורים ולקוחות. בלי הגדרות, תוכן, שעות או סטטיסטיקה.",
-        "ar": "التقويم والمواعيد والعملاء. بدون الإعدادات أو المحتوى أو الساعات أو الإحصاءات.",
-        "en": "Calendar, appointments and customers. No settings, content, hours or stats."
+        "he": "יומן, תורים ולקוחות. בלי מחיקת תורים, הגדרות, תוכן, שעות או סטטיסטיקה.",
+        "ar": "التقويم والمواعيد والعملاء. بدون حذف الحجوزات أو الإعدادات أو المحتوى أو الساعات أو الإحصاءات.",
+        "en": "Calendar, appointments and customers. No deleting bookings, settings, content, hours or stats."
       }
     },
     "staff.roleHelp.viewer": {
@@ -3002,6 +3036,25 @@
         "he": "רואה את היומן, הלקוחות והסטטיסטיקה, בלי לשנות דבר.",
         "ar": "يرى التقويم والعملاء والإحصاءات دون تغيير أي شيء.",
         "en": "Looks at the calendar, customers and stats, without changing anything."
+      }
+    },
+    "staff.seats": {
+      "placeholders": [
+        "seats",
+        "used"
+      ],
+      "text": {
+        "he": "מקומות בצוות: {used} מתוך {seats}",
+        "ar": "مقاعد الفريق: {used} من {seats}",
+        "en": "Team seats: {used} of {seats}"
+      }
+    },
+    "staff.seatsFull": {
+      "placeholders": [],
+      "text": {
+        "he": "כל המקומות תפוסים. כדי להזמין מישהו, מסירים מישהו אחר או מבקשים עוד מקומות.",
+        "ar": "كل المقاعد مشغولة. لدعوة شخص، أزل شخصًا آخر أو اطلب مقاعد إضافية.",
+        "en": "All seats are taken. To invite someone, remove someone else or ask for more seats."
       }
     },
     "invite.title": {
@@ -3124,6 +3177,14 @@
         "he": "הדף פג תוקף. נסו שוב.",
         "ar": "انتهت صلاحية الصفحة. حاول مرة أخرى.",
         "en": "This page has expired. Please try again."
+      }
+    },
+    "invite.error.Seats": {
+      "placeholders": [],
+      "text": {
+        "he": "אין מקום פנוי בצוות כרגע. בקשו מהבעלים לפנות מקום.",
+        "ar": "لا يوجد مقعد متاح في الفريق حاليًا. اطلب من المالك توفير مقعد.",
+        "en": "The team has no free seat right now. Ask the owner to make room."
       }
     },
     "today.next": {
@@ -4086,6 +4147,186 @@
         "he": "עמוד {page} מתוך {pages}",
         "ar": "صفحة {page} من {pages}",
         "en": "Page {page} of {pages}"
+      }
+    },
+    "bookings.views": {
+      "placeholders": [],
+      "text": {
+        "he": "אילו תורים",
+        "ar": "أي الحجوزات",
+        "en": "Which bookings"
+      }
+    },
+    "bookings.upcoming": {
+      "placeholders": [],
+      "text": {
+        "he": "קרובים",
+        "ar": "القادمة",
+        "en": "Upcoming"
+      }
+    },
+    "bookings.past": {
+      "placeholders": [],
+      "text": {
+        "he": "שעברו",
+        "ar": "السابقة",
+        "en": "Past"
+      }
+    },
+    "bookings.archived": {
+      "placeholders": [],
+      "text": {
+        "he": "נמחקו",
+        "ar": "المحذوفة",
+        "en": "Deleted"
+      }
+    },
+    "bookings.total": {
+      "placeholders": [
+        "count"
+      ],
+      "text": {
+        "he": "תורים: {count}",
+        "ar": "الحجوزات: {count}",
+        "en": "Bookings: {count}"
+      }
+    },
+    "bookings.archiveHelp": {
+      "placeholders": [
+        "days"
+      ],
+      "text": {
+        "he": "תורים שנמחקו נשארים כאן {days} יום, ואז נמחקים לצמיתות. עד אז אפשר לשחזר אותם.",
+        "ar": "تبقى الحجوزات المحذوفة هنا {days} يومًا، ثم تُحذف نهائيًا. حتى ذلك الحين يمكنك استعادتها.",
+        "en": "Deleted bookings stay here for {days} days, then they are deleted for good. Until then you can restore them."
+      }
+    },
+    "bookings.goneOn": {
+      "placeholders": [],
+      "text": {
+        "he": "יימחק לצמיתות בתאריך",
+        "ar": "تُحذف نهائيًا في",
+        "en": "Deleted for good on"
+      }
+    },
+    "bookings.cancel": {
+      "placeholders": [],
+      "text": {
+        "he": "ביטול תורים",
+        "ar": "إلغاء الحجوزات",
+        "en": "Cancel bookings"
+      }
+    },
+    "bookings.cancelAsk": {
+      "placeholders": [
+        "count"
+      ],
+      "text": {
+        "he": "לבטל {count} תורים ולהודיע ללקוחות?",
+        "ar": "إلغاء {count} من الحجوزات وإبلاغ العملاء؟",
+        "en": "Cancel {count} bookings and tell the customers?"
+      }
+    },
+    "bookings.archive": {
+      "placeholders": [],
+      "text": {
+        "he": "מחיקה",
+        "ar": "حذف",
+        "en": "Delete"
+      }
+    },
+    "bookings.archiveAsk": {
+      "placeholders": [
+        "count"
+      ],
+      "text": {
+        "he": "למחוק {count} תורים? תורים שעוד לא הגיעו יבוטלו קודם, והלקוח יקבל הודעה. אפשר לשחזר במשך 30 יום.",
+        "ar": "حذف {count} من الحجوزات؟ الحجوزات القادمة تُلغى أولًا ويُبلَّغ العميل. يمكنك استعادتها خلال 30 يومًا.",
+        "en": "Delete {count} bookings? Bookings still ahead are cancelled first, and the customer is told. You can restore them for 30 days."
+      }
+    },
+    "bookings.archiveOneAsk": {
+      "placeholders": [],
+      "text": {
+        "he": "למחוק את התור? אפשר לשחזר אותו במשך 30 יום מ״תורים״ › ״נמחקו״.",
+        "ar": "حذف هذا الحجز؟ يمكنك استعادته خلال 30 يومًا من الحجوزات › المحذوفة.",
+        "en": "Delete this booking? You can restore it for 30 days from Bookings › Deleted."
+      }
+    },
+    "bookings.restore": {
+      "placeholders": [],
+      "text": {
+        "he": "שחזור",
+        "ar": "استعادة",
+        "en": "Restore"
+      }
+    },
+    "bookings.restoreAsk": {
+      "placeholders": [
+        "count"
+      ],
+      "text": {
+        "he": "לשחזר {count} תורים?",
+        "ar": "استعادة {count} من الحجوزات؟",
+        "en": "Restore {count} bookings?"
+      }
+    },
+    "bulk.all": {
+      "placeholders": [],
+      "text": {
+        "he": "סימון הכול",
+        "ar": "تحديد الكل",
+        "en": "Select all"
+      }
+    },
+    "bulk.picked": {
+      "placeholders": [
+        "count"
+      ],
+      "text": {
+        "he": "סומנו: {count}",
+        "ar": "المحدد: {count}",
+        "en": "Selected: {count}"
+      }
+    },
+    "bulk.yes": {
+      "placeholders": [],
+      "text": {
+        "he": "כן, לבצע",
+        "ar": "نعم، تابع",
+        "en": "Yes, go ahead"
+      }
+    },
+    "bulk.archived": {
+      "placeholders": [],
+      "text": {
+        "he": "הועבר למחוקים. אפשר לשחזר במשך 30 יום.",
+        "ar": "نُقل إلى المحذوفة. يمكنك استعادته خلال 30 يومًا.",
+        "en": "Moved to Deleted. You can restore it for 30 days."
+      }
+    },
+    "bulk.restored": {
+      "placeholders": [],
+      "text": {
+        "he": "שוחזר.",
+        "ar": "تمت الاستعادة.",
+        "en": "Restored."
+      }
+    },
+    "bulk.cancelled": {
+      "placeholders": [],
+      "text": {
+        "he": "בוטל, והלקוחות קיבלו הודעה.",
+        "ar": "تم الإلغاء، وأُبلغ العملاء.",
+        "en": "Cancelled. The customers were told."
+      }
+    },
+    "bulk.deleted": {
+      "placeholders": [],
+      "text": {
+        "he": "נמחק.",
+        "ar": "تم الحذف.",
+        "en": "Deleted."
       }
     },
     "inbox.events": {

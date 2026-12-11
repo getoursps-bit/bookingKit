@@ -43,7 +43,7 @@ export async function bookingsBetween(
                  from appointment_lines ap join services s on s.id = ap.service_id
                  where ap.appointment_id = a.id), '[]') as lines
      from appointments a join customers c on c.id = a.customer_id
-     where a.starts_at < $2 and a.ends_at > $1 and a.status = any($3)
+     where a.starts_at < $2 and a.ends_at > $1 and a.status = any($3) and a.archived_at is null
      order by a.starts_at`,
     [start, end, opts.statuses ?? ["pending", "confirmed", "completed", "no_show"]],
     db,
@@ -114,7 +114,7 @@ export async function listCustomers(
        max(a.starts_at) filter (where a.status in ('confirmed', 'completed') and a.starts_at <= $3) as "lastVisit",
        min(a.starts_at) filter (where a.status in ('pending', 'confirmed') and a.starts_at > $3) as "nextBooking"
      from customers c
-     left join appointments a on a.customer_id = c.id
+     left join appointments a on a.customer_id = c.id and a.archived_at is null
      where ${where}
      group by c.id
      order by ${ORDER[sort]}
@@ -144,7 +144,7 @@ export async function customerBookings(
                  from appointment_lines ap join services s on s.id = ap.service_id
                  where ap.appointment_id = a.id), '') as services
      from appointments a
-     where a.customer_id = $1 and a.status in ('pending', 'confirmed', 'completed', 'no_show', 'cancelled')
+     where a.customer_id = $1 and a.status in ('pending', 'confirmed', 'completed', 'no_show', 'cancelled') and a.archived_at is null
      order by a.starts_at desc limit 100`,
     [customerId],
     db,

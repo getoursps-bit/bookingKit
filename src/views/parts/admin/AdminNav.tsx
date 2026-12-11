@@ -12,6 +12,7 @@ import { LanguageSwitch } from "./LanguageSwitch";
 const LINKS: { href: string; key: MessageKey; icon: IconName; permission: string }[] = [
   { href: "/admin", key: "admin.nav.today", icon: "home", permission: "bookings.view" },
   { href: "/admin/calendar", key: "admin.nav.calendar", icon: "calendar", permission: "bookings.view" },
+  { href: "/admin/bookings", key: "admin.nav.bookings", icon: "list", permission: "bookings.view" },
   { href: "/admin/inbox", key: "admin.nav.inbox", icon: "bell", permission: "bookings.view" },
   { href: "/admin/customers", key: "admin.nav.customers", icon: "user", permission: "customers.view" },
   { href: "/admin/stats", key: "admin.nav.stats", icon: "chart", permission: "stats.view" },

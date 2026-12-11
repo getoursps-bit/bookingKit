@@ -108,8 +108,11 @@ export function Calendar({
   focusId,
   pendingHref,
   readOnly = false,
+  canArchive = false,
 }: {
   csrf: string;
+  /** The staff member may delete (archive) bookings that are over. */
+  canArchive?: boolean;
   /** The staff member may look but not book, move or change (a viewer's role). The server refuses it too. */
   readOnly?: boolean;
   services: Service[];
@@ -124,6 +127,7 @@ export function Calendar({
   const [title, setTitle] = useState("");
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [selected, setSelected] = useState<Booking | null>(null);
+  const [askArchive, setAskArchive] = useState(false);
   const [newStart, setNewStart] = useState<Date | null>(null);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const focused = useRef(false);
@@ -283,6 +287,7 @@ export function Calendar({
   function onClick(info: EventClickInfo) {
     info.jsEvent.preventDefault();
     setNewStart(null);
+    setAskArchive(false);
     setSelected(info.event.extendedProps as Booking);
   }
 
@@ -306,6 +311,7 @@ export function Calendar({
   function close() {
     setSelected(null);
     setNewStart(null);
+    setAskArchive(false);
   }
 
   async function createBooking(event: FormEvent<HTMLFormElement>) {
@@ -325,6 +331,13 @@ export function Calendar({
 
   async function act(action: string, extra: Record<string, string | number | boolean> = {}) {
     if (selected && (await post({ action, id: selected.id, ...extra }))) setSelected(null);
+  }
+
+  async function archive() {
+    if (selected && (await post({ action: "archive", ids: String(selected.id) }))) {
+      setAskArchive(false);
+      setSelected(null);
+    }
   }
 
   function eventContent(info: EventDisplayInfo) {
@@ -409,6 +422,31 @@ export function Calendar({
           >
             {t("cal.cancelNotify")}
           </button>
+        </div>
+      ) : null}
+      {(selected.status === "completed" || selected.status === "no_show") && canArchive ? (
+        <div className="flex flex-col gap-2 border-t border-line pt-4">
+          {askArchive ? (
+            <>
+              <p className="text-sm font-semibold">{t("bookings.archiveOneAsk")}</p>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" className="btn bg-danger text-white" onClick={archive}>
+                  {t("bulk.yes")}
+                </button>
+                <button type="button" className="btn btn-secondary" onClick={() => setAskArchive(false)}>
+                  {t("admin.cancel")}
+                </button>
+              </div>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="btn border border-danger/30 text-danger hover:bg-danger-soft"
+              onClick={() => setAskArchive(true)}
+            >
+              {t("bookings.archive")}
+            </button>
+          )}
         </div>
       ) : null}
       {selected.status === "confirmed" && !readOnly ? (

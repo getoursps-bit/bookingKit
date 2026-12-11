@@ -12,8 +12,8 @@ export const STATS_PERIODS = [7, 30, 90] as const;
 export type StatsPeriod = (typeof STATS_PERIODS)[number];
 export const WEEKS_SHOWN = 12;
 
-/** Bookings that really happened or still stand; held and released slots are not bookings. */
-const REAL = `status in ('confirmed', 'completed', 'no_show', 'cancelled')`;
+/** Bookings that really happened or still stand; held and released slots are not bookings, and archived ones are left out. */
+const REAL = `status in ('confirmed', 'completed', 'no_show', 'cancelled') and archived_at is null`;
 
 export type Stats = {
   /** First and last Israel date of the period, inclusive. */
@@ -87,7 +87,7 @@ export async function getStats(
     query<{ completed: number; noShow: number }>(
       `select count(*) filter (where status = 'completed')::int as completed,
               count(*) filter (where status = 'no_show')::int as "noShow"
-       from appointments where starts_at >= $1 and starts_at < $2`,
+       from appointments where starts_at >= $1 and starts_at < $2 and archived_at is null`,
       [start, end],
       db,
     ),
@@ -126,7 +126,7 @@ export async function getStats(
        from appointment_lines ap
        join appointments a on a.id = ap.appointment_id
        join services s on s.id = ap.service_id
-       where a.status in ('confirmed', 'completed', 'no_show') and a.starts_at >= $1 and a.starts_at < $2
+       where a.status in ('confirmed', 'completed', 'no_show') and a.archived_at is null and a.starts_at >= $1 and a.starts_at < $2
        group by s.id, 1 order by 2 desc, 1 limit 8`,
       [start, end],
       db,

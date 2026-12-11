@@ -73,6 +73,8 @@ const schema = z
     SESSION_SECRET: z.string().min(32, "SESSION_SECRET must be at least 32 characters"),
     PROVIDERS: z.enum(["fake", "real"]).default("fake"),
     DATABASE_URL: z.string().startsWith("postgres"),
+    /** R9.5: how many people may have access to the owner area, the owner included. */
+    STAFF_SEATS: z.preprocess((value) => (value === "" ? undefined : value), z.coerce.number().int().min(1).max(500).default(1)),
 
     STORAGE_ENDPOINT: optional,
     STORAGE_BUCKET: optional,

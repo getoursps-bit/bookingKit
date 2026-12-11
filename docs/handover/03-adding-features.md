@@ -106,6 +106,11 @@ extensions/<id>/
    Permissions of its own go in the manifest's `permissions`, named
    `<id>.<name>`, with the roles that have each besides the owner; a core
    permission (`bookings.manage`…) is reused when it fits.
+   A list whose items can be acted on together (orders, invoices) uses the
+   core's bulk pattern: `BulkForm` and a `PickBox` per row
+   (`src/views/parts/admin/BulkForm.tsx`), and `pickedIds(form)`
+   (`src/core/platform/bulk.ts`) in the handler, which then checks each id,
+   runs them in one transaction and writes one audit row each.
 4. **Tables**: `migrations/0001_<id>.sql`. Prefix tables (`ext_<id>_…`),
    `enable row level security` on each, reference core rows by id with
    foreign keys, and never alter a core table from an extension. These
@@ -141,7 +146,8 @@ Only when an extension needs the core to ask it something new.
    behaves as before with no extension filling it (`client.plain.json`).
 
 Planned points for step 4: `bookingPanel`, `onBookingEvent`, `statsPanels`,
-`bulkActions`, `permissions`, `mcpTools`, `busyTimes`.
+`bulkActions` (when the core must show a module's list), `mcpTools`,
+`busyTimes`. Built: `permissions`, `bookingsDeleted`.
 
 ## Recipe D: a view
 

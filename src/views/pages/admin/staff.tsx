@@ -10,7 +10,7 @@ import { verifySignedValue } from "@/core/platform/security";
 import { INVITE_LINK_COOKIE } from "@/core/platform/staff/cookie";
 import { ROLES, type Role } from "@/core/platform/staff/permissions";
 import { requireStaffPage } from "@/core/platform/staff/session";
-import { INVITE_DAYS, listInvites, listStaff } from "@/core/platform/staff/team";
+import { INVITE_DAYS, listInvites, listStaff, seatsUsed, staffSeats } from "@/core/platform/staff/team";
 
 export async function generateMetadata() {
   const { t } = await getI18n();
@@ -44,7 +44,8 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
   const notice = await searchParams;
   const { staff: me, csrf } = await requireStaffPage("staff.manage");
   const { t, locale } = await getI18n();
-  const [people, invites] = await Promise.all([listStaff(), listInvites()]);
+  const [people, invites, used] = await Promise.all([listStaff(), listInvites(), seatsUsed()]);
+  const seats = staffSeats();
   const emailOn = getFeatures().emailMessages;
   const newLink = notice.ok?.startsWith("staff.invited") ? await justMadeLink() : null;
 
@@ -137,36 +138,41 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
       </Panel>
 
       <Panel id="invite" title={t("staff.invite")}>
-        <ActionForm
-          action="/api/admin/staff"
-          csrf={csrf}
-          name="invite"
-          hidden={{ locale }}
-          className="flex flex-col gap-3"
-        >
-          <p className="text-sm text-ink-muted">
-            {emailOn ? t("staff.inviteHelp", { days: INVITE_DAYS }) : t("staff.inviteNoEmail")}
-          </p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="field">
-              <span className="field-label">{t("login.email")}</span>
-              <input
-                name="email"
-                type="email"
-                required
-                dir="ltr"
-                autoComplete="off"
-                autoCapitalize="off"
-                spellCheck={false}
-                className="input"
-              />
-            </label>
-            <RoleSelect t={t} id="invite-role" label={t("staff.roleLabel")} />
-          </div>
-          <button type="submit" className="btn btn-primary self-start">
-            {t("staff.sendInvite")}
-          </button>
-        </ActionForm>
+        <p className="mb-3 text-sm font-semibold">{t("staff.seats", { used, seats })}</p>
+        {used >= seats ? (
+          <p className="text-sm text-ink-muted">{t("staff.seatsFull")}</p>
+        ) : (
+          <ActionForm
+            action="/api/admin/staff"
+            csrf={csrf}
+            name="invite"
+            hidden={{ locale }}
+            className="flex flex-col gap-3"
+          >
+            <p className="text-sm text-ink-muted">
+              {emailOn ? t("staff.inviteHelp", { days: INVITE_DAYS }) : t("staff.inviteNoEmail")}
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="field">
+                <span className="field-label">{t("login.email")}</span>
+                <input
+                  name="email"
+                  type="email"
+                  required
+                  dir="ltr"
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  className="input"
+                />
+              </label>
+              <RoleSelect t={t} id="invite-role" label={t("staff.roleLabel")} />
+            </div>
+            <button type="submit" className="btn btn-primary self-start">
+              {t("staff.sendInvite")}
+            </button>
+          </ActionForm>
+        )}
       </Panel>
 
       {invites.length > 0 ? (

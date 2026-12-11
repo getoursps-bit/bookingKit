@@ -29,7 +29,7 @@ export const blueprintSchema = z
     /** The extensions that are on. The others stay in the code, switched off. */
     extensions: z.array(z.string().regex(/^[a-z][a-z0-9-]*$/)).default([]),
     mark: z.enum(BRAND_MARKS).default("sparkle"),
-    /** Any part of client.json's `theme`; what is left out stays as the kit has it. */
+    /** Any part of client.json's `theme`; what is left out comes from blueprints/neutral-theme.json. */
     theme: z
       .strictObject({
         fonts: z.record(z.string(), z.unknown()),
@@ -60,7 +60,7 @@ export const blueprintSchema = z
     products: z
       .array(z.strictObject({ key, name: perLanguage, description: perLanguage.optional(), price: z.number().nonnegative() }))
       .optional(),
-    /** Opening hours of each day of the week. */
+    /** Opening hours of each day of the week. Required (see `problems`); optional here so the message is plain. */
     hours: z.strictObject(Object.fromEntries(DAYS.map((day) => [day, range])) as Record<(typeof DAYS)[number], typeof range>).optional(),
     /** The host port of the project's own local Postgres. */
     postgresPort: z.number().int().min(1024).max(65535),
@@ -97,6 +97,7 @@ export function problems(blueprint: Blueprint, kit: { packs: string[]; extension
   if (pets && (blueprint.services || blueprint.products))
     found.push("With the pets extension on, leave `services` and `products` out: its rules choose among the kit's grooming services.");
   if (!pets && !blueprint.services?.length) found.push("List at least one service under `services`.");
+  if (!blueprint.hours) found.push("Give the opening hours of every day under `hours`, so the site does not start with the kit's demo hours.");
   if (blueprint.extensions.includes("dibs-import") && !pets) found.push("The dibs-import extension belongs to a grooming client that also has pets on.");
   const keys = (blueprint.services ?? []).map((service) => service.key);
   for (const duplicate of new Set(keys.filter((item, index) => keys.indexOf(item) !== index))) found.push(`Two services are called "${duplicate}".`);
@@ -121,9 +122,27 @@ export function problems(blueprint: Blueprint, kit: { packs: string[]; extension
   return found;
 }
 
-/** The new project's client.json: the kit's theme with the blueprint's changes over it, and none of the kit's own wording. */
-export function clientFrom(blueprint: Blueprint, kit: Client): Client {
+/**
+ * The look a new client starts from: blueprints/neutral-theme.json, plain
+ * colours and fonts, never the kit's own demo client. A site in Arabic gets a
+ * font with Arabic letters, since the neutral one has none.
+ */
+export function startingTheme(neutral: Client["theme"], blueprint: Blueprint): Client["theme"] {
+  if (!languagesOf(blueprint).includes("ar")) return neutral;
+  return {
+    ...neutral,
+    fonts: {
+      ...neutral.fonts,
+      languages: { ...neutral.fonts.languages, ar: "alexandria" },
+      displayLanguages: { ...neutral.fonts.displayLanguages, ar: "alexandria" },
+    },
+  };
+}
+
+/** The new project's client.json: the starting theme with the blueprint's changes over it, and none of the kit's own wording. */
+export function clientFrom(blueprint: Blueprint, base: Client["theme"]): Client {
   const theme = blueprint.theme;
+  const kit = { theme: base };
   return {
     languages: { default: blueprint.languages.default, others: blueprint.languages.others },
     extensions: blueprint.extensions,

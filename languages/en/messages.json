@@ -128,7 +128,8 @@
     "reason": "Reason (optional)",
     "affected": "There are appointments booked during this time:",
     "cancelAffected": "Cancel these appointments and notify the customers",
-    "allDay": "All day"
+    "allDay": "All day",
+    "deleteAsk": "Delete {count} items from the list?"
   },
   "day": {
     "0": "Sunday",
@@ -318,6 +319,7 @@
     "nav": {
       "today": "Today",
       "calendar": "Calendar",
+      "bookings": "Bookings",
       "inbox": "Messages",
       "customers": "Customers",
       "catalog": "Content",
@@ -345,7 +347,9 @@
       "forbidden": "Your role doesn't allow this. Ask an owner.",
       "StaffExists": "This email already has an admin account.",
       "LastOwner": "There must always be at least one owner. Make someone else an owner first.",
-      "Self": "You can't change your own role or remove yourself. Ask another owner."
+      "Self": "You can't change your own role or remove yourself. Ask another owner.",
+      "nothingPicked": "Nothing was ticked. Tick one or more and try again.",
+      "Seats": "Every seat in your plan is taken. Remove someone, or ask for more seats."
     }
   },
   "login": {
@@ -422,9 +426,11 @@
     "roleHelp": {
       "owner": "Everything, including the team.",
       "manager": "Everything except the team.",
-      "reception": "Calendar, appointments and customers. No settings, content, hours or stats.",
+      "reception": "Calendar, appointments and customers. No deleting bookings, settings, content, hours or stats.",
       "viewer": "Looks at the calendar, customers and stats, without changing anything."
-    }
+    },
+    "seats": "Team seats: {used} of {seats}",
+    "seatsFull": "All seats are taken. To invite someone, remove someone else or ask for more seats."
   },
   "invite": {
     "title": "Join the admin area",
@@ -442,7 +448,8 @@
       "Gone": "This invitation has expired or was already used.",
       "StaffExists": "This email already has an admin account. Log in instead.",
       "Locked": "Too many attempts. You can try again in 15 minutes.",
-      "expired": "This page has expired. Please try again."
+      "expired": "This page has expired. Please try again.",
+      "Seats": "The team has no free seat right now. Ask the owner to make room."
     }
   },
   "today": {
@@ -574,6 +581,31 @@
     "previous": "Previous",
     "next": "Next",
     "pageOf": "Page {page} of {pages}"
+  },
+  "bookings": {
+    "views": "Which bookings",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "archived": "Deleted",
+    "total": "Bookings: {count}",
+    "archiveHelp": "Deleted bookings stay here for {days} days, then they are deleted for good. Until then you can restore them.",
+    "goneOn": "Deleted for good on",
+    "cancel": "Cancel bookings",
+    "cancelAsk": "Cancel {count} bookings and tell the customers?",
+    "archive": "Delete",
+    "archiveAsk": "Delete {count} bookings? Bookings still ahead are cancelled first, and the customer is told. You can restore them for 30 days.",
+    "archiveOneAsk": "Delete this booking? You can restore it for 30 days from Bookings › Deleted.",
+    "restore": "Restore",
+    "restoreAsk": "Restore {count} bookings?"
+  },
+  "bulk": {
+    "all": "Select all",
+    "picked": "Selected: {count}",
+    "yes": "Yes, go ahead",
+    "archived": "Moved to Deleted. You can restore it for 30 days.",
+    "restored": "Restored.",
+    "cancelled": "Cancelled. The customers were told.",
+    "deleted": "Deleted."
   },
   "inbox": {
     "events": "Updates",

@@ -33,8 +33,8 @@ extensions: [approval, map-links]
 # The icon shown where there is no logo: paw, sparkle, navigate or chat.
 mark: sparkle
 
-# Any part of the look. What is left out stays as the kit has it; the full
-# list of colours is in src/brand.schema.ts.
+# Any part of the look. What is left out comes from blueprints/neutral-theme.json,
+# a plain starting look; the full list of colours is in src/brand.schema.ts.
 theme:
   colors:
     brand: "#1f6f78"
@@ -49,7 +49,7 @@ wording:
   en:
     home.servicesTitle: Our treatments
 
-# What can be booked. `key` is a short name the files use; `price` is the
+# What can be booked (required, unless pets is on). `key` is a short name the files use; `price` is the
 # "from" price in shekels; `online: false` is for a service only the owner
 # books. A name left out in a language is copied from the default language
 # and listed in INITIAL_PROMPT.md as still to translate.
@@ -75,7 +75,7 @@ products:
     name: { he: גומיית התנגדות, en: Exercise band }
     price: 40
 
-# Opening hours of every day of the week: "09:00-17:00" or "closed".
+# Opening hours of every day of the week (required): "09:00-17:00" or "closed".
 hours:
   sun: 09:00-17:00
   mon: 09:00-17:00

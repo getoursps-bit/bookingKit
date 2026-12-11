@@ -95,6 +95,12 @@ export type Extension = {
     /** Added to the customer's data export, under its own keys. */
     export?(customerId: number, db?: Db): Promise<Record<string, unknown>>;
   };
+  /**
+   * Just before archived bookings are deleted for good: removes what it keeps
+   * for them outside the database, such as photo files. Its rows that point
+   * at the bookings go with them (on delete cascade).
+   */
+  bookingsDeleted?(appointmentIds: number[], db: Db): Promise<void>;
   /** Its part of the worker's daily clean-up, such as deleting old photos. Returns what it removed, for the log. */
   cleanup?(db: Db, now: Date): Promise<Record<string, number>>;
   /**
