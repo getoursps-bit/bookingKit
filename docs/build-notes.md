@@ -1067,3 +1067,11 @@ What: the invitation page (`/admin/invite/<token>`, also the owner's step after 
 Verified: typecheck, lint, `pnpm lang:check`; the library draws an SVG for an otpauth link; the page answers 200.
 
 Not done: not looked at with a real invitation (making one would have replaced the open one); browser tests not run.
+
+## English is the kit's default language (D15, 2026-12-13)
+
+What: the kit's `client.json` has `languages: { default: "en", others: ["he"] }`, so the plain addresses are English and Hebrew lives under `/he`. Hebrew stays the reference pack. The language tests (`t.test.ts`, `translation.db.test.ts`) now use "the other language" instead of assuming English is second.
+
+Verified: `pnpm brand`, typecheck, unit tests for the default client (281) and the plain client (Hebrew default).
+
+Not done: browser tests not run. A database seeded with Hebrew as the default keeps Hebrew in the default columns; reset it (or run setup) to start in English. The setup page does not offer a choice of language.

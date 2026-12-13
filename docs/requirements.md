@@ -31,6 +31,7 @@ record the new date.
 | D12 | The setup page opens **only while no owner account exists** and asks for a **one-time setup code** (`SETUP_TOKEN`, or one printed in the server log at start). Once the owner is created it closes for good; there is no file to delete. | 2026-12-13 |
 | D13 | The default site shows **three general services**; setup offers business types (hair, beauty, clinic, pet grooming, other), each with its own starting services, all editable afterwards. | 2026-12-13 |
 | D14 | The kit and new clients use the **modern layout** (`theme.style: "modern"`); clients made before it keep the classic one. | 2026-12-13 |
+| D15 | The kit's own default language is **English**, with Hebrew as its second language. Hebrew stays the reference language pack; every client chooses its own languages in `client.json`, so existing clients do not change. | 2026-12-13 |
 
 ## R1. The customers page lists customers (bug)
 

@@ -39,7 +39,7 @@ describe("content translations", () => {
 
   it("writes plain SQL for the default language and refuses anything that is not a language code", () => {
     expect(translatedSql("service", "name", "s.id", "s.name_he", DEFAULT_LOCALE)).toBe("s.name_he");
-    expect(translatedSql("service", "name", "s.id", "s.name_he", "en" as Locale)).toContain("t.locale = 'en'");
+    if (OTHER !== DEFAULT_LOCALE) expect(translatedSql("service", "name", "s.id", "s.name_he", OTHER)).toContain(`t.locale = '${OTHER}'`);
     expect(() => translatedSql("service", "name", "s.id", "s.name_he", "en'; drop" as never)).toThrow();
   });
 });

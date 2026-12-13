@@ -47,7 +47,7 @@ in `docs/reference/` to explain why the engine works the way it does.
 
 ## Engine rules
 
-- Hebrew, right to left, mobile first. Check every page at phone width.
+- Right to left and left to right, mobile first: the kit itself defaults to English (D15), clients are often Hebrew or Arabic. Check every page at phone width, in a right-to-left language too.
 - SQL runs only in `src/core/**` and `extensions/<id>/server/**`. Platform code does not import booking or website code (the known list in `tests/unit/boundaries.test.ts` may only get shorter).
 - Use logical CSS only (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`); lint fails on physical left/right classes.
 - Wrap numbers, prices, times and phone numbers with `isolate()` / `t()` so they display in the right order.
