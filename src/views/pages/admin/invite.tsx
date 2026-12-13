@@ -4,6 +4,7 @@ import { Alert } from "@/views/parts/booking/parts";
 import { SubmitButton } from "@/views/parts/booking/SubmitButton";
 import { getI18n } from "@/i18n/server";
 import { isMessageKey } from "@/i18n/keys";
+import { getFeatures } from "@/core/platform/features";
 import { CSRF_COOKIE } from "@/core/platform/security";
 import { MIN_PASSWORD_LENGTH } from "@/core/platform/staff/auth";
 import { openInvite } from "@/core/platform/staff/team";
@@ -133,6 +134,26 @@ export default async function InvitePage({
                   className="input text-center text-xl tracking-[0.4em]"
                 />
               </div>
+              {getFeatures().messaging ? (
+                <div className="field">
+                  <label htmlFor="phone" className="field-label">
+                    {t("invite.phone")} <span className="font-normal text-ink-muted">({t("setup.optional")})</span>
+                  </label>
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    dir="ltr"
+                    className="input"
+                    maxLength={30}
+                    autoComplete="tel"
+                    aria-describedby="phone-help"
+                  />
+                  <p id="phone-help" className="text-sm text-ink-muted">
+                    {t("invite.phoneHelp")}
+                  </p>
+                </div>
+              ) : null}
               <SubmitButton className="btn btn-primary mt-auto min-h-12">{t("invite.join")}</SubmitButton>
             </div>
           </form>

@@ -5,6 +5,7 @@ import { getConfig } from "../config";
 import { type Db, getPool, query, withTransaction } from "../db";
 import { newRawToken, secretHash } from "../identity/hash";
 import { Notify } from "../notify";
+import { normalizePhone } from "../links";
 import { claimOne } from "../outbox";
 import { businessName, hashPassword, MIN_PASSWORD_LENGTH } from "./auth";
 import { isRole, type Role } from "./permissions";
@@ -24,6 +25,8 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export type StaffMember = {
   id: number;
   email: string;
+  /** WhatsApp number for login codes (D17), E.164. */
+  phone: string | null;
   role: Role;
   createdAt: Date;
   /** About when they last used the owner area (sessions renew at most hourly), or null if never. */
@@ -37,7 +40,7 @@ export type Invite = { id: number; email: string; role: Role; expiresAt: Date; c
 /** Everyone who can sign in, owners first, then by email. */
 export async function listStaff(db: Db = getPool()): Promise<StaffMember[]> {
   return query<StaffMember>(
-    `select s.id::int, s.email, s.role, s.created_at as "createdAt",
+    `select s.id::int, s.email, s.phone_e164 as phone, s.role, s.created_at as "createdAt",
        (select max(expires_at) - interval '30 days' from staff_sessions where staff_id = s.id) as "lastSeenAt",
        (select count(*)::int from staff_sessions where staff_id = s.id and expires_at > now()) as sessions
      from staff s
@@ -201,7 +204,7 @@ export async function openInvite(raw: string, db: Db = getPool()): Promise<OpenI
 }
 
 export type AcceptResult =
-  { ok: true; staffId: number } | { ok: false; reason: "Gone" | "Short" | "Code" | "StaffExists" | "Seats" };
+  { ok: true; staffId: number } | { ok: false; reason: "Gone" | "Short" | "Code" | "StaffExists" | "Seats" | "Phone" };
 
 /**
  * Accepts an invitation: the person chose a password and typed a code from
@@ -211,11 +214,14 @@ export type AcceptResult =
  */
 export async function acceptInvite(
   raw: string,
-  input: { password: string; code: string },
+  input: { password: string; code: string; phone?: string },
   db: Db = getPool(),
 ): Promise<AcceptResult> {
   if (!/^[\w-]{20,100}$/.test(raw)) return { ok: false, reason: "Gone" };
   if (input.password.length < MIN_PASSWORD_LENGTH) return { ok: false, reason: "Short" };
+  // Optional: a WhatsApp number for the login code (D17).
+  const phone = input.phone?.trim() ? normalizePhone(input.phone) : null;
+  if (input.phone?.trim() && !phone) return { ok: false, reason: "Phone" };
   const tokenHash = secretHash(`invite:${raw}`);
   const [invite] = await query<{ secret: string | null }>(
     "select totp_secret as secret from staff_invites where token_hash = $1 and expires_at > now()",
@@ -242,10 +248,10 @@ export async function acceptInvite(
     if (!row) return { ok: false, reason: "Gone" };
     const step = Math.floor(Date.now() / 30_000) + (checked.delta ?? 0);
     const [staff] = await query<{ id: number }>(
-      `insert into staff (email, password_hash, totp_secret, totp_last_step, role, invited_by)
-       values ($1, $2, $3, $4, $5, $6)
+      `insert into staff (email, password_hash, totp_secret, totp_last_step, role, invited_by, phone_e164)
+       values ($1, $2, $3, $4, $5, $6, $7)
        on conflict (email) do nothing returning id::int`,
-      [row.email, passwordHash, invite.secret, step, row.role, row.invitedBy],
+      [row.email, passwordHash, invite.secret, step, row.role, row.invitedBy, phone],
       client,
     );
     if (!staff) return { ok: false, reason: "StaffExists" };

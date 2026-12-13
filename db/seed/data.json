@@ -128,6 +128,12 @@
     },
     {
       "key": "staff_code",
+      "channel": "messaging",
+      "category": "authentication",
+      "provider_template": "booking_code"
+    },
+    {
+      "key": "staff_code",
       "channel": "email"
     },
     {

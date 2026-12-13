@@ -7,6 +7,7 @@ import { signValue, verifySignedValue } from "@/core/platform/security";
 import {
   checkEmailCode,
   checkPassword,
+  checkSecondCode,
   checkTotp,
   createSession,
   EMAIL_CODE_TTL_MIN,
@@ -18,6 +19,7 @@ import {
   revokeSession,
   sendEmailCode,
   sendResetCode,
+  sendSecondCode,
   SESSION_COOKIE,
 } from "@/core/platform/staff/auth";
 
@@ -113,11 +115,28 @@ export async function POST(request: NextRequest) {
     return response;
   }
 
+  // After the password: the app's code is the default; the person may ask for
+  // the code by email or WhatsApp instead (D17), and the same box takes either.
+  if (form.action === "codeSend") {
+    const pending = verifySignedValue(secret, request.cookies.get(PENDING_COOKIE)?.value ?? "");
+    const [staffId, expiresMs] = (pending ?? "").split(":").map(Number);
+    if (!staffId || !expiresMs || expiresMs < Date.now()) return next(request, "/admin/login?error=expired", {}, 401);
+    const channel = form.channel === "messaging" ? "messaging" : "email";
+    const sent = await sendSecondCode(staffId, channel, toLocale(form.locale));
+    if (!sent.ok) return next(request, `/admin/login?step=code&error=${sent.reason}`, {}, sent.reason === "Locked" ? 429 : 502);
+    // The step stays open as long as the code that was just sent.
+    const response = next(request, `/admin/login?step=code&sent=${channel}`);
+    const expires = new Date(Date.now() + EMAIL_CODE_TTL_MIN * 60_000);
+    setCookie(request, response, PENDING_COOKIE, signValue(secret, `${staffId}:${expires.getTime()}`), expires);
+    return response;
+  }
+
   if (form.action === "code") {
     const pending = verifySignedValue(secret, request.cookies.get(PENDING_COOKIE)?.value ?? "");
     const [staffId, expiresMs] = (pending ?? "").split(":").map(Number);
     if (!staffId || !expiresMs || expiresMs < Date.now()) return next(request, "/admin/login?error=expired", {}, 401);
-    if (!(await checkTotp(staffId, (form.code ?? "").replace(/\D/g, "")))) {
+    const code = (form.code ?? "").replace(/\D/g, "");
+    if (!(await checkTotp(staffId, code)) && !(await checkSecondCode(staffId, code))) {
       return next(request, "/admin/login?step=code&error=Code", {}, 401);
     }
     const session = await createSession(staffId, request.headers.get("user-agent"));

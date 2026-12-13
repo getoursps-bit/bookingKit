@@ -12,7 +12,8 @@ import type { Role } from "./permissions";
 
 // Staff login, two ways to the same 30-day session cookie (it renews on use,
 // so the home-screen app stays in):
-// - email and password (Argon2id), then a time-based code from an app;
+// - email and password (Argon2id), then a time-based code from an app, or
+//   (D17) a code sent by email or WhatsApp when the person asks for one;
 // - or a 6-digit code sent to the staff email.
 // A forgotten password is replaced with another emailed code (`resetPassword`).
 
@@ -112,7 +113,7 @@ function codeHash(purpose: CodePurpose, staffId: number, code: string): string {
  * last. The code goes through an outbox row and `route()` like every message.
  */
 async function sendStaffCode(purpose: CodePurpose, email: string, locale: Locale, db: Db): Promise<EmailCodeSend> {
-  const { kind, column, limitKey, ttlMin } = CODES[purpose];
+  const { limitKey } = CODES[purpose];
   const address = email.trim().toLowerCase();
   if (!(await hit(`${limitKey}:${address}`, EMAIL_CODE_SENDS.windowMin, EMAIL_CODE_SENDS.max, db))) {
     return { ok: false, reason: "Locked" };
@@ -124,7 +125,24 @@ async function sendStaffCode(purpose: CodePurpose, email: string, locale: Locale
   );
   if (!staff) return { ok: true };
   if (staff.locked) return { ok: false, reason: "Locked" };
+  return (await issueStaffCode(purpose, { ...staff, phone: null }, "email", locale, db))
+    ? { ok: true }
+    : { ok: false, reason: "EmailFailed" };
+}
 
+/**
+ * Makes a new code for an account (replacing the last one of that purpose)
+ * and sends it at once on the channel asked for. False when it could not be
+ * sent; the code is then dropped.
+ */
+async function issueStaffCode(
+  purpose: CodePurpose,
+  staff: { id: number; email: string; phone: string | null },
+  prefer: SecondChannel,
+  locale: Locale,
+  db: Db,
+): Promise<boolean> {
+  const { kind, column, ttlMin } = CODES[purpose];
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   await query(
     `update staff set ${column}_hash = $2, ${column}_attempts = 0,
@@ -135,14 +153,12 @@ async function sendStaffCode(purpose: CodePurpose, email: string, locale: Locale
   );
   const [id] = await Notify.queue([{ kind, templateKey: kind, staffId: staff.id }], db);
   const row = id ? await claimOne(id, db) : null;
-  const sent = row
-    ? await Notify.send(row, { phone: null, email: staff.email, prefer: "email", locale }, { code }, { db })
-    : null;
+  const sent = row ? await Notify.send(row, { phone: staff.phone, email: staff.email, prefer, locale }, { code }, { db }) : null;
   if (!sent?.ok) {
     await query(`update staff set ${column}_hash = null, ${column}_expires_at = null where id = $1`, [staff.id], db);
-    return { ok: false, reason: "EmailFailed" };
+    return false;
   }
-  return { ok: true };
+  return true;
 }
 
 /**
@@ -152,19 +168,19 @@ async function sendStaffCode(purpose: CodePurpose, email: string, locale: Locale
  */
 async function tryStaffCode(
   purpose: CodePurpose,
-  email: string,
+  who: string | { id: number },
   code: string,
   db: Db,
 ): Promise<{ id: number; hash: string } | null> {
   const { column } = CODES[purpose];
-  const address = email.trim().toLowerCase();
   if (!/^\d{6}$/.test(code)) return null;
+  const [where, key] = typeof who === "string" ? ["lower(email) = $1", who.trim().toLowerCase()] : ["id = $1", who.id];
   const [staff] = await query<{ id: number; hash: string }>(
     `update staff set ${column}_attempts = ${column}_attempts + 1
-     where lower(email) = $1 and ${column}_hash is not null and ${column}_expires_at > now()
+     where ${where} and ${column}_hash is not null and ${column}_expires_at > now()
        and ${column}_attempts < $2 and not coalesce(locked_until > now(), false)
      returning id::int, ${column}_hash as hash`,
-    [address, EMAIL_CODE_TRIES],
+    [key, EMAIL_CODE_TRIES],
     db,
   );
   if (!staff) return null;
@@ -181,7 +197,10 @@ export function sendEmailCode(email: string, locale: Locale, db: Db = getPool())
 
 /** Checks an emailed login code; a right code is used up. */
 export async function checkEmailCode(email: string, code: string, db: Db = getPool()): Promise<number | null> {
-  const staff = await tryStaffCode("login", email, code, db);
+  return spendLoginCode(await tryStaffCode("login", email, code, db), db);
+}
+
+async function spendLoginCode(staff: { id: number } | null, db: Db): Promise<number | null> {
   if (!staff) return null;
   await query(
     `update staff set email_code_hash = null, email_code_expires_at = null, email_code_attempts = 0, failed_logins = 0
@@ -190,6 +209,70 @@ export async function checkEmailCode(email: string, code: string, db: Db = getPo
     db,
   );
   return staff.id;
+}
+
+/** Where a login code can be sent instead of the app (D17). */
+export type SecondChannel = "email" | "messaging";
+const SECOND_CHANNELS: SecondChannel[] = ["email", "messaging"];
+
+/**
+ * The ways this account can get its second-step code besides the app: email
+ * when email messages work, WhatsApp when messaging works and the account has
+ * a number. The routing table decides, as for every message.
+ */
+export async function secondStepChannels(staffId: number, db: Db = getPool()): Promise<SecondChannel[]> {
+  const [staff] = await query<{ email: string; phone: string | null }>(
+    `select email, phone_e164 as phone from staff where id = $1`,
+    [staffId],
+    db,
+  );
+  if (!staff) return [];
+  const usable: SecondChannel[] = [];
+  for (const prefer of SECOND_CHANNELS) {
+    const plan = await Notify.plan("staff_code", { ...staff, prefer }, db);
+    if (plan.includes(prefer)) usable.push(prefer);
+  }
+  return usable;
+}
+
+/**
+ * Sends the second-step code (after the password) by email or WhatsApp. Three
+ * sends per account in 15 minutes. The same box on the page takes this code
+ * or the app's.
+ */
+export async function sendSecondCode(
+  staffId: number,
+  channel: SecondChannel,
+  locale: Locale,
+  db: Db = getPool(),
+): Promise<{ ok: true } | { ok: false; reason: "Locked" | "SendFailed" }> {
+  if (!(await secondStepChannels(staffId, db)).includes(channel)) return { ok: false, reason: "SendFailed" };
+  if (!(await hit(`login:second-code:${staffId}`, EMAIL_CODE_SENDS.windowMin, EMAIL_CODE_SENDS.max, db))) {
+    return { ok: false, reason: "Locked" };
+  }
+  const [staff] = await query<{ id: number; email: string; phone: string | null; locked: boolean }>(
+    `select id::int, email, phone_e164 as phone, coalesce(locked_until > now(), false) as locked from staff where id = $1`,
+    [staffId],
+    db,
+  );
+  if (!staff) return { ok: false, reason: "SendFailed" };
+  if (staff.locked) return { ok: false, reason: "Locked" };
+  return (await issueStaffCode("login", staff, channel, locale, db)) ? { ok: true } : { ok: false, reason: "SendFailed" };
+}
+
+/** Checks a second-step code sent by email or WhatsApp; a right code is used up. */
+export async function checkSecondCode(staffId: number, code: string, db: Db = getPool()): Promise<boolean> {
+  return (await spendLoginCode(await tryStaffCode("login", { id: staffId }, code, db), db)) !== null;
+}
+
+/** Sets or clears a staff member's WhatsApp number (E.164), for the login code (D17), with an audit entry. */
+export async function setStaffPhone(staffId: number, phoneE164: string | null, byStaffId: number, db: Db = getPool()): Promise<boolean> {
+  return withTransaction(async (client) => {
+    const rows = await query("update staff set phone_e164 = $2 where id = $1 returning id", [staffId, phoneE164], client);
+    if (!rows.length) return false;
+    await writeAudit(client, { staffId: byStaffId, actor: "staff", entity: "staff", entityId: staffId, action: "phone" });
+    return true;
+  }, db);
 }
 
 /** Emails a code for setting a new password (see `sendStaffCode`). */

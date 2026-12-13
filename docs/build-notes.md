@@ -1107,3 +1107,23 @@ redirects of `/en` and `/en/book` to the plain addresses.
 Not done: browser tests; the setup page itself was not looked at in a browser
 (the local site already has an owner). The owner area has no screen to change
 the main language later; which languages a site has is still `client.json`.
+
+## Login code by email or WhatsApp (D17, 2026-12-13)
+
+What: on the code step after the password, under the app code box, buttons
+send the 6-digit code by email or WhatsApp; each shows only when it works for
+this account (`secondStepChannels`, decided by `route()`). The same box takes
+the app's code or the sent one. Sends: three per account in 15 minutes; the
+code lasts 10 minutes and sending keeps the step open as long. Staff have an
+optional WhatsApp number (`staff.phone_e164`, migration 0018), given when
+accepting an invitation or set by the owner on the team page (audited). The
+WhatsApp message uses the `booking_code` authentication template
+(`staff_code:messaging` in the seed and content packs).
+
+Verified: tsc, lint, unit tests (285), new routing and staff tests (send by
+each channel, used once, send limit); migration and seed applied locally.
+
+Not done: browser tests; the login code step was not looked at in a browser
+(needs a real login). A client using Meta needs the `booking_code` template
+approved for the staff message too (it is the same template as the customer
+code).

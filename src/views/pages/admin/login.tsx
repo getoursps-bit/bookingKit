@@ -7,7 +7,8 @@ import { getI18n } from "@/i18n/server";
 import type { Translate } from "@/i18n/t";
 import { isMessageKey } from "@/i18n/keys";
 import { getFeatures } from "@/core/platform/features";
-import { CSRF_COOKIE } from "@/core/platform/security";
+import { getConfig } from "@/core/platform/config";
+import { CSRF_COOKIE, verifySignedValue } from "@/core/platform/security";
 import { setupOpen } from "@/core/platform/setup";
 import { BrandMark } from "@/views/parts/ui/BrandMark";
 import {
@@ -18,6 +19,8 @@ import {
   RESET_CODE_TTL_MIN,
   RESET_PENDING_COOKIE,
   resolveSession,
+  secondStepChannels,
+  type SecondChannel,
   SESSION_COOKIE,
 } from "@/core/platform/staff/auth";
 
@@ -34,7 +37,7 @@ function notice(t: Translate, prefix: "login.error" | "login.ok", key: string | 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ step?: string; error?: string; ok?: string }>;
+  searchParams: Promise<{ step?: string; error?: string; ok?: string; sent?: string }>;
 }) {
   const search = await searchParams;
   const { t, locale, lp } = await getI18n();
@@ -60,14 +63,24 @@ export default async function LoginPage({
               ? "reset"
               : "password";
   const codeStep = step === "code" || step === "emailcode";
+  // After the password the app's code is asked for; the code can also be sent
+  // by email or WhatsApp, where those work for this account (D17).
+  let channels: SecondChannel[] = [];
+  if (step === "code") {
+    const pending = verifySignedValue(getConfig().SESSION_SECRET, jar.get(PENDING_COOKIE)?.value ?? "");
+    const staffId = Number((pending ?? "").split(":")[0]);
+    if (staffId) channels = await secondStepChannels(staffId);
+  }
+  const sent = step === "code" && (search.sent === "email" || search.sent === "messaging") ? search.sent : null;
   const error = notice(t, "login.error", search.error);
-  const ok =
-    search.ok === "sent" && (step === "emailcode" || step === "resetcode")
+  const ok = sent
+    ? t(sent === "email" ? "login.sentEmail" : "login.sentWhatsapp", { minutes: EMAIL_CODE_TTL_MIN })
+    : search.ok === "sent" && (step === "emailcode" || step === "resetcode")
       ? t("login.emailSent", { minutes: step === "emailcode" ? EMAIL_CODE_TTL_MIN : RESET_CODE_TTL_MIN })
       : notice(t, "login.ok", search.ok);
   const title = {
     password: t("login.title"),
-    code: t("login.codeTitle"),
+    code: sent ? t("login.codeSentTitle") : t("login.codeTitle"),
     email: t("login.emailTitle"),
     emailcode: t("login.emailCodeTitle"),
     reset: t("login.resetTitle"),
@@ -213,6 +226,24 @@ export default async function LoginPage({
           </>
         )}
       </form>
+      {channels.length > 0 ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-center text-sm text-ink-soft">{t(sent ? "login.sendAgain" : "login.otherWays")}</p>
+          <div className="grid auto-cols-fr grid-flow-col gap-2">
+            {channels.map((channel) => (
+              <form key={channel} method="post" action="/api/admin/auth" className="flex">
+                <input type="hidden" name="csrf" value={csrf} />
+                <input type="hidden" name="locale" value={locale} />
+                <input type="hidden" name="action" value="codeSend" />
+                <input type="hidden" name="channel" value={channel} />
+                <SubmitButton className="btn btn-secondary min-h-12 flex-1">
+                  {t(channel === "email" ? "login.byEmail" : "login.byWhatsapp")}
+                </SubmitButton>
+              </form>
+            ))}
+          </div>
+        </div>
+      ) : null}
       {step === "emailcode" || step === "resetcode" ? (
         <a
           href={step === "resetcode" ? "/admin/login?step=reset" : "/admin/login?step=email"}

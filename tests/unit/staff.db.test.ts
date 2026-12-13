@@ -10,6 +10,7 @@ import { requestHold, confirmBooking } from "@/core/booking/service";
 import {
   checkEmailCode,
   checkPassword,
+  checkSecondCode,
   checkTotp,
   createSession,
   hashPassword,
@@ -19,6 +20,9 @@ import {
   resetPassword,
   sendEmailCode,
   sendResetCode,
+  secondStepChannels,
+  sendSecondCode,
+  setStaffPhone,
 } from "@/core/platform/staff/auth";
 import { localDateTimeToUtc } from "@/core/platform/time";
 import { testDog } from "../setup/pets";
@@ -94,6 +98,30 @@ describe.skipIf(!hasDb)("staff login", () => {
       expect(await checkEmailCode(staff.email, wrong, pool)).toBeNull();
       expect(await checkEmailCode(staff.email, code, pool)).toBe(staff.id);
       expect(await checkEmailCode(staff.email, code, pool)).toBeNull();
+    });
+  });
+
+  it("sends the second-step code by email or, with a number, WhatsApp; it works once (D17)", async () => {
+    await withMigratedSchema(async (pool) => {
+      const staff = await addStaff(pool);
+      expect(await secondStepChannels(staff.id, pool)).toEqual(["email"]);
+      expect(await sendSecondCode(staff.id, "messaging", DEFAULT_LOCALE, pool)).toEqual({ ok: false, reason: "SendFailed" });
+
+      expect(await sendSecondCode(staff.id, "email", DEFAULT_LOCALE, pool)).toEqual({ ok: true });
+      const byEmail = await lastCode(pool, staff.email, "staff_code");
+      expect(await checkSecondCode(staff.id, byEmail, pool)).toBe(true);
+      expect(await checkSecondCode(staff.id, byEmail, pool)).toBe(false);
+
+      const phone = "+972555000009";
+      expect(await setStaffPhone(staff.id, phone, staff.id, pool)).toBe(true);
+      expect(await secondStepChannels(staff.id, pool)).toEqual(["email", "messaging"]);
+      expect(await sendSecondCode(staff.id, "messaging", DEFAULT_LOCALE, pool)).toEqual({ ok: true });
+      const byWhatsapp = await lastCode(pool, phone, "staff_code");
+      expect(byWhatsapp).toMatch(/^\d{6}$/);
+      expect(await checkSecondCode(staff.id, byWhatsapp, pool)).toBe(true);
+      // Three sends per account in 15 minutes.
+      expect(await sendSecondCode(staff.id, "email", DEFAULT_LOCALE, pool)).toEqual({ ok: true });
+      expect(await sendSecondCode(staff.id, "email", DEFAULT_LOCALE, pool)).toEqual({ ok: false, reason: "Locked" });
     });
   });
 

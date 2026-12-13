@@ -18,6 +18,7 @@ export async function POST(request: NextRequest) {
   const result = await acceptInvite(token, {
     password: form.password ?? "",
     code: (form.code ?? "").replace(/\D/g, ""),
+    phone: form.phone ?? "",
   });
   if (!result.ok) return next(request, `${page}?error=${result.reason}`, {}, result.reason === "Gone" ? 410 : 400);
   const session = await createSession(result.staffId, request.headers.get("user-agent"));

@@ -114,6 +114,33 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
                     </ActionForm>
                   ) : null}
                 </div>
+                {getFeatures().messaging ? (
+                  <ActionForm
+                    action="/api/admin/staff"
+                    csrf={csrf}
+                    name="phone"
+                    hidden={{ id: person.id }}
+                    className="flex flex-wrap items-end gap-2"
+                  >
+                    <div className="field min-w-48 flex-1">
+                      <label htmlFor={`phone-${person.id}`} className="field-label">
+                        {t("staff.phone")}
+                      </label>
+                      <input
+                        id={`phone-${person.id}`}
+                        name="phone"
+                        type="tel"
+                        dir="ltr"
+                        className="input"
+                        maxLength={30}
+                        defaultValue={person.phone ?? ""}
+                      />
+                    </div>
+                    <button type="submit" className="btn btn-secondary">
+                      {t("staff.savePhone")}
+                    </button>
+                  </ActionForm>
+                ) : null}
                 {self ? null : (
                   <ActionForm
                     action="/api/admin/staff"

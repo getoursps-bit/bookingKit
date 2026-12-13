@@ -533,7 +533,8 @@
       "expired": "Time's up. Please start again.",
       "EmailFailed": "The email could not be sent. Try again, or log in with your password.",
       "Short": "The new password is too short.",
-      "ResetEmailFailed": "The email could not be sent. Please try again in a few minutes."
+      "ResetEmailFailed": "The email could not be sent. Please try again in a few minutes.",
+      "SendFailed": "The code could not be sent. Try again, or use the app."
     },
     "emailOption": "Log in with a code by email",
     "passwordOption": "Log in with password and authenticator app",
@@ -553,7 +554,14 @@
     "ok": {
       "out": "You've logged out.",
       "reset": "Your password was changed and you've been logged out on every device. Log in with the new password."
-    }
+    },
+    "codeSentTitle": "Enter the code we sent",
+    "otherWays": "Can't use the app? Get the code by",
+    "sendAgain": "Didn't get it? Send again by",
+    "byEmail": "Email",
+    "byWhatsapp": "WhatsApp",
+    "sentEmail": "We sent the code to your email. It is valid for {minutes} minutes.",
+    "sentWhatsapp": "We sent the code to your WhatsApp. It is valid for {minutes} minutes."
   },
   "staff": {
     "people": "People with access",
@@ -596,7 +604,10 @@
       "viewer": "Looks at the calendar, customers and stats, without changing anything."
     },
     "seats": "Team seats: {used} of {seats}",
-    "seatsFull": "All seats are taken. To invite someone, remove someone else or ask for more seats."
+    "seatsFull": "All seats are taken. To invite someone, remove someone else or ask for more seats.",
+    "phone": "WhatsApp number for login codes",
+    "savePhone": "Save number",
+    "phoneSaved": "Number saved."
   },
   "invite": {
     "scan": "Scan the code with your authenticator app",
@@ -618,8 +629,11 @@
       "StaffExists": "This email already has an admin account. Log in instead.",
       "Locked": "Too many attempts. You can try again in 15 minutes.",
       "expired": "This page has expired. Please try again.",
-      "Seats": "The team has no free seat right now. Ask the owner to make room."
-    }
+      "Seats": "The team has no free seat right now. Ask the owner to make room.",
+      "Phone": "That phone number doesn't look right."
+    },
+    "phone": "WhatsApp number",
+    "phoneHelp": "Optional. To get your login code on WhatsApp when the app isn't at hand."
   },
   "today": {
     "next": "Upcoming appointments",

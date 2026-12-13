@@ -2,7 +2,8 @@ import type { NextRequest } from "next/server";
 import { setCookie } from "@/core/booking/http";
 import { getConfig } from "@/core/platform/config";
 import { signValue } from "@/core/platform/security";
-import { revokeSession, SESSION_COOKIE } from "@/core/platform/staff/auth";
+import { normalizePhone } from "@/core/platform/links";
+import { revokeSession, SESSION_COOKIE, setStaffPhone } from "@/core/platform/staff/auth";
 import { INVITE_LINK_COOKIE } from "@/core/platform/staff/cookie";
 import { adminRequest, backTo } from "@/core/platform/staff/http";
 import { cancelInvite, changeRole, createInvite, removeStaff, signOutEverywhere } from "@/core/platform/staff/team";
@@ -72,6 +73,14 @@ export async function POST(request: NextRequest) {
         : ({ ok: false, reason: "NotFound" } as const);
       if (!result.ok) return backTo(request, back, { error: result.reason }, 409);
       return backTo(request, back, { ok: "staff.removed" });
+    }
+    case "phone": {
+      // A WhatsApp number for the login code (D17); empty clears it.
+      const raw = (form.phone ?? "").trim();
+      const phone = raw ? normalizePhone(raw) : null;
+      if ((raw && !phone) || !Number.isInteger(id)) return backTo(request, back, { error: "invalid" });
+      if (!(await setStaffPhone(id, phone, staff.id))) return backTo(request, back, { error: "NotFound" });
+      return backTo(request, back, { ok: "staff.phoneSaved" });
     }
     default:
       return backTo(request, back, { error: "invalid" });

@@ -49,8 +49,12 @@ export function route(kind: MessageKind, to: Recipient, ctx: RouteContext): Chan
   if (kind === "auto_reply") return whatsapp ? ["messaging"] : [];
 
   // The owner's login and password reset codes, and invitations to the owner
-  // area, go to the staff email only, and the monthly cap (for customer
-  // messages) never locks the owner out.
+  // area, go to the staff email, and the monthly cap (for customer messages)
+  // never locks the owner out. The login code goes by WhatsApp instead when the
+  // person asks for it there (D17).
+  if (kind === "staff_code" && to.prefer === "messaging") {
+    return ctx.features.messaging && !ctx.settings["messaging.whatsappOutage"] && to.phone !== null ? ["messaging"] : [];
+  }
   if (kind === "staff_code" || kind === "staff_reset" || kind === "staff_invite") return email ? ["email"] : [];
 
   if (kind === "code") {

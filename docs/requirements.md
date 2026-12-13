@@ -33,6 +33,7 @@ record the new date.
 | D14 | The kit and new clients use the **modern layout** (`theme.style: "modern"`); clients made before it keep the classic one. | 2026-12-13 |
 | D15 | The kit's own default language is **English**, with Hebrew as its second language. Hebrew stays the reference language pack; every client chooses its own languages in `client.json`, so existing clients do not change. | 2026-12-13 |
 | D16 | The setup page picks the site's **main language** from the languages in `client.json`: it has the plain addresses and is what a visitor sees first (setting `site.language`). Which languages a site has stays in `client.json`; the database keeps `client.json`'s default language in its plain columns whatever the main one is. | 2026-12-13 |
+| D17 | After the password, the authenticator app's code stays the default second step, but the person may have the 6-digit code sent **by email or WhatsApp** instead: each is offered when it works for the account (WhatsApp needs messaging on and the person's own number, set when accepting the invitation or by the owner on the team page). The monthly message cap never blocks it. | 2026-12-13 |
 
 ## R1. The customers page lists customers (bug)
 

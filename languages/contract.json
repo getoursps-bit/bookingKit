@@ -3364,6 +3364,14 @@
         "en": "The email could not be sent. Please try again in a few minutes."
       }
     },
+    "login.error.SendFailed": {
+      "placeholders": [],
+      "text": {
+        "he": "לא הצלחנו לשלוח את הקוד. נסו שוב, או השתמשו באפליקציה.",
+        "ar": "تعذّر إرسال الرمز. حاول مجددًا أو استخدم التطبيق.",
+        "en": "The code could not be sent. Try again, or use the app."
+      }
+    },
     "login.emailOption": {
       "placeholders": [],
       "text": {
@@ -3502,6 +3510,66 @@
         "he": "הסיסמה הוחלפה ויצאתם מכל המכשירים. אפשר להיכנס עם הסיסמה החדשה.",
         "ar": "تم تغيير كلمة المرور وخرجتم من كل الأجهزة. يمكنكم الدخول بكلمة المرور الجديدة.",
         "en": "Your password was changed and you've been logged out on every device. Log in with the new password."
+      }
+    },
+    "login.codeSentTitle": {
+      "placeholders": [],
+      "text": {
+        "he": "הזינו את הקוד ששלחנו",
+        "ar": "أدخل الرمز الذي أرسلناه",
+        "en": "Enter the code we sent"
+      }
+    },
+    "login.otherWays": {
+      "placeholders": [],
+      "text": {
+        "he": "אין גישה לאפליקציה? קבלו את הקוד ב",
+        "ar": "لا يمكنك استخدام التطبيق؟ استلم الرمز عبر",
+        "en": "Can't use the app? Get the code by"
+      }
+    },
+    "login.sendAgain": {
+      "placeholders": [],
+      "text": {
+        "he": "לא הגיע? שלחו שוב ב",
+        "ar": "لم يصل؟ أرسله مجددًا عبر",
+        "en": "Didn't get it? Send again by"
+      }
+    },
+    "login.byEmail": {
+      "placeholders": [],
+      "text": {
+        "he": "אימייל",
+        "ar": "البريد الإلكتروني",
+        "en": "Email"
+      }
+    },
+    "login.byWhatsapp": {
+      "placeholders": [],
+      "text": {
+        "he": "וואטסאפ",
+        "ar": "واتساب",
+        "en": "WhatsApp"
+      }
+    },
+    "login.sentEmail": {
+      "placeholders": [
+        "minutes"
+      ],
+      "text": {
+        "he": "שלחנו את הקוד לאימייל שלך. הקוד תקף ל-{minutes} דקות.",
+        "ar": "أرسلنا الرمز إلى بريدك الإلكتروني. الرمز صالح لمدة {minutes} دقائق.",
+        "en": "We sent the code to your email. It is valid for {minutes} minutes."
+      }
+    },
+    "login.sentWhatsapp": {
+      "placeholders": [
+        "minutes"
+      ],
+      "text": {
+        "he": "שלחנו את הקוד לוואטסאפ שלך. הקוד תקף ל-{minutes} דקות.",
+        "ar": "أرسلنا الرمز إلى واتساب. الرمز صالح لمدة {minutes} دقائق.",
+        "en": "We sent the code to your WhatsApp. It is valid for {minutes} minutes."
       }
     },
     "staff.people": {
@@ -3809,6 +3877,30 @@
         "en": "All seats are taken. To invite someone, remove someone else or ask for more seats."
       }
     },
+    "staff.phone": {
+      "placeholders": [],
+      "text": {
+        "he": "מספר וואטסאפ לקודי כניסה",
+        "ar": "رقم واتساب لرموز الدخول",
+        "en": "WhatsApp number for login codes"
+      }
+    },
+    "staff.savePhone": {
+      "placeholders": [],
+      "text": {
+        "he": "שמירת מספר",
+        "ar": "حفظ الرقم",
+        "en": "Save number"
+      }
+    },
+    "staff.phoneSaved": {
+      "placeholders": [],
+      "text": {
+        "he": "המספר נשמר.",
+        "ar": "تم حفظ الرقم.",
+        "en": "Number saved."
+      }
+    },
     "invite.scan": {
       "placeholders": [],
       "text": {
@@ -3961,6 +4053,30 @@
         "he": "אין מקום פנוי בצוות כרגע. בקשו מהבעלים לפנות מקום.",
         "ar": "لا يوجد مقعد متاح في الفريق حاليًا. اطلب من المالك توفير مقعد.",
         "en": "The team has no free seat right now. Ask the owner to make room."
+      }
+    },
+    "invite.error.Phone": {
+      "placeholders": [],
+      "text": {
+        "he": "מספר הטלפון לא נראה תקין.",
+        "ar": "رقم الهاتف لا يبدو صحيحًا.",
+        "en": "That phone number doesn't look right."
+      }
+    },
+    "invite.phone": {
+      "placeholders": [],
+      "text": {
+        "he": "מספר וואטסאפ",
+        "ar": "رقم واتساب",
+        "en": "WhatsApp number"
+      }
+    },
+    "invite.phoneHelp": {
+      "placeholders": [],
+      "text": {
+        "he": "לא חובה. כדי לקבל את קוד הכניסה בוואטסאפ כשהאפליקציה לא בהישג יד.",
+        "ar": "اختياري. لاستلام رمز الدخول على واتساب عندما لا يكون التطبيق في متناولك.",
+        "en": "Optional. To get your login code on WhatsApp when the app isn't at hand."
       }
     },
     "today.next": {
@@ -6715,6 +6831,18 @@
               "he": "קוד אימות ל-%BRAND%",
               "ar": "رمز التحقق لـ%BRAND%",
               "en": "Your %BRAND% verification code"
+            }
+          }
+        },
+        "staff_code:messaging": {
+          "body": {
+            "placeholders": [
+              "code"
+            ],
+            "text": {
+              "he": "קוד הכניסה שלך לניהול %BRAND%: {code}. הקוד תקף ל-10 דקות.",
+              "ar": "رمز الدخول إلى إدارة %BRAND%: {code}. الرمز صالح لمدة 10 دقائق.",
+              "en": "Your %BRAND% admin login code: {code}. The code is valid for 10 minutes."
             }
           }
         },

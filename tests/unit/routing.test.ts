@@ -35,6 +35,14 @@ describe("route", () => {
     expect(route("staff_reset", { phone, email: null }, ctx())).toEqual([]);
   });
 
+  it("sends the login code by WhatsApp only when the staff member asks, even at the cap (D17)", () => {
+    expect(route("staff_code", { phone, email, prefer: "messaging" }, ctx({ cap: 10, count: 10 }))).toEqual(["messaging"]);
+    expect(route("staff_code", { phone: null, email, prefer: "messaging" }, ctx())).toEqual([]);
+    expect(route("staff_code", { phone, email, prefer: "messaging" }, ctx({ wa: false }))).toEqual([]);
+    expect(route("staff_code", { phone, email, prefer: "messaging" }, ctx({ outage: true }))).toEqual([]);
+    expect(route("staff_reset", { phone, email, prefer: "messaging" }, ctx())).toEqual(["email"]);
+  });
+
   it("stops codes at the monthly cap, leaving the call button", () => {
     expect(route("code", { phone, email }, ctx({ cap: 10, count: 10 }))).toEqual([]);
   });
