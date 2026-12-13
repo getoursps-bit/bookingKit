@@ -995,3 +995,11 @@ Not done:
 
 - `checks.yml` was not run in GitHub (the account's Actions are refused until billing is fixed).
 - Clients take this with `pnpm kit update`; their old `ci.yml` (trimmed matrix) is deleted in the merge.
+
+## Local scripts read `.env.local` (2026-12-13)
+
+What: `pnpm worker`, `migrate`, `seed`, `staff:create` and `import:dibs` run with `tsx --env-file-if-exists=.env.local`, so they get the same settings as `pnpm dev` (which Next.js loads itself). Variables already set in the environment win over the file, so `scripts/verify.sh` and servers (which run the built `worker/dist/*.js`, not these scripts) are unchanged; without the file nothing changes.
+
+Verified: `pnpm migrate --check` reads `DATABASE_URL` from `.env.local` (it reached the database's port).
+
+Not done: `pnpm verify:all` not run for this change.
