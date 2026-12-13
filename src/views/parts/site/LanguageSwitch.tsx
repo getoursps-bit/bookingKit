@@ -68,14 +68,14 @@ function Menu({ className = "", up = false }: Props) {
               lang={code}
               hrefLang={code}
               aria-current={code === locale ? "true" : undefined}
-              className="flex min-h-11 items-center gap-2 rounded-[6px] ps-2 pe-3 text-[15px] font-semibold text-ink no-underline hover:bg-paper hover:text-ink aria-[current]:text-brand"
+              className="flex min-h-11 items-center gap-2 rounded-[6px] px-3 text-[15px] font-semibold text-ink no-underline hover:bg-paper hover:text-ink aria-[current]:text-brand"
             >
-              {/* The same room on every line, so the names line up. */}
-              <span aria-hidden="true" className="grid size-[18px] shrink-0 place-items-center">
-                {code === locale ? <Icon name="check" size={18} /> : null}
-              </span>
               {PACKS[code].name}
               <span className="ms-auto ps-3 text-xs font-bold text-ink-muted uppercase">{code}</span>
+              {/* The same room on every line, so the codes line up too. */}
+              <span aria-hidden="true" className="grid w-4 shrink-0 place-items-center">
+                {code === locale ? <Icon name="check" size={16} /> : null}
+              </span>
             </a>
           </li>
         ))}
