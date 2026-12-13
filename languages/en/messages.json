@@ -30,12 +30,10 @@
       "name": "General",
       "services": {
         "short": {
-          "name": "Short appointment",
-          "includes": "About 30 minutes"
+          "name": "Short appointment"
         },
         "long": {
-          "name": "Long appointment",
-          "includes": "About an hour"
+          "name": "Long appointment"
         },
         "consult": {
           "name": "Consultation",

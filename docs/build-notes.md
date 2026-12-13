@@ -1027,3 +1027,11 @@ What: `theme.style` in `client.json` (`"modern"` or `"classic"`; left out means 
 Verified: lint, typecheck, `pnpm lang:check`, unit tests (285); screenshots of the home page at 390 px and 1280 px.
 
 Not done: browser tests not run. Other public pages (services, contact, hours…) keep their shared look. The starting content (services, products) is still Fluffy Fur's; next: general services and business types, then the browser setup (decisions D11–D13).
+
+## Business types and general starting services (D13, 2026-12-13)
+
+What: `db/seed/types.json` lists business types (general, hair, beauty, clinic, grooming), each with starting services (durations, prices, online or not), and standard hours (Sunday to Thursday 09:00–18:00, Friday to 13:00). Their names are in every pack's `messages.json` under `types.<type>` (plus `types.other` for the setup page). `client.json` may name `startingServices`: the seed then adds that type's services, the standard hours and no products, instead of `db/seed/data.json`; left out, `data.json` as before, so existing clients do not change. `SEEDED` (`db/seed/structure.ts`) is what the seed adds, and the tests read it. The kit's own `client.json` starts from `general` with no extensions (they stay in the code, switched off); `dibs-import` is now tested with the sample client (pets, grooming services).
+
+Verified: typecheck, lint, `pnpm lang:check`; unit tests for the default client (271) and the sample client (272); the local site shows the three general services and the standard hours.
+
+Not done: browser tests not run. The header still links to products and the gallery when they are empty.

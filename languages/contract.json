@@ -205,28 +205,12 @@
         "en": "Short appointment"
       }
     },
-    "types.general.services.short.includes": {
-      "placeholders": [],
-      "text": {
-        "he": "כ־30 דקות",
-        "ar": "حوالي 30 دقيقة",
-        "en": "About 30 minutes"
-      }
-    },
     "types.general.services.long.name": {
       "placeholders": [],
       "text": {
         "he": "פגישה ארוכה",
         "ar": "موعد طويل",
         "en": "Long appointment"
-      }
-    },
-    "types.general.services.long.includes": {
-      "placeholders": [],
-      "text": {
-        "he": "כשעה",
-        "ar": "حوالي ساعة",
-        "en": "About an hour"
       }
     },
     "types.general.services.consult.name": {
