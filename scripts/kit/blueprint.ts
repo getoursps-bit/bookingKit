@@ -124,7 +124,7 @@ export function problems(blueprint: Blueprint, kit: { packs: string[]; extension
 
 /**
  * The look a new client starts from: blueprints/neutral-theme.json, plain
- * colours and fonts, never the kit's own demo client. A site in Arabic gets a
+ * colours and fonts, the same look the kit itself starts with. A site in Arabic gets a
  * font with Arabic letters, since the neutral one has none.
  */
 export function startingTheme(neutral: Client["theme"], blueprint: Blueprint): Client["theme"] {

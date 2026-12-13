@@ -1011,3 +1011,11 @@ What: the login page (`src/views/pages/admin/login.tsx`) ends with a link to the
 Verified: lint, typecheck, `pnpm lang:check`; `/admin/login` links to `/` and `/en/admin/login` to `/en`.
 
 Not done: `pnpm verify:all` not run.
+
+## The kit starts with a neutral look (2026-12-13)
+
+What: the kit's own `client.json` uses `blueprints/neutral-theme.json`, the name "העסק שלך" / "Your business", the `sparkle` mark and no wording of its own, instead of Fluffy Fur's look. Asked by the owner of the kit: look only for now. The starting content (services, products, site text in `languages/*/content.json`, `db/seed/data.json`) and the extensions (pets, ai, dibs-import) are still Fluffy Fur's; when they change, the owner wants an empty start (no services or products).
+
+Verified: `pnpm brand`; typecheck; unit tests (one assertion in `kit.test.ts` that compared a new client's look with the kit's demo look was removed, since both are now neutral).
+
+Not done: browser tests and visual snapshots not run; `pnpm verify:all` not run. A local database seeded earlier keeps its old business name (`pnpm seed` never overwrites); change it in the owner area or reset the database.

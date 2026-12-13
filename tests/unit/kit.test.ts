@@ -49,11 +49,9 @@ describe.skipIf(!isKit)("pnpm kit new", () => {
       expect(client.brand.name).toEqual({ he: "סטודיו פיזיו", en: "Physio Studio" });
       expect(client.extensions).toEqual(["approval", "map-links"]);
       expect(client.theme.colors.brand).toBe("#1f6f78");
-      // What the blueprint leaves out of the look comes from the neutral theme, not the kit's demo client.
+      // What the blueprint leaves out of the look comes from the neutral theme.
       const neutral = JSON.parse(readFileSync(path.join(KIT_ROOT, "blueprints/neutral-theme.json"), "utf8")) as { colors: Record<string, string>; fonts: { display: string } };
-      const kitTheme = (JSON.parse(readFileSync(path.join(KIT_ROOT, "client.json"), "utf8")) as { theme: { colors: Record<string, string> } }).theme;
       expect(client.theme.colors.paper).toBe(neutral.colors.paper);
-      expect(client.theme.colors.paper).not.toBe(kitTheme.colors.paper);
       expect(client.brand.messages.en).toEqual({ "home.servicesTitle": "Our treatments" });
       expect(read("client.json")).not.toMatch(/fluff/i);
 

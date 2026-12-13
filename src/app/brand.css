@@ -1,55 +1,46 @@
 /* Generated from client.json by `pnpm brand`. Do not edit: change client.json and run it again. */
 @import "@fontsource-variable/rubik";
-@import "@fontsource-variable/fredoka";
-@import "@fontsource-variable/nunito";
 
 @theme {
   --font-sans: "Rubik Variable", system-ui, sans-serif;
-  --font-display: "Fredoka Variable", "Rubik Variable", system-ui, sans-serif;
+  --font-display: "Rubik Variable", system-ui, sans-serif;
 
-  --color-ink: #3a1f2b;
-  --color-ink-soft: #5a3b4a;
-  --color-ink-muted: #7a5566;
-  --color-canvas: #fff8f5;
-  --color-paper: #fbe4ec;
+  --color-ink: #1f2933;
+  --color-ink-soft: #3e4c59;
+  --color-ink-muted: #5b6774;
+  --color-canvas: #fafaf9;
+  --color-paper: #f1f3f4;
   --color-surface: #ffffff;
-  --color-placeholder: #f6cbd9;
-  --color-brand: #b23a6b;
-  --color-brand-strong: #8c2a52;
-  --color-brand-deep: #6e2444;
-  --color-brand-soft: #fbe4ec;
+  --color-placeholder: #e4e7eb;
+  --color-brand: #2f5d62;
+  --color-brand-strong: #244a4e;
+  --color-brand-deep: #1b3a3d;
+  --color-brand-soft: #e6eeee;
   --color-brand-ink: #ffffff;
-  --color-tint-pink: #f6cbd9;
-  --color-tint-pink-ink: #6e2444;
-  --color-tint-yellow: #ffe7b8;
-  --color-tint-yellow-ink: #7a4a10;
-  --color-tint-mint: #dff3e7;
-  --color-tint-mint-ink: #1e6b45;
-  --color-tint-lilac: #e3ddf5;
-  --color-tint-lilac-ink: #44396e;
-  --color-peach: #f5ece9;
-  --color-peach-soft: #fbf5f2;
-  --color-peach-ink: #5a3b4a;
-  --color-line: #f3dce4;
-  --color-line-strong: #d9a7bc;
-  --color-field-line: #8a6a78;
-  --color-night: #3a1f2b;
-  --color-night-ink: #f6cbd9;
-  --color-night-line: #9c6a82;
+  --color-tint-pink: #f6e4e8;
+  --color-tint-pink-ink: #6b2a37;
+  --color-tint-yellow: #fbefd0;
+  --color-tint-yellow-ink: #6b4a10;
+  --color-tint-mint: #e2f2ea;
+  --color-tint-mint-ink: #1e5b3f;
+  --color-tint-lilac: #e7e5f3;
+  --color-tint-lilac-ink: #3f3a66;
+  --color-peach: #f3efec;
+  --color-peach-soft: #f9f7f5;
+  --color-peach-ink: #3e4c59;
+  --color-line: #e4e7eb;
+  --color-line-strong: #b9c0c8;
+  --color-field-line: #7b8794;
+  --color-night: #1f2933;
+  --color-night-ink: #e6eeee;
+  --color-night-line: #7b8794;
 
-  --radius-card: 1.75rem;
-  --radius-control: 0.875rem;
-  --radius-tile: 1rem;
-  --radius-panel: 1.5rem;
+  --radius-card: 1rem;
+  --radius-control: 0.625rem;
+  --radius-tile: 0.75rem;
+  --radius-panel: 1rem;
   --radius-pill: 999px;
   --shadow-card: none;
   --shadow-float: 0 8px 24px color-mix(in srgb, var(--color-brand) 10%, transparent);
   --shadow-lift: none;
-}
-
-/* A language that reads better in a font of its own. */
-@layer base {
-  html[lang="en"] {
-    --font-sans: "Nunito Variable", "Rubik Variable", system-ui, sans-serif;
-  }
 }
