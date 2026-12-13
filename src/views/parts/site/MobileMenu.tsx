@@ -55,7 +55,7 @@ export function MobileMenu() {
           <Link href={lp("/accessibility")} onClick={() => setOpen(false)} className="text-ink-muted">
             {t("nav.a11yShort")}
           </Link>
-          <LanguageSwitch className="btn btn-secondary min-h-11 px-4" />
+          <LanguageSwitch className="border border-line bg-surface px-3 text-ink" />
         </div>
       </div>
     </div>

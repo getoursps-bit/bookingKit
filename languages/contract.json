@@ -19,6 +19,14 @@
         "en": "{brand}"
       }
     },
+    "site.language": {
+      "placeholders": [],
+      "text": {
+        "he": "שפה",
+        "ar": "اللغة",
+        "en": "Language"
+      }
+    },
     "site.callUs": {
       "placeholders": [
         "phone"

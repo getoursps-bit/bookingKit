@@ -1,6 +1,7 @@
 {
   "site": {
     "name": "{brand}",
+    "language": "שפה",
     "callUs": "לשאלות אפשר להתקשר: {phone}",
     "newWindow": "(נפתח בחלון חדש)"
   },

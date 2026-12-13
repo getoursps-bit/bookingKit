@@ -1,6 +1,7 @@
 {
   "site": {
     "name": "{brand}",
+    "language": "اللغة",
     "callUs": "للاستفسار يمكنكم الاتصال: {phone}",
     "newWindow": "(يُفتح في نافذة جديدة)"
   },

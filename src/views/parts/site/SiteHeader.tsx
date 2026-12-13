@@ -50,7 +50,9 @@ export async function SiteHeader({ profile, logoUrl }: { profile: BusinessProfil
           <Link href={lp("/accessibility")} className="hidden text-sm font-semibold text-ink-muted xl:inline">
             {t("nav.a11yShort")}
           </Link>
-          <LanguageSwitch className="hidden text-sm font-bold md:inline" />
+          <div className="hidden md:block">
+            <LanguageSwitch className="text-sm text-ink hover:bg-paper" />
+          </div>
           <Link href={lp("/contact")} className="hidden text-[15px] font-bold lg:inline">
             {t("nav.myBooking")}
           </Link>

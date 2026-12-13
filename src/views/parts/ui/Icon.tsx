@@ -4,6 +4,8 @@ import type { SVGProps } from "react";
 // origin). Decorative by default: pass `title` to give one a name.
 
 export const ICON_PATHS = {
+  /** The language switch. */
+  globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-9 9h18M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9S9.6 5.5 12 3Z",
   home: "M3 10.5 12 3l9 7.5M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5",
   scissors: "M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8.1 7.9 20 20M8.1 16.1 20 4",
   bag: "M6 7h12l1 14H5L6 7Zm3 4V6a3 3 0 0 1 6 0v5",

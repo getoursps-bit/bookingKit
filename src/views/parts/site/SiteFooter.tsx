@@ -64,7 +64,7 @@ export async function SiteFooter({ profile }: { profile: BusinessProfile }) {
                 {link.label}
               </Link>
             ))}
-            <LanguageSwitch className="py-1 font-bold text-night-ink hover:text-surface" />
+            <LanguageSwitch up className="text-night-ink hover:bg-surface/10 hover:text-surface" />
           </nav>
         </div>
         <p className="mx-auto flex max-w-[1240px] flex-wrap gap-x-3 gap-y-1 px-4 pt-6 pb-8 text-sm text-night-ink md:px-6 md:pt-8">

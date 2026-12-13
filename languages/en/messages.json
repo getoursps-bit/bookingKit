@@ -1,6 +1,7 @@
 {
   "site": {
     "name": "{brand}",
+    "language": "Language",
     "callUs": "Questions? Give us a call: {phone}",
     "newWindow": "(opens in a new window)"
   },

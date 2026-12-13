@@ -1075,3 +1075,16 @@ What: the kit's `client.json` has `languages: { default: "en", others: ["he"] }`
 Verified: `pnpm brand`, typecheck, unit tests for the default client (281) and the plain client (Hebrew default).
 
 Not done: browser tests not run. A database seeded with Hebrew as the default keeps Hebrew in the default columns; reset it (or run setup) to start in English. The setup page does not offer a choice of language.
+
+## Language menu (2026-12-13)
+
+What: the language link in the header, mobile menu and footer is now a menu
+button: a globe and the current language's code; it opens a list of the
+site's languages (name and code) and keeps the current page. It closes on an
+outside click or Escape, and is hidden when the site has one language.
+
+Verified: tsc, eslint, lang:check; on a running dev server, opening, closing
+and switching to Hebrew (lands on /he, right to left).
+
+Not done: browser tests; choosing the site's languages on the setup page
+(languages are fixed at build time, see the open question).
