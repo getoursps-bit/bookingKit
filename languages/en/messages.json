@@ -595,6 +595,9 @@
     "seatsFull": "All seats are taken. To invite someone, remove someone else or ask for more seats."
   },
   "invite": {
+    "scan": "Scan the code with your authenticator app",
+    "qrAlt": "QR code that adds the account to your authenticator app",
+    "orKey": "Or type the key:",
     "title": "Join the admin area",
     "gone": "This invitation has expired or was already used. Ask for a new one.",
     "intro": "You are invited as {role}:",

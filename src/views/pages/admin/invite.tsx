@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import QRCode from "qrcode";
 import { Alert } from "@/views/parts/booking/parts";
 import { SubmitButton } from "@/views/parts/booking/SubmitButton";
 import { getI18n } from "@/i18n/server";
@@ -16,6 +17,12 @@ export async function generateMetadata() {
 /** The key in groups of four, easier to type into an app by hand. */
 function grouped(key: string): string {
   return key.replace(/(.{4})(?=.)/g, "$1 ");
+}
+
+/** The authenticator link as a QR code, an SVG data address (the page needs no script for it). */
+async function qrImage(uri: string): Promise<string> {
+  const svg = await QRCode.toString(uri, { type: "svg", margin: 1, errorCorrectionLevel: "M" });
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
 /**
@@ -36,18 +43,19 @@ export default async function InvitePage({
   const csrf = (await cookies()).get(CSRF_COOKIE)?.value ?? "";
   const invite = await openInvite(token);
   const errorKey = `invite.error.${error}`;
+  const qr = invite ? await qrImage(invite.uri) : null;
 
   return (
     <main
       id="main"
       tabIndex={-1}
-      className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-4 py-10"
+      className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-4 py-10 md:max-w-3xl"
     >
       <div className="flex items-center gap-3">
-        <span className="grid size-12 place-items-center rounded-2xl bg-brand text-brand-ink">
+        <span className="grid size-12 place-items-center rounded-control bg-brand text-brand-ink">
           <BrandMark size={24} />
         </span>
-        <h1 className="text-2xl font-extrabold">{t("invite.title")}</h1>
+        <h1 className="text-2xl font-extrabold md:text-3xl">{t("invite.title")}</h1>
       </div>
       {!invite ? (
         <Alert kind="error">{t("invite.gone")}</Alert>
@@ -60,20 +68,35 @@ export default async function InvitePage({
               {invite.email}
             </span>
           </p>
-          <form method="post" action="/api/admin/invite" className="card flex flex-col gap-4 p-5">
+          {/* Phones: one column. Wide screens: the app key with its QR code beside the password and code. */}
+          <form method="post" action="/api/admin/invite" className="card grid gap-6 p-5 md:grid-cols-2 md:gap-8 md:p-8">
             <input type="hidden" name="csrf" value={csrf} />
             <input type="hidden" name="token" value={token} />
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-3">
               <h2 className="font-bold">{t("invite.step1")}</h2>
               <p className="text-sm text-ink-soft">{t("invite.keyHelp")}</p>
-              <a href={invite.uri} className="btn btn-secondary">
+              {qr ? (
+                <figure className="flex flex-col items-center gap-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a generated data address, nothing to optimise */}
+                  <img
+                    src={qr}
+                    alt={t("invite.qrAlt")}
+                    width={200}
+                    height={200}
+                    className="size-50 rounded-control border border-line bg-white p-2"
+                  />
+                  <figcaption className="text-sm font-semibold">{t("invite.scan")}</figcaption>
+                </figure>
+              ) : null}
+              <a href={invite.uri} className="btn btn-secondary md:hidden">
                 {t("invite.openApp")}
               </a>
-              <p className="rounded-xl bg-paper p-3 text-center font-mono text-sm break-all" dir="ltr">
+              <p className="text-sm text-ink-soft">{t("invite.orKey")}</p>
+              <p className="rounded-control bg-paper p-3 text-center font-mono text-sm break-all" dir="ltr">
                 {grouped(invite.key)}
               </p>
             </div>
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-4 md:border-s md:border-line md:ps-8">
               <h2 className="font-bold">{t("invite.step2")}</h2>
               <div className="field">
                 <label htmlFor="password" className="field-label">
@@ -107,11 +130,11 @@ export default async function InvitePage({
                   pattern="\d{6}"
                   maxLength={6}
                   dir="ltr"
-                  className="input text-center tracking-widest"
+                  className="input text-center text-xl tracking-[0.4em]"
                 />
               </div>
+              <SubmitButton className="btn btn-primary mt-auto min-h-12">{t("invite.join")}</SubmitButton>
             </div>
-            <SubmitButton className="btn btn-primary">{t("invite.join")}</SubmitButton>
           </form>
         </>
       )}

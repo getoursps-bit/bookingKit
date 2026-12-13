@@ -3777,6 +3777,30 @@
         "en": "All seats are taken. To invite someone, remove someone else or ask for more seats."
       }
     },
+    "invite.scan": {
+      "placeholders": [],
+      "text": {
+        "he": "סרקו את הקוד באפליקציית האימות",
+        "ar": "امسح الرمز بتطبيق المصادقة",
+        "en": "Scan the code with your authenticator app"
+      }
+    },
+    "invite.qrAlt": {
+      "placeholders": [],
+      "text": {
+        "he": "קוד QR להוספת החשבון לאפליקציית האימות",
+        "ar": "رمز QR لإضافة الحساب إلى تطبيق المصادقة",
+        "en": "QR code that adds the account to your authenticator app"
+      }
+    },
+    "invite.orKey": {
+      "placeholders": [],
+      "text": {
+        "he": "או הקלידו את המפתח:",
+        "ar": "أو اكتب المفتاح:",
+        "en": "Or type the key:"
+      }
+    },
     "invite.title": {
       "placeholders": [],
       "text": {

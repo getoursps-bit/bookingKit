@@ -1059,3 +1059,11 @@ What: on `/admin/setup` the picked colour recolours the whole page at once and a
 Verified: typecheck, lint; in a browser at 390 px on the running dev server, picking red changed `--color-brand` from the teal preset to the red one, and the preview showed the chat mark and the typed name.
 
 Not done: browser tests not written.
+
+## The invitation page: a QR code, two columns on wide screens (2026-12-13)
+
+What: the invitation page (`/admin/invite/<token>`, also the owner's step after setup) shows the authenticator link as a QR code (library `qrcode` 1.5.4, drawn on the server as an SVG data address, no script), the "open in app" button on phones only, and the key to type. On wide screens the card is two columns: the app key on one side, the password, the app's code and "join" on the other; phones keep one column. New strings `invite.scan`, `invite.qrAlt`, `invite.orKey` in he, en, ar.
+
+Verified: typecheck, lint, `pnpm lang:check`; the library draws an SVG for an otpauth link; the page answers 200.
+
+Not done: not looked at with a real invitation (making one would have replaced the open one); browser tests not run.
