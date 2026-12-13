@@ -1051,3 +1051,11 @@ What: `/admin/setup` (view `admin.setup`), open only while there is no staff acc
 Verified: typecheck, lint, unit tests (281; `tests/unit/setup.db.test.ts`: the code and SETUP_TOKEN, the input rules, a full setup through to the accepted invitation and setup closing, a second setup refused, templates renamed); in a browser at 390 px: the login page redirects to setup, the form submits to the invitation page, and the home page shows the new name, city, phone, the hair services, violet and the chat mark.
 
 Not done: browser tests (Playwright) for the setup page not written or run. No owner-area screen yet to change the colour and mark later (the profile and services screens already exist). The setup code is in the log by decision D12.
+
+## The setup page shows the look as it is picked (2026-12-13)
+
+What: on `/admin/setup` the picked colour recolours the whole page at once and a preview (mark, the typed name, a "book" button) sits at the top of the look section. Colour and mark are plain CSS (`:has()` on the checked radio button), so they work without JavaScript; the name in the preview is a small browser component (`PreviewName`).
+
+Verified: typecheck, lint; in a browser at 390 px on the running dev server, picking red changed `--color-brand` from the teal preset to the red one, and the preview showed the chat mark and the typed name.
+
+Not done: browser tests not written.

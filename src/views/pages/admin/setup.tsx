@@ -5,6 +5,7 @@ import { BRAND_MARKS } from "@/brand.schema";
 import { Alert } from "@/views/parts/booking/parts";
 import { SubmitButton } from "@/views/parts/booking/SubmitButton";
 import { LanguageSwitch } from "@/views/parts/admin/LanguageSwitch";
+import { PreviewName } from "@/views/parts/admin/PreviewName";
 import { Icon } from "@/views/parts/ui/Icon";
 import { getI18n } from "@/i18n/server";
 import { isMessageKey } from "@/i18n/keys";
@@ -16,6 +17,22 @@ import { SETUP_TYPES } from "@/core/website/setup";
 export async function generateMetadata() {
   const { t } = await getI18n();
   return { title: t("setup.title") };
+}
+
+/**
+ * The colour and mark show at once as they are picked, in plain CSS (works
+ * without JavaScript): the picked radio button sets the brand colours of the
+ * whole page and shows its mark in the preview.
+ */
+function liveLook(): string {
+  const colours = COLOUR_KEYS.map((key) => {
+    const set = COLOUR_PRESETS[key];
+    return `html:root:has(input[name="colour"][value="${key}"]:checked){--color-brand:${set.brand};--color-brand-strong:${set.strong};--color-brand-deep:${set.deep};--color-brand-soft:${set.soft}}`;
+  });
+  const marks = BRAND_MARKS.map(
+    (mark) => `html:root:has(input[name="mark"][value="${mark}"]:checked) [data-preview-mark="${mark}"]{display:grid}`,
+  );
+  return [...colours, ...marks].join("");
 }
 
 /**
@@ -33,6 +50,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
 
   return (
     <main id="main" tabIndex={-1} className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-8 md:py-12">
+      <style>{liveLook()}</style>
       <div className="flex flex-col gap-2">
         <span aria-hidden="true" className="grid size-12 place-items-center rounded-control bg-brand text-brand-ink">
           <Icon name="settings" size={24} />
@@ -119,6 +137,22 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
 
         <fieldset className="card flex flex-col gap-4 p-5">
           <legend className="float-start mb-1 text-lg font-bold">{t("setup.look")}</legend>
+          {/* A preview of the header: the picked mark, the typed name and a button in the picked colour. */}
+          <div aria-hidden="true" className="flex items-center justify-between gap-3 rounded-card border border-line bg-canvas p-3">
+            <span className="flex min-w-0 items-center gap-2.5">
+              {BRAND_MARKS.map((mark) => (
+                <span
+                  key={mark}
+                  data-preview-mark={mark}
+                  className="hidden size-10 shrink-0 place-items-center rounded-control bg-brand-soft text-brand"
+                >
+                  <Icon name={mark} size={22} />
+                </span>
+              ))}
+              <PreviewName fieldId="name" fallback={t("setup.name")} />
+            </span>
+            <span className="btn btn-primary min-h-10 shrink-0 px-4 text-sm">{t("nav.book")}</span>
+          </div>
           <fieldset className="flex flex-col gap-2">
             <legend className="field-label mb-2">{t("setup.colour")}</legend>
             <div className="flex flex-wrap gap-2">
