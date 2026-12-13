@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { BRAND_MARKS } from "@/brand.schema";
-import { DEFAULT_LOCALE, LOCALES } from "@/i18n/locales";
+import { DEFAULT_LOCALE, LOCALES, setMainLocale } from "@/i18n/locales";
 import type { Translations } from "@/i18n/content";
 import { MESSAGES } from "@/i18n/packs.generated";
 import { BUSINESS_TYPES, type BusinessType, typeSeed } from "../../../db/seed/structure";
@@ -14,8 +14,9 @@ import { createOwnerInvite } from "../platform/staff/team";
 import { COLOUR_KEYS } from "./colours";
 import { getBusinessProfile, updateBusinessProfile } from "./content";
 
-// The first-run setup (D11): one form sets who the business is, its starting
-// services and hours, its colour and mark, and makes the owner's invitation.
+// The first-run setup (D11): one form sets who the business is, its main
+// language (D16), its starting services and hours, its colour and mark, and
+// makes the owner's invitation.
 // Everything stays editable in the owner area afterwards.
 
 /** The business types the setup page offers; "other" starts with the general services. */
@@ -35,6 +36,8 @@ export const SetupInput = z.object({
     }),
   city: z.string().trim().max(60).transform((value) => value || null),
   address: z.string().trim().max(160).transform((value) => value || null),
+  /** The main language, with the plain addresses; one of the site's languages. */
+  language: z.enum(LOCALES),
   type: z.enum(BUSINESS_TYPES as [BusinessType, ...BusinessType[]]),
   colour: z.enum(COLOUR_KEYS),
   mark: z.enum(BRAND_MARKS),
@@ -79,6 +82,7 @@ export async function runSetup(input: SetupInput, db = getPool()): Promise<{ inv
     );
     await updateSetting("brand.colour", input.colour, null, client);
     await updateSetting("brand.mark", input.mark, null, client);
+    await updateSetting("site.language", input.language, null, client);
 
     // The type's services replace the starting ones. Old ones are switched off, not deleted,
     // so nothing that points at them breaks; one with the same name is reused.
@@ -134,6 +138,10 @@ export async function runSetup(input: SetupInput, db = getPool()): Promise<{ inv
     const invite = await createOwnerInvite(input.email, client);
     return invite.ok ? { invite: invite.path } : null;
   }, db);
-  if (result) log.info({ type: input.type }, "setup done; the owner's invitation is open");
+  if (result) {
+    // This process's addresses follow at once; others reload it within a minute.
+    setMainLocale(input.language);
+    log.info({ type: input.type, language: input.language }, "setup done; the owner's invitation is open");
+  }
   return result;
 }

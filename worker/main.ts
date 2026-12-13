@@ -18,6 +18,7 @@ const { Notify } = await import("../src/core/platform/notify");
 const { claimDaily } = await import("../src/core/platform/jobRuns");
 const { checkMessageCap, checkReceipts, queueDailyCheck } = await import("../src/core/platform/ownerAlerts");
 const { extensions } = await import("../src/extension/registry");
+const { loadMainLocale } = await import("../src/core/platform/main-language");
 
 // Bad configuration stops the worker at once, so the container restarts and shows it,
 // instead of logging the same error every few seconds.
@@ -87,6 +88,8 @@ const DAILY: { name: string; hour: number; run: (now: Date) => Promise<unknown> 
 async function everyMinute(): Promise<void> {
   const db = getPool();
   const now = new Date();
+  // The main language (setup page) decides the addresses in messages.
+  await loadMainLocale(0, db);
   const released = await releaseExpiredHolds(now, db);
   if (released > 0) log.info({ released }, "expired holds released");
   await checkMessageCap(now, db);

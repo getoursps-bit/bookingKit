@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { DEFAULT_LOCALE, isLocalizedPath, LOCALE_COOKIE, LOCALE_HEADER, splitLocale } from "./i18n/locales";
+import { isLocalizedPath, LOCALE_COOKIE, LOCALE_HEADER, localePath, mainLocale, splitLocale } from "./i18n/locales";
+import { loadMainLocale } from "./core/platform/main-language";
 import { ATTRIBUTION_COOKIE, ATTRIBUTION_MAX_AGE_S, attributionFromUrl, encodeAttribution } from "./core/website/attribution";
 import { contentSecurityPolicy, CSRF_COOKIE, newCsrfToken } from "./core/platform/security";
 import { SESSION_COOKIE, SESSION_DAYS } from "./core/platform/staff/cookie";
@@ -11,11 +12,14 @@ import { SESSION_COOKIE, SESSION_DAYS } from "./core/platform/staff/cookie";
  * - the CSRF cookie that forms send back;
  * - the language: /en/... serves the same page in English, and the choice is
  *   kept in a cookie for form posts and the owner area (which has no prefix);
+ *   the main language (setup page) has the plain addresses, so /<main>/...
+ *   moves to the plain address;
  * - the owner's session cookie, renewed for another 30 days on each admin
  *   page, as the session itself is in the database (a stale cookie is still
  *   refused there).
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
+  await loadMainLocale(60_000);
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const csp = contentSecurityPolicy(nonce);
   const secure = request.nextUrl.protocol === "https:";
@@ -36,11 +40,18 @@ export function proxy(request: NextRequest) {
   // cookie. Everything else (owner area, APIs, redirects) reads the cookie, so
   // the header is removed there: a visitor cannot set it themselves.
   const isPage = isLocalizedPath(request.nextUrl.pathname);
+  const main = mainLocale();
+  // An address made before the main language changed, such as /he/book once Hebrew is the main one.
+  const old = new RegExp(`^/${main}(?=$|/)`).exec(request.nextUrl.pathname);
+  if (isPage && old) {
+    const plain = localePath(main, request.nextUrl.pathname.slice(old[0].length) || "/");
+    return NextResponse.redirect(new URL(plain + request.nextUrl.search, request.url), 308);
+  }
   const { locale, path } = splitLocale(request.nextUrl.pathname);
   if (isPage) requestHeaders.set(LOCALE_HEADER, locale);
   else requestHeaders.delete(LOCALE_HEADER);
   const response =
-    isPage && locale !== DEFAULT_LOCALE
+    isPage && locale !== main
       ? NextResponse.rewrite(new URL(path + request.nextUrl.search, request.url), { request: { headers: requestHeaders } })
       : NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);

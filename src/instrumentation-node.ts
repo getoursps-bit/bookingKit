@@ -19,6 +19,9 @@ async function shutdown(signal: string): Promise<void> {
 process.once("SIGTERM", () => void shutdown("SIGTERM"));
 process.once("SIGINT", () => void shutdown("SIGINT"));
 
+// The main language (setup page) before the first request.
+void import("./core/platform/main-language").then(({ loadMainLocale }) => loadMainLocale());
+
 // While nobody has an account, print the setup page and its code (D12), so
 // whoever starts the server can finish the setup in the browser.
 void (async () => {

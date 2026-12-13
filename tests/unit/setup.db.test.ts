@@ -8,11 +8,14 @@ import { acceptInvite, openInvite } from "@/core/platform/staff/team";
 import { listServices } from "@/core/booking/catalog";
 import { getBusinessProfile } from "@/core/website/content";
 import { runSetup, SetupInput } from "@/core/website/setup";
+import { LOCALES, mainLocale, setMainLocale } from "@/i18n/locales";
 
-// The first-run setup page (D11, D12): the code, what one form sets, and that it closes once there is an owner.
+// The first-run setup page (D11, D12, D16): the code, what one form sets, and that it closes once there is an owner.
 
 const hasDb = await testDbAvailable();
 const PASSWORD = "a long enough password";
+// The last of the site's languages, so a site with two picks the one that is not client.json's default.
+const LANGUAGE = LOCALES.at(-1)!;
 
 const input = (overrides: Record<string, string> = {}) =>
   SetupInput.parse({
@@ -20,6 +23,7 @@ const input = (overrides: Record<string, string> = {}) =>
     phone: "050-000-0000",
     city: "חיפה",
     address: "",
+    language: LANGUAGE,
     type: "hair",
     colour: "violet",
     mark: "chat",
@@ -30,6 +34,7 @@ const input = (overrides: Record<string, string> = {}) =>
 afterEach(() => {
   delete process.env.SETUP_TOKEN;
   resetConfigForTests();
+  setMainLocale(null);
 });
 
 describe("the setup code", () => {
@@ -51,11 +56,12 @@ describe("the setup form's input", () => {
     expect(input({ phone: "" }).phone).toBeNull();
     expect(SetupInput.safeParse({ ...input(), phone: "12" }).success).toBe(false);
     expect(SetupInput.safeParse({ ...input(), email: "not an email" }).success).toBe(false);
+    expect(SetupInput.safeParse({ ...input(), language: "xx" }).success).toBe(false);
   });
 });
 
 describe.skipIf(!hasDb)("running the setup", () => {
-  it("sets the business, its type's services and hours, colour and mark, and opens the owner's invitation", async () => {
+  it("sets the business, its main language, its type's services and hours, colour and mark, and opens the owner's invitation", async () => {
     await withMigratedSchema(async (pool) => {
       expect(await setupOpen(pool)).toBe(true);
       const done = await runSetup(input(), pool);
@@ -64,7 +70,8 @@ describe.skipIf(!hasDb)("running the setup", () => {
       const profile = await getBusinessProfile(pool);
       expect([profile?.name, profile?.city, profile?.phoneE164]).toEqual(["סטודיו בדיקה", "חיפה", "+972500000000"]);
       const settings = await getSettings(pool);
-      expect([settings["brand.colour"], settings["brand.mark"]]).toEqual(["violet", "chat"]);
+      expect([settings["brand.colour"], settings["brand.mark"], settings["site.language"]]).toEqual(["violet", "chat", LANGUAGE]);
+      expect(mainLocale()).toBe(LANGUAGE);
       const active = await listServices({ activeOnly: true }, pool);
       expect(active.map((service) => service.durationMin)).toEqual([60, 30, 120, 45]);
       const { rows: hours } = await pool.query<{ closed: boolean }>("select closed from opening_hours order by weekday");

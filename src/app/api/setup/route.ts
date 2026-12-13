@@ -20,6 +20,7 @@ export async function POST(request: NextRequest) {
     phone: form.phone ?? "",
     city: form.city ?? "",
     address: form.address ?? "",
+    language: form.language,
     type: form.type,
     colour: form.colour,
     mark: form.mark,

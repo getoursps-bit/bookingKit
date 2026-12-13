@@ -277,6 +277,30 @@
         "en": "optional"
       }
     },
+    "setup.languages": {
+      "placeholders": [],
+      "text": {
+        "he": "שפות",
+        "ar": "اللغات",
+        "en": "Languages"
+      }
+    },
+    "setup.languagesHelp": {
+      "placeholders": [],
+      "text": {
+        "he": "האתר שלך בשפות האלה. בחרו את השפה הראשית: מבקרים יראו אותה קודם, בכתובת הרגילה; האחרות בתפריט השפות.",
+        "ar": "موقعك بهذه اللغات. اختر اللغة الرئيسية: يراها الزوّار أولًا، على العنوان العادي؛ والباقي في قائمة اللغات.",
+        "en": "Your site is in these languages. Pick the main one: visitors see it first, at the plain address; the others are in the language menu."
+      }
+    },
+    "setup.languageOnly": {
+      "placeholders": [],
+      "text": {
+        "he": "האתר שלך בשפה הזו. מי שמתחזק את האתר יכול להוסיף שפות.",
+        "ar": "موقعك بهذه اللغة. يمكن لمن يدير الموقع إضافة لغات أخرى.",
+        "en": "Your site is in this language. More can be added by whoever looks after the site."
+      }
+    },
     "setup.type": {
       "placeholders": [],
       "text": {

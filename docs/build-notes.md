@@ -1088,3 +1088,22 @@ and switching to Hebrew (lands on /he, right to left).
 
 Not done: browser tests; choosing the site's languages on the setup page
 (languages are fixed at build time, see the open question).
+
+## Main language on the setup page (D16, 2026-12-13)
+
+What: the setup page lists the site's languages (name and code) and the owner
+picks the main one. It is kept in the setting `site.language` and decides the
+plain addresses, the visitor's fallback language, the app manifests and the
+links in messages; an old `/<main>/...` address moves to the plain one. The
+database's plain columns stay in `client.json`'s default language, so no
+content moves. Each process keeps the value in memory (`mainLocale()`): the
+web server reads it at start and at most once a minute (proxy and pages), the
+worker every minute, the browser gets it from the layout.
+
+Verified: tsc, lint, unit tests (kit: 283), new `main-locale.test.ts`, the
+setup test sets and checks the language; on a running dev server the
+redirects of `/en` and `/en/book` to the plain addresses.
+
+Not done: browser tests; the setup page itself was not looked at in a browser
+(the local site already has an owner). The owner area has no screen to change
+the main language later; which languages a site has is still `client.json`.

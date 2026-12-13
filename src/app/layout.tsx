@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
+import { MainLocale } from "@/i18n/MainLocale";
+import { mainLocale } from "@/i18n/locales";
 import type { ReactNode } from "react";
 import { SkipLink } from "@/views/parts/ui/SkipLink";
 import { getI18n } from "@/i18n/server";
@@ -43,8 +45,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       ) : null}
       <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider>
-          <SkipLink />
-          {children}
+          <MainLocale locale={mainLocale()}>
+            <SkipLink />
+            {children}
+          </MainLocale>
         </NextIntlClientProvider>
       </body>
     </html>

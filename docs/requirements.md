@@ -32,6 +32,7 @@ record the new date.
 | D13 | The default site shows **three general services**; setup offers business types (hair, beauty, clinic, pet grooming, other), each with its own starting services, all editable afterwards. | 2026-12-13 |
 | D14 | The kit and new clients use the **modern layout** (`theme.style: "modern"`); clients made before it keep the classic one. | 2026-12-13 |
 | D15 | The kit's own default language is **English**, with Hebrew as its second language. Hebrew stays the reference language pack; every client chooses its own languages in `client.json`, so existing clients do not change. | 2026-12-13 |
+| D16 | The setup page picks the site's **main language** from the languages in `client.json`: it has the plain addresses and is what a visitor sees first (setting `site.language`). Which languages a site has stays in `client.json`; the database keeps `client.json`'s default language in its plain columns whatever the main one is. | 2026-12-13 |
 
 ## R1. The customers page lists customers (bug)
 

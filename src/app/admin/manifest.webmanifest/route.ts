@@ -1,22 +1,24 @@
 import { NextResponse } from "next/server";
 import { theme } from "@/brand";
 import { getIdentity } from "@/core/website/identity";
-import { DEFAULT_LOCALE, dirOf } from "@/i18n/locales";
+import { currentMainLocale } from "@/core/platform/main-language";
+import { dirOf } from "@/i18n/locales";
 import { translator } from "@/i18n/translator";
 
 export const dynamic = "force-dynamic";
 
 /** The admin's own installable app: scope /admin/, so it opens straight into the admin. */
 export async function GET() {
-  const t = translator(DEFAULT_LOCALE);
+  const main = await currentMainLocale();
+  const t = translator(main);
   const identity = await getIdentity();
   return NextResponse.json(
     {
       id: "/admin/",
-      name: `${identity.name(DEFAULT_LOCALE)} – ${t("admin.short")}`,
+      name: `${identity.name(main)} – ${t("admin.short")}`,
       short_name: t("admin.short"),
-      lang: DEFAULT_LOCALE,
-      dir: dirOf(DEFAULT_LOCALE),
+      lang: main,
+      dir: dirOf(main),
       start_url: "/admin/",
       scope: "/admin/",
       display: "standalone",

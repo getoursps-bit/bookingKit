@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { theme } from "@/brand";
 import { getIdentity } from "@/core/website/identity";
-import { DEFAULT_LOCALE, dirOf } from "@/i18n/locales";
+import { currentMainLocale } from "@/core/platform/main-language";
+import { dirOf } from "@/i18n/locales";
 import { translator } from "@/i18n/translator";
 
 // Read per request: the name and colour are the owner's (setup page).
@@ -9,16 +10,17 @@ export const dynamic = "force-dynamic";
 
 /** Lets visitors install the site as an app on phones and desktops. */
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
-  const t = translator(DEFAULT_LOCALE);
+  const main = await currentMainLocale();
+  const t = translator(main);
   const identity = await getIdentity();
-  const name = identity.name(DEFAULT_LOCALE);
+  const name = identity.name(main);
   return {
     id: "/",
     name: `${name} – ${t("home.eyebrow")}`,
     short_name: name,
     description: t("pwa.description"),
-    lang: DEFAULT_LOCALE,
-    dir: dirOf(DEFAULT_LOCALE),
+    lang: main,
+    dir: dirOf(main),
     start_url: "/?source=app",
     scope: "/",
     display: "standalone",

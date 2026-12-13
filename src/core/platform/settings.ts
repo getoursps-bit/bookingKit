@@ -3,6 +3,7 @@ import { extensions } from "../../extension/registry";
 import { type Db, query, withTransaction } from "./db";
 import { writeAudit } from "./audit";
 import { BRAND_MARKS } from "../../brand.schema";
+import { LOCALES } from "../../i18n/locales";
 
 const minutes = (max: number) => z.number().int().min(0).max(max);
 const phone = z
@@ -32,6 +33,8 @@ const SETTINGS_SCHEMA = {
   /** The brand colour and mark the owner picked (setup page); null keeps client.json's. Names from src/core/website/colours.ts and BRAND_MARKS. */
   "brand.colour": z.enum(["teal", "blue", "violet", "rose", "green", "slate"]).nullable().default(null),
   "brand.mark": z.enum(BRAND_MARKS).nullable().default(null),
+  /** The site's main language, with the plain addresses (setup page, D16); null keeps client.json's default. Read through src/core/platform/main-language.ts. */
+  "site.language": z.enum(LOCALES).nullable().default(null),
 } as const;
 
 type Schema = typeof SETTINGS_SCHEMA;

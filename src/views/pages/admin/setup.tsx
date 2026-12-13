@@ -8,6 +8,7 @@ import { LanguageSwitch } from "@/views/parts/admin/LanguageSwitch";
 import { PreviewName } from "@/views/parts/admin/PreviewName";
 import { Icon } from "@/views/parts/ui/Icon";
 import { getI18n } from "@/i18n/server";
+import { LOCALES, mainLocale, PACKS } from "@/i18n/locales";
 import { isMessageKey } from "@/i18n/keys";
 import { CSRF_COOKIE } from "@/core/platform/security";
 import { setupOpen } from "@/core/platform/setup";
@@ -114,6 +115,27 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               {t("setup.address")} <span className="font-normal text-ink-muted">({t("setup.optional")})</span>
             </label>
             <input id="address" name="address" className="input" maxLength={160} autoComplete="street-address" />
+          </div>
+        </fieldset>
+
+        <fieldset className="card flex flex-col gap-3 p-5" aria-describedby="language-help">
+          <legend className="float-start mb-1 text-lg font-bold">{t("setup.languages")}</legend>
+          <p id="language-help" className="text-sm text-ink-soft">
+            {t(LOCALES.length > 1 ? "setup.languagesHelp" : "setup.languageOnly")}
+          </p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {LOCALES.map((code) => (
+              <label
+                key={code}
+                className="flex min-h-12 cursor-pointer items-center gap-2 rounded-control border border-line bg-surface px-3 py-2 font-semibold has-[:checked]:border-brand has-[:checked]:bg-brand-soft"
+              >
+                <input type="radio" name="language" value={code} defaultChecked={code === mainLocale()} className="accent-brand" />
+                <span lang={code} dir={PACKS[code].dir}>
+                  {PACKS[code].name}
+                </span>
+                <span className="ms-auto text-xs font-bold text-ink-soft uppercase">{code}</span>
+              </label>
+            ))}
           </div>
         </fieldset>
 
