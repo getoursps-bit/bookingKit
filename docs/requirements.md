@@ -27,6 +27,10 @@ record the new date.
 | D8 | Admin access for more people is a **paid tier**: the number of staff seats is limited per client, and each user has permissions. | 2026-11-18 |
 | D9 | A deleted booking is **archived for 30 days** (hidden, restorable), then deleted for good. | 2026-12-11 |
 | D10 | The seat limit is, for now, a **plain number in the server's environment** (`STAFF_SEATS`, unset means 1). A signed licence may replace it later. | 2026-12-11 |
+| D11 | A new site is **set up in the browser**: a first-run page sets the business name, contact details, business type (its starting services), opening hours, a colour from a few presets and the owner account. It is saved in the database, so one built image serves any client; `client.json` gives only the defaults. | 2026-12-13 |
+| D12 | The setup page opens **only while no owner account exists** and asks for a **one-time setup code** (`SETUP_TOKEN`, or one printed in the server log at start). Once the owner is created it closes for good; there is no file to delete. | 2026-12-13 |
+| D13 | The default site shows **three general services**; setup offers business types (hair, beauty, clinic, pet grooming, other), each with its own starting services, all editable afterwards. | 2026-12-13 |
+| D14 | The kit and new clients use the **modern layout** (`theme.style: "modern"`); clients made before it keep the classic one. | 2026-12-13 |
 
 ## R1. The customers page lists customers (bug)
 
