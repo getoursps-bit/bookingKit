@@ -2508,6 +2508,14 @@
         "en": "Admin login"
       }
     },
+    "login.home": {
+      "placeholders": [],
+      "text": {
+        "he": "חזרה לדף הבית",
+        "ar": "العودة إلى الصفحة الرئيسية",
+        "en": "Back to the home page"
+      }
+    },
     "login.email": {
       "placeholders": [],
       "text": {

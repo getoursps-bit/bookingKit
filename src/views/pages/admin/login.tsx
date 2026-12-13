@@ -37,7 +37,7 @@ export default async function LoginPage({
   searchParams: Promise<{ step?: string; error?: string; ok?: string }>;
 }) {
   const search = await searchParams;
-  const { t, locale } = await getI18n();
+  const { t, locale, lp } = await getI18n();
   const jar = await cookies();
   if (await resolveSession(jar.get(SESSION_COOKIE)?.value)) redirect("/admin");
   const csrf = jar.get(CSRF_COOKIE)?.value ?? "";
@@ -237,6 +237,9 @@ export default async function LoginPage({
         back={step === "password" ? "/admin/login" : `/admin/login?step=${step}`}
         className="self-center text-sm font-semibold underline"
       />
+      <a href={lp("/")} className="self-center text-sm font-semibold underline">
+        {t("login.home")}
+      </a>
     </main>
   );
 }

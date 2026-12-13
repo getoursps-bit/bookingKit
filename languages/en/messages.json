@@ -354,6 +354,7 @@
   },
   "login": {
     "title": "Admin login",
+    "home": "Back to the home page",
     "email": "Email",
     "password": "Password",
     "next": "Continue",

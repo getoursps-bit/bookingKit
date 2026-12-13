@@ -1003,3 +1003,11 @@ What: `pnpm worker`, `migrate`, `seed`, `staff:create` and `import:dibs` run wit
 Verified: `pnpm migrate --check` reads `DATABASE_URL` from `.env.local` (it reached the database's port); `pnpm dev` starts on 3010 from `.env.local`.
 
 Not done: `pnpm verify:all` not run for this change.
+
+## A link home from the owner login page (2026-12-13)
+
+What: the login page (`src/views/pages/admin/login.tsx`) ends with a link to the site's home page in the page's language (`lp("/")`); new string `login.home` in he, en, ar. Logout still lands on the login page with its "logged out" notice.
+
+Verified: lint, typecheck, `pnpm lang:check`; `/admin/login` links to `/` and `/en/admin/login` to `/en`.
+
+Not done: `pnpm verify:all` not run.
