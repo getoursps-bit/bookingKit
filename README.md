@@ -87,7 +87,7 @@ cp env.example .env.local            # PROVIDERS=fake: no outside service is cal
 set -a; . ./.env.local; set +a       # the scripts and the worker read the environment
 docker compose -f docker/compose.dev.yml up -d   # Postgres on port 5435
 pnpm migrate && pnpm seed            # schema and starting content; safe to repeat
-pnpm dev                             # http://localhost:3000
+pnpm dev                             # http://localhost:$PORT (from .env.local, else 3000)
 pnpm worker                          # in a second shell: sends messages, runs timed jobs
 ```
 

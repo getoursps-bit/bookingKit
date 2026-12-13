@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/dev.mjs",
     "build": "next build && pnpm build:worker",
     "build:worker": "tsup",
     "start": "node .next/standalone/server.js",

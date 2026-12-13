@@ -998,8 +998,8 @@ Not done:
 
 ## Local scripts read `.env.local` (2026-12-13)
 
-What: `pnpm worker`, `migrate`, `seed`, `staff:create` and `import:dibs` run with `tsx --env-file-if-exists=.env.local`, so they get the same settings as `pnpm dev` (which Next.js loads itself). Variables already set in the environment win over the file, so `scripts/verify.sh` and servers (which run the built `worker/dist/*.js`, not these scripts) are unchanged; without the file nothing changes.
+What: `pnpm worker`, `migrate`, `seed`, `staff:create` and `import:dibs` run with `tsx --env-file-if-exists=.env.local`, so they get the same settings as `pnpm dev` (which Next.js loads itself). `pnpm dev` runs `scripts/dev.mjs`, which starts `next dev` on `PORT` from the shell or `.env.local` (else 3000): `next dev` picks its port before reading the file, so form redirects to `APP_BASE_URL` went to another port and the browser's `form-action` rule blocked them. Variables already set in the environment win over the file, so `scripts/verify.sh` and servers (which run the built `worker/dist/*.js`, not these scripts) are unchanged; without the file nothing changes.
 
-Verified: `pnpm migrate --check` reads `DATABASE_URL` from `.env.local` (it reached the database's port).
+Verified: `pnpm migrate --check` reads `DATABASE_URL` from `.env.local` (it reached the database's port); `pnpm dev` starts on 3010 from `.env.local`.
 
 Not done: `pnpm verify:all` not run for this change.

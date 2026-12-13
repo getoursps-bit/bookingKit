@@ -16,7 +16,7 @@ cp env.example .env.local     # set APP_BASE_URL=http://localhost:3000, a SESSIO
 set -a; . ./.env.local; set +a
 docker compose -f docker/compose.dev.yml up -d   # Postgres; kit 5435, clients have their own port
 pnpm migrate && pnpm seed
-pnpm dev                      # http://localhost:3000
+pnpm dev                      # http://localhost:$PORT (from .env.local, else 3000)
 pnpm worker                   # second shell: sends messages, runs timed jobs
 pnpm staff:create owner@example.test             # owner login at /admin
 ```
