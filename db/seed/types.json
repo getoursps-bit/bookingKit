@@ -1,0 +1,183 @@
+{
+  "_comment": "Business types: the starting services of each, and the standard opening hours. The names are in every language pack's messages.json under types.<type>. Used by the seed when client.json names startingServices, and by the setup page.",
+  "hours": [
+    {
+      "weekday": 0,
+      "opens": "09:00",
+      "closes": "18:00",
+      "closed": false
+    },
+    {
+      "weekday": 1,
+      "opens": "09:00",
+      "closes": "18:00",
+      "closed": false
+    },
+    {
+      "weekday": 2,
+      "opens": "09:00",
+      "closes": "18:00",
+      "closed": false
+    },
+    {
+      "weekday": 3,
+      "opens": "09:00",
+      "closes": "18:00",
+      "closed": false
+    },
+    {
+      "weekday": 4,
+      "opens": "09:00",
+      "closes": "18:00",
+      "closed": false
+    },
+    {
+      "weekday": 5,
+      "opens": "09:00",
+      "closes": "13:00",
+      "closed": false
+    },
+    {
+      "weekday": 6,
+      "opens": null,
+      "closes": null,
+      "closed": true
+    }
+  ],
+  "types": {
+    "general": {
+      "services": [
+        {
+          "key": "short",
+          "duration_min": 30,
+          "price_from_agorot": 10000,
+          "bookable_online": true
+        },
+        {
+          "key": "long",
+          "duration_min": 60,
+          "price_from_agorot": 18000,
+          "bookable_online": true
+        },
+        {
+          "key": "consult",
+          "duration_min": 15,
+          "price_from_agorot": 0,
+          "bookable_online": true
+        }
+      ]
+    },
+    "hair": {
+      "services": [
+        {
+          "key": "womens_cut",
+          "duration_min": 60,
+          "price_from_agorot": 18000,
+          "bookable_online": true
+        },
+        {
+          "key": "mens_cut",
+          "duration_min": 30,
+          "price_from_agorot": 8000,
+          "bookable_online": true
+        },
+        {
+          "key": "colour",
+          "duration_min": 120,
+          "price_from_agorot": 35000,
+          "bookable_online": true
+        },
+        {
+          "key": "blow_dry",
+          "duration_min": 45,
+          "price_from_agorot": 12000,
+          "bookable_online": true
+        }
+      ]
+    },
+    "beauty": {
+      "services": [
+        {
+          "key": "facial",
+          "duration_min": 60,
+          "price_from_agorot": 25000,
+          "bookable_online": true
+        },
+        {
+          "key": "manicure",
+          "duration_min": 45,
+          "price_from_agorot": 12000,
+          "bookable_online": true
+        },
+        {
+          "key": "pedicure",
+          "duration_min": 60,
+          "price_from_agorot": 15000,
+          "bookable_online": true
+        },
+        {
+          "key": "brows",
+          "duration_min": 20,
+          "price_from_agorot": 6000,
+          "bookable_online": true
+        }
+      ]
+    },
+    "clinic": {
+      "services": [
+        {
+          "key": "first_visit",
+          "duration_min": 45,
+          "price_from_agorot": 30000,
+          "bookable_online": true
+        },
+        {
+          "key": "follow_up",
+          "duration_min": 30,
+          "price_from_agorot": 20000,
+          "bookable_online": true
+        },
+        {
+          "key": "short_consult",
+          "duration_min": 15,
+          "price_from_agorot": 0,
+          "bookable_online": true
+        }
+      ]
+    },
+    "grooming": {
+      "services": [
+        {
+          "key": "cat",
+          "duration_min": 50,
+          "price_from_agorot": 20000,
+          "bookable_online": true
+        },
+        {
+          "key": "dog_small",
+          "duration_min": 80,
+          "price_from_agorot": 22000,
+          "bookable_online": true
+        },
+        {
+          "key": "dog_large",
+          "duration_min": 100,
+          "price_from_agorot": 30000,
+          "bookable_online": true
+        },
+        {
+          "key": "puppy",
+          "duration_min": 50,
+          "price_from_agorot": 20000,
+          "bookable_online": true
+        },
+        {
+          "key": "nails",
+          "duration_min": 10,
+          "price_from_agorot": 3000,
+          "bookable_online": true
+        }
+      ]
+    }
+  }
+}

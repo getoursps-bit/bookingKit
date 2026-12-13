@@ -5,11 +5,8 @@
       "en"
     ]
   },
-  "extensions": [
-    "pets",
-    "ai",
-    "dibs-import"
-  ],
+  "extensions": [],
+  "startingServices": "general",
   "brand": {
     "name": {
       "he": "העסק שלך",

@@ -8,13 +8,13 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
-import { brand, brandName } from "../../src/brand";
+import { brand, brandName, startingServices } from "../../src/brand";
 import { extensions } from "../../src/extension/registry";
 import { DEFAULT_LOCALE, type Locale, LOCALES } from "../../src/i18n/locales";
-import { CONTENT } from "../../src/i18n/packs.generated";
+import { CONTENT, MESSAGES } from "../../src/i18n/packs.generated";
 import { searchPathOption } from "../../src/core/platform/db-schema";
 import { SETTINGS_DEFAULTS } from "../../src/core/platform/settings";
-import { SEED as data, type SeedData } from "./structure";
+import { SEEDED as data, type SeedData } from "./structure";
 
 type Queryable = pg.Client | pg.PoolClient | pg.Pool;
 
@@ -48,10 +48,21 @@ async function translate(
   }
 }
 
+/** The services' text in one language, as the seed writes it: the business type's names, else content.json's. */
+export function serviceText(locale: Locale): Record<string, Record<string, string | undefined> | undefined> {
+  if (startingServices) {
+    const packs = MESSAGES as Record<string, { types?: Record<string, { services?: Record<string, Record<string, string>> }> }>;
+    return packs[locale]?.types?.[startingServices]?.services ?? {};
+  }
+  return (CONTENT[locale] as Content).service ?? {};
+}
+
 export async function seed(db: Queryable, structure: SeedData = data): Promise<void> {
   const text = Object.fromEntries(
     LOCALES.map((locale) => [locale, named(CONTENT[locale] as Content, brandName(locale))]),
   ) as Record<Locale, Content>;
+  // A business type's services are named in the language packs (types.<type>.services).
+  if (startingServices) for (const locale of LOCALES) text[locale] = { ...text[locale], service: serviceText(locale) };
   const main = text[DEFAULT_LOCALE];
   // Typed as every language, so a site with one language does not narrow it to nothing.
   const others: Locale[] = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);

@@ -25,6 +25,110 @@
     "myBooking": "התור שלי",
     "a11yShort": "נגישות"
   },
+  "types": {
+    "general": {
+      "name": "כללי",
+      "services": {
+        "short": {
+          "name": "פגישה קצרה",
+          "includes": "כ־30 דקות"
+        },
+        "long": {
+          "name": "פגישה ארוכה",
+          "includes": "כשעה"
+        },
+        "consult": {
+          "name": "שיחת ייעוץ",
+          "includes": "היכרות קצרה, ללא תשלום"
+        }
+      }
+    },
+    "hair": {
+      "name": "מספרה",
+      "services": {
+        "womens_cut": {
+          "name": "תספורת נשים",
+          "includes": "חפיפה, תספורת ופן"
+        },
+        "mens_cut": {
+          "name": "תספורת גברים",
+          "includes": "תספורת וסידור"
+        },
+        "colour": {
+          "name": "צבע",
+          "includes": "צבע שורש או מלא"
+        },
+        "blow_dry": {
+          "name": "פן",
+          "includes": "חפיפה ופן"
+        }
+      }
+    },
+    "beauty": {
+      "name": "קוסמטיקה",
+      "services": {
+        "facial": {
+          "name": "טיפול פנים",
+          "includes": "ניקוי, פילינג ומסכה"
+        },
+        "manicure": {
+          "name": "מניקור",
+          "includes": "עיצוב ולק"
+        },
+        "pedicure": {
+          "name": "פדיקור",
+          "includes": "טיפול כפות רגליים ולק"
+        },
+        "brows": {
+          "name": "עיצוב גבות",
+          "includes": "שעווה או פינצטה"
+        }
+      }
+    },
+    "clinic": {
+      "name": "קליניקה",
+      "services": {
+        "first_visit": {
+          "name": "פגישה ראשונה",
+          "includes": "היכרות ובדיקה"
+        },
+        "follow_up": {
+          "name": "פגישת המשך"
+        },
+        "short_consult": {
+          "name": "התייעצות קצרה",
+          "includes": "ללא תשלום"
+        }
+      }
+    },
+    "grooming": {
+      "name": "מספרה לבעלי חיים",
+      "services": {
+        "cat": {
+          "name": "חתול",
+          "includes": "גילוח או תספורת, ציפורניים, רחצה"
+        },
+        "dog_small": {
+          "name": "כלב קטן",
+          "includes": "תספורת, רחצה, ציפורניים"
+        },
+        "dog_large": {
+          "name": "כלב גדול",
+          "includes": "תספורת, רחצה, ציפורניים"
+        },
+        "puppy": {
+          "name": "גור",
+          "includes": "רחצה, הברשה וציפורניים"
+        },
+        "nails": {
+          "name": "גזיזת ציפורניים"
+        }
+      }
+    },
+    "other": {
+      "name": "אחר"
+    }
+  },
   "modern": {
     "eyebrow": "קביעת תורים אונליין",
     "tagline": "בוחרים שירות ושעה פנויה, ומקבלים אישור מיד.",

@@ -189,6 +189,342 @@
         "en": "Accessibility"
       }
     },
+    "types.general.name": {
+      "placeholders": [],
+      "text": {
+        "he": "כללי",
+        "ar": "عام",
+        "en": "General"
+      }
+    },
+    "types.general.services.short.name": {
+      "placeholders": [],
+      "text": {
+        "he": "פגישה קצרה",
+        "ar": "موعد قصير",
+        "en": "Short appointment"
+      }
+    },
+    "types.general.services.short.includes": {
+      "placeholders": [],
+      "text": {
+        "he": "כ־30 דקות",
+        "ar": "حوالي 30 دقيقة",
+        "en": "About 30 minutes"
+      }
+    },
+    "types.general.services.long.name": {
+      "placeholders": [],
+      "text": {
+        "he": "פגישה ארוכה",
+        "ar": "موعد طويل",
+        "en": "Long appointment"
+      }
+    },
+    "types.general.services.long.includes": {
+      "placeholders": [],
+      "text": {
+        "he": "כשעה",
+        "ar": "حوالي ساعة",
+        "en": "About an hour"
+      }
+    },
+    "types.general.services.consult.name": {
+      "placeholders": [],
+      "text": {
+        "he": "שיחת ייעוץ",
+        "ar": "استشارة",
+        "en": "Consultation"
+      }
+    },
+    "types.general.services.consult.includes": {
+      "placeholders": [],
+      "text": {
+        "he": "היכרות קצרה, ללא תשלום",
+        "ar": "تعارف قصير، مجانًا",
+        "en": "A short first talk, free"
+      }
+    },
+    "types.hair.name": {
+      "placeholders": [],
+      "text": {
+        "he": "מספרה",
+        "ar": "صالون شعر",
+        "en": "Hair salon"
+      }
+    },
+    "types.hair.services.womens_cut.name": {
+      "placeholders": [],
+      "text": {
+        "he": "תספורת נשים",
+        "ar": "قص شعر نسائي",
+        "en": "Women's cut"
+      }
+    },
+    "types.hair.services.womens_cut.includes": {
+      "placeholders": [],
+      "text": {
+        "he": "חפיפה, תספורת ופן",
+        "ar": "غسل وقص وتصفيف",
+        "en": "Wash, cut and blow-dry"
+      }
+    },
+    "types.hair.services.mens_cut.name": {
+      "placeholders": [],
+      "text": {
+        "he": "תספורת גברים",
+        "ar": "قص شعر رجالي",
+        "en": "Men's cut"
+      }
+    },
+    "types.hair.services.mens_cut.includes": {
+      "placeholders": [],
+      "text": {
+        "he": "תספורת וסידור",
+        "ar": "قص وتصفيف",
+        "en": "Cut and style"
+      }
+    },
+    "types.hair.services.colour.name": {
+      "placeholders": [],
+      "text": {
+        "he": "צבע",
+        "ar": "صبغة",
+        "en": "Colour"
+      }
+    },
+    "types.hair.services.colour.includes": {
+      "placeholders": [],
+      "text": {
+        "he": "צבע שורש או מלא",
+        "ar": "جذور أو صبغة كاملة",
+        "en": "Roots or full colour"
+      }
+    },
+    "types.hair.services.blow_dry.name": {
+      "placeholders": [],
+      "text": {
+        "he": "פן",
+        "ar": "تصفيف",
+        "en": "Blow-dry"
+      }
+    },
+    "types.hair.services.blow_dry.includes": {
+      "placeholders": [],
+      "text": {
+        "he": "חפיפה ופן",
+        "ar": "غسل وتصفيف",
+        "en": "Wash and blow-dry"
+      }
+    },
+    "types.beauty.name": {
+      "placeholders": [],
+      "text": {
+        "he": "קוסמטיקה",
+        "ar": "تجميل",
+        "en": "Beauty"
+      }
+    },
+    "types.beauty.services.facial.name": {
+      "placeholders": [],
+      "text": {
+        "he": "טיפול פנים",
+        "ar": "علاج الوجه",
+        "en": "Facial"
+      }
+    },
+    "types.beauty.services.facial.includes": {
+      "placeholders": [],
+      "text": {
+        "he": "ניקוי, פילינג ומסכה",
+        "ar": "تنظيف وتقشير وقناع",
+        "en": "Cleansing, peeling and mask"
+      }
+    },
+    "types.beauty.services.manicure.name": {
+      "placeholders": [],
+      "text": {
+        "he": "מניקור",
+        "ar": "مانيكير",
+        "en": "Manicure"
+      }
+    },
+    "types.beauty.services.manicure.includes": {
+      "placeholders": [],
+      "text": {
+        "he": "עיצוב ולק",
+        "ar": "تشكيل وطلاء",
+        "en": "Shape and polish"
+      }
+    },
+    "types.beauty.services.pedicure.name": {
+      "placeholders": [],
+      "text": {
+        "he": "פדיקור",
+        "ar": "باديكير",
+        "en": "Pedicure"
+      }
+    },
+    "types.beauty.services.pedicure.includes": {
+      "placeholders": [],
+      "text": {
+        "he": "טיפול כפות רגליים ולק",
+        "ar": "عناية بالقدمين وطلاء",
+        "en": "Foot care and polish"
+      }
+    },
+    "types.beauty.services.brows.name": {
+      "placeholders": [],
+      "text": {
+        "he": "עיצוב גבות",
+        "ar": "تشكيل الحواجب",
+        "en": "Brow shaping"
+      }
+    },
+    "types.beauty.services.brows.includes": {
+      "placeholders": [],
+      "text": {
+        "he": "שעווה או פינצטה",
+        "ar": "شمع أو ملقط",
+        "en": "Wax or tweezers"
+      }
+    },
+    "types.clinic.name": {
+      "placeholders": [],
+      "text": {
+        "he": "קליניקה",
+        "ar": "عيادة",
+        "en": "Clinic"
+      }
+    },
+    "types.clinic.services.first_visit.name": {
+      "placeholders": [],
+      "text": {
+        "he": "פגישה ראשונה",
+        "ar": "الزيارة الأولى",
+        "en": "First visit"
+      }
+    },
+    "types.clinic.services.first_visit.includes": {
+      "placeholders": [],
+      "text": {
+        "he": "היכרות ובדיקה",
+        "ar": "تعارف وتقييم",
+        "en": "Getting to know you and an assessment"
+      }
+    },
+    "types.clinic.services.follow_up.name": {
+      "placeholders": [],
+      "text": {
+        "he": "פגישת המשך",
+        "ar": "زيارة متابعة",
+        "en": "Follow-up"
+      }
+    },
+    "types.clinic.services.short_consult.name": {
+      "placeholders": [],
+      "text": {
+        "he": "התייעצות קצרה",
+        "ar": "استشارة قصيرة",
+        "en": "Short consultation"
+      }
+    },
+    "types.clinic.services.short_consult.includes": {
+      "placeholders": [],
+      "text": {
+        "he": "ללא תשלום",
+        "ar": "مجانًا",
+        "en": "Free"
+      }
+    },
+    "types.grooming.name": {
+      "placeholders": [],
+      "text": {
+        "he": "מספרה לבעלי חיים",
+        "ar": "تجميل الحيوانات",
+        "en": "Pet grooming"
+      }
+    },
+    "types.grooming.services.cat.name": {
+      "placeholders": [],
+      "text": {
+        "he": "חתול",
+        "ar": "قطة",
+        "en": "Cat"
+      }
+    },
+    "types.grooming.services.cat.includes": {
+      "placeholders": [],
+      "text": {
+        "he": "גילוח או תספורת, ציפורניים, רחצה",
+        "ar": "حلاقة أو قص، أظافر، استحمام",
+        "en": "Shave or cut, nails, bath"
+      }
+    },
+    "types.grooming.services.dog_small.name": {
+      "placeholders": [],
+      "text": {
+        "he": "כלב קטן",
+        "ar": "كلب صغير",
+        "en": "Small dog"
+      }
+    },
+    "types.grooming.services.dog_small.includes": {
+      "placeholders": [],
+      "text": {
+        "he": "תספורת, רחצה, ציפורניים",
+        "ar": "قص، استحمام، أظافر",
+        "en": "Cut, bath, nails"
+      }
+    },
+    "types.grooming.services.dog_large.name": {
+      "placeholders": [],
+      "text": {
+        "he": "כלב גדול",
+        "ar": "كلب كبير",
+        "en": "Large dog"
+      }
+    },
+    "types.grooming.services.dog_large.includes": {
+      "placeholders": [],
+      "text": {
+        "he": "תספורת, רחצה, ציפורניים",
+        "ar": "قص، استحمام، أظافر",
+        "en": "Cut, bath, nails"
+      }
+    },
+    "types.grooming.services.puppy.name": {
+      "placeholders": [],
+      "text": {
+        "he": "גור",
+        "ar": "جرو",
+        "en": "Puppy"
+      }
+    },
+    "types.grooming.services.puppy.includes": {
+      "placeholders": [],
+      "text": {
+        "he": "רחצה, הברשה וציפורניים",
+        "ar": "استحمام وتمشيط وأظافر",
+        "en": "Bath, brushing and nails"
+      }
+    },
+    "types.grooming.services.nails.name": {
+      "placeholders": [],
+      "text": {
+        "he": "גזיזת ציפורניים",
+        "ar": "قص الأظافر",
+        "en": "Nail trim"
+      }
+    },
+    "types.other.name": {
+      "placeholders": [],
+      "text": {
+        "he": "אחר",
+        "ar": "أخرى",
+        "en": "Other"
+      }
+    },
     "modern.eyebrow": {
       "placeholders": [],
       "text": {

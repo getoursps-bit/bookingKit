@@ -25,6 +25,110 @@
     "myBooking": "موعدي",
     "a11yShort": "إمكانية الوصول"
   },
+  "types": {
+    "general": {
+      "name": "عام",
+      "services": {
+        "short": {
+          "name": "موعد قصير",
+          "includes": "حوالي 30 دقيقة"
+        },
+        "long": {
+          "name": "موعد طويل",
+          "includes": "حوالي ساعة"
+        },
+        "consult": {
+          "name": "استشارة",
+          "includes": "تعارف قصير، مجانًا"
+        }
+      }
+    },
+    "hair": {
+      "name": "صالون شعر",
+      "services": {
+        "womens_cut": {
+          "name": "قص شعر نسائي",
+          "includes": "غسل وقص وتصفيف"
+        },
+        "mens_cut": {
+          "name": "قص شعر رجالي",
+          "includes": "قص وتصفيف"
+        },
+        "colour": {
+          "name": "صبغة",
+          "includes": "جذور أو صبغة كاملة"
+        },
+        "blow_dry": {
+          "name": "تصفيف",
+          "includes": "غسل وتصفيف"
+        }
+      }
+    },
+    "beauty": {
+      "name": "تجميل",
+      "services": {
+        "facial": {
+          "name": "علاج الوجه",
+          "includes": "تنظيف وتقشير وقناع"
+        },
+        "manicure": {
+          "name": "مانيكير",
+          "includes": "تشكيل وطلاء"
+        },
+        "pedicure": {
+          "name": "باديكير",
+          "includes": "عناية بالقدمين وطلاء"
+        },
+        "brows": {
+          "name": "تشكيل الحواجب",
+          "includes": "شمع أو ملقط"
+        }
+      }
+    },
+    "clinic": {
+      "name": "عيادة",
+      "services": {
+        "first_visit": {
+          "name": "الزيارة الأولى",
+          "includes": "تعارف وتقييم"
+        },
+        "follow_up": {
+          "name": "زيارة متابعة"
+        },
+        "short_consult": {
+          "name": "استشارة قصيرة",
+          "includes": "مجانًا"
+        }
+      }
+    },
+    "grooming": {
+      "name": "تجميل الحيوانات",
+      "services": {
+        "cat": {
+          "name": "قطة",
+          "includes": "حلاقة أو قص، أظافر، استحمام"
+        },
+        "dog_small": {
+          "name": "كلب صغير",
+          "includes": "قص، استحمام، أظافر"
+        },
+        "dog_large": {
+          "name": "كلب كبير",
+          "includes": "قص، استحمام، أظافر"
+        },
+        "puppy": {
+          "name": "جرو",
+          "includes": "استحمام وتمشيط وأظافر"
+        },
+        "nails": {
+          "name": "قص الأظافر"
+        }
+      }
+    },
+    "other": {
+      "name": "أخرى"
+    }
+  },
   "modern": {
     "eyebrow": "حجز المواعيد عبر الإنترنت",
     "tagline": "اختر خدمة وموعدًا متاحًا، واحصل على تأكيد فورًا.",

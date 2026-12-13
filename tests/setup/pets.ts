@@ -1,4 +1,4 @@
-import { SEED as content } from "../../db/seed/structure";
+import { SEEDED as content } from "../../db/seed/structure";
 
 /**
  * A seeded service's id. Each test schema is new and the seed adds the
@@ -12,11 +12,17 @@ export function seededServiceId(key: string): number {
 
 /**
  * The service of a test booking: a small dog's care where the client has the
- * kit's grooming services, else the client's first service that books online.
+ * kit's grooming services, else the client's longest service that books online
+ * (the tests' times assume about an hour or more).
  */
+function longestOnline(): number {
+  const online = content.services.filter((service) => service.bookable_online);
+  const longest = online.reduce((a, b) => (b.duration_min > a.duration_min ? b : a));
+  return content.services.indexOf(longest) + 1;
+}
 const USUAL_SERVICE = content.services.some((service) => service.key === "dog_small")
   ? seededServiceId("dog_small")
-  : content.services.findIndex((service) => service.bookable_online) + 1;
+  : longestOnline();
 
 const dog = { species: "dog", name: "בדיקה", vetName: "מרפאת בדיקה", vaccinesConfirmed: true } as const;
 

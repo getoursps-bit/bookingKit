@@ -11,6 +11,7 @@ const checked = client as Client;
 export const brand = checked.brand;
 export const theme = checked.theme;
 export const languages = checked.languages;
+export const startingServices = checked.startingServices;
 
 /** The public site's layout (see `theme.style` in brand.schema.ts). */
 export const siteStyle = theme.style ?? "classic";

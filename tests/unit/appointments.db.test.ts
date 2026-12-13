@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { SEED as seedData } from "../../db/seed/structure";
+import { SEEDED as seedData } from "../../db/seed/structure";
 import type pg from "pg";
 import { describe, expect, it } from "vitest";
 import { seed } from "../../db/seed/seed";

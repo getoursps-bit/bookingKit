@@ -90,6 +90,12 @@ export const clientSchema = z
     languages: z.strictObject({ default: language, others: z.array(language) }),
     /** The extensions that are on: folder names under extensions/. */
     extensions: z.array(z.string().regex(/^[a-z][a-z0-9-]*$/, "an extension's folder name")),
+    /**
+     * A business type from db/seed/types.json whose services and standard hours
+     * the seed starts with, instead of db/seed/data.json (and no products).
+     * Left out: data.json, as before.
+     */
+    startingServices: z.enum(["general", "hair", "beauty", "clinic", "grooming"]).optional(),
     brand: z.strictObject({
       /** The business name per language: browser title, app name, emails, and the start value the owner can change. */
       name: z.record(language, z.string().min(1)),

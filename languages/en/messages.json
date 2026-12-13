@@ -25,6 +25,110 @@
     "myBooking": "My appointment",
     "a11yShort": "Accessibility"
   },
+  "types": {
+    "general": {
+      "name": "General",
+      "services": {
+        "short": {
+          "name": "Short appointment",
+          "includes": "About 30 minutes"
+        },
+        "long": {
+          "name": "Long appointment",
+          "includes": "About an hour"
+        },
+        "consult": {
+          "name": "Consultation",
+          "includes": "A short first talk, free"
+        }
+      }
+    },
+    "hair": {
+      "name": "Hair salon",
+      "services": {
+        "womens_cut": {
+          "name": "Women's cut",
+          "includes": "Wash, cut and blow-dry"
+        },
+        "mens_cut": {
+          "name": "Men's cut",
+          "includes": "Cut and style"
+        },
+        "colour": {
+          "name": "Colour",
+          "includes": "Roots or full colour"
+        },
+        "blow_dry": {
+          "name": "Blow-dry",
+          "includes": "Wash and blow-dry"
+        }
+      }
+    },
+    "beauty": {
+      "name": "Beauty",
+      "services": {
+        "facial": {
+          "name": "Facial",
+          "includes": "Cleansing, peeling and mask"
+        },
+        "manicure": {
+          "name": "Manicure",
+          "includes": "Shape and polish"
+        },
+        "pedicure": {
+          "name": "Pedicure",
+          "includes": "Foot care and polish"
+        },
+        "brows": {
+          "name": "Brow shaping",
+          "includes": "Wax or tweezers"
+        }
+      }
+    },
+    "clinic": {
+      "name": "Clinic",
+      "services": {
+        "first_visit": {
+          "name": "First visit",
+          "includes": "Getting to know you and an assessment"
+        },
+        "follow_up": {
+          "name": "Follow-up"
+        },
+        "short_consult": {
+          "name": "Short consultation",
+          "includes": "Free"
+        }
+      }
+    },
+    "grooming": {
+      "name": "Pet grooming",
+      "services": {
+        "cat": {
+          "name": "Cat",
+          "includes": "Shave or cut, nails, bath"
+        },
+        "dog_small": {
+          "name": "Small dog",
+          "includes": "Cut, bath, nails"
+        },
+        "dog_large": {
+          "name": "Large dog",
+          "includes": "Cut, bath, nails"
+        },
+        "puppy": {
+          "name": "Puppy",
+          "includes": "Bath, brushing and nails"
+        },
+        "nails": {
+          "name": "Nail trim"
+        }
+      }
+    },
+    "other": {
+      "name": "Other"
+    }
+  },
   "modern": {
     "eyebrow": "Online booking",
     "tagline": "Pick a service and a free time, and get a confirmation right away.",
