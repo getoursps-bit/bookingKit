@@ -56,7 +56,7 @@ function Menu({ className = "", up = false }: Props) {
         </span>
       </summary>
       <ul
-        className={`absolute end-0 z-50 flex min-w-40 flex-col rounded-card border border-line bg-surface p-1.5 text-ink shadow-[var(--shadow-float)] ${
+        className={`absolute end-0 z-50 flex min-w-40 flex-col overflow-hidden rounded-[10px] border border-line bg-surface p-1 text-ink shadow-[var(--shadow-float)] ${
           up ? "bottom-full mb-2" : "top-full mt-2"
         }`}
       >
@@ -68,7 +68,7 @@ function Menu({ className = "", up = false }: Props) {
               lang={code}
               hrefLang={code}
               aria-current={code === locale ? "true" : undefined}
-              className="flex min-h-11 items-center justify-between gap-3 rounded-control px-3 text-[15px] font-semibold text-ink no-underline hover:bg-paper hover:text-ink aria-[current]:text-brand"
+              className="flex min-h-11 items-center justify-between gap-3 rounded-[6px] px-3 text-[15px] font-semibold text-ink no-underline hover:bg-paper hover:text-ink aria-[current]:text-brand"
             >
               {PACKS[code].name}
               <span className="text-xs font-bold text-ink-muted uppercase">{code}</span>
