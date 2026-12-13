@@ -1,13 +1,12 @@
 import { cookies } from "next/headers";
-import { brand } from "@/brand";
 import { Alert } from "@/views/parts/booking/parts";
 import { SubmitButton } from "@/views/parts/booking/SubmitButton";
-import { Icon } from "@/views/parts/ui/Icon";
 import { getI18n } from "@/i18n/server";
 import { isMessageKey } from "@/i18n/keys";
 import { CSRF_COOKIE } from "@/core/platform/security";
 import { MIN_PASSWORD_LENGTH } from "@/core/platform/staff/auth";
 import { openInvite } from "@/core/platform/staff/team";
+import { BrandMark } from "@/views/parts/ui/BrandMark";
 
 export async function generateMetadata() {
   const { t } = await getI18n();
@@ -46,7 +45,7 @@ export default async function InvitePage({
     >
       <div className="flex items-center gap-3">
         <span className="grid size-12 place-items-center rounded-2xl bg-brand text-brand-ink">
-          <Icon name={brand.mark} size={24} />
+          <BrandMark size={24} />
         </span>
         <h1 className="text-2xl font-extrabold">{t("invite.title")}</h1>
       </div>

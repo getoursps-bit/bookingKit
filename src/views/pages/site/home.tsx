@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { brand, siteStyle } from "@/brand";
+import { siteStyle } from "@/brand";
 import ModernHome from "./home-modern";
 import { CloudEdge } from "@/views/parts/site/CloudEdge";
 import { InstallButton } from "@/views/parts/site/InstallButton";
@@ -21,6 +21,7 @@ import { getSiteData, isNoindex } from "@/core/website/site";
 import { getStorage } from "@/core/platform/storage";
 import { formatLocal, localDateOf } from "@/core/platform/time";
 import { closestText, freeTimes, freeTitle, openStatus } from "@/views/parts/site/freeTimes";
+import { BrandMark } from "@/views/parts/ui/BrandMark";
 
 // The home page from the "v3" design (docs/reference/templates/temp2): the
 // cover in an arch, a slogan, and a white card with the next free times and
@@ -116,7 +117,7 @@ async function ClassicHome() {
               <img src={coverUrl} alt="" fetchPriority="high" className="size-full object-cover" />
             ) : (
               <div aria-hidden="true" className="grid size-full place-items-center text-brand/30">
-                <Icon name={brand.mark} size={140} strokeWidth={1.4} />
+                <BrandMark size={140} strokeWidth={1.4} />
               </div>
             )}
           </div>
@@ -130,7 +131,7 @@ async function ClassicHome() {
             aria-hidden="true"
             className="absolute top-[120px] -start-1.5 grid size-16 -rotate-10 place-items-center rounded-full bg-tint-yellow text-tint-yellow-ink md:top-auto md:bottom-[120px] md:start-0 md:size-[140px] md:rotate-0 md:border-6 md:border-canvas"
           >
-            <Icon name={brand.mark} size={30} strokeWidth={2} className="md:size-14" />
+            <BrandMark size={30} strokeWidth={2} className="md:size-14" />
           </span>
         </div>
 
@@ -349,7 +350,7 @@ async function ClassicHome() {
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={imageUrl} alt="" loading="lazy" className="size-full object-cover" />
                         ) : (
-                          <Icon name={brand.mark} size={36} className="text-ink-muted" />
+                          <BrandMark size={36} className="text-ink-muted" />
                         )}
                       </span>
                       <h3 className="text-base leading-tight md:text-lg">

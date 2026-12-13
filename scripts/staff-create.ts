@@ -7,7 +7,7 @@
 // usually invited from the owner area's team page instead.
 import { createInterface } from "node:readline/promises";
 import { closePool } from "../src/core/platform/db";
-import { hashPassword, MIN_PASSWORD_LENGTH, newTotpSecret, saveStaff } from "../src/core/platform/staff/auth";
+import { hashPassword, MIN_PASSWORD_LENGTH, businessName, newTotpSecret, saveStaff } from "../src/core/platform/staff/auth";
 import { isRole, ROLES } from "../src/core/platform/staff/permissions";
 
 async function main(): Promise<void> {
@@ -27,7 +27,7 @@ async function main(): Promise<void> {
   if (password.length < MIN_PASSWORD_LENGTH) {
     throw new Error(`The password must have at least ${MIN_PASSWORD_LENGTH} characters`);
   }
-  const totp = newTotpSecret(email);
+  const totp = newTotpSecret(email, await businessName());
   await saveStaff(email, await hashPassword(password), totp.secret, undefined, role);
   console.log(`Staff account ready: ${email}${role ? ` (${role})` : ""}`);
   console.log("Add this to an authenticator app (scan as a link or type the key):");

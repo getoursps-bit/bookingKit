@@ -1,13 +1,12 @@
 import { generateSecret, generateURI, verify as verifyTotp } from "otplib";
-import { brandName } from "@/brand";
-import { DEFAULT_LOCALE, type Locale } from "../../../i18n/locales";
+import type { Locale } from "../../../i18n/locales";
 import { writeAudit } from "../audit";
 import { getConfig } from "../config";
 import { type Db, getPool, query, withTransaction } from "../db";
 import { newRawToken, secretHash } from "../identity/hash";
 import { Notify } from "../notify";
 import { claimOne } from "../outbox";
-import { hashPassword, MIN_PASSWORD_LENGTH } from "./auth";
+import { businessName, hashPassword, MIN_PASSWORD_LENGTH } from "./auth";
 import { isRole, type Role } from "./permissions";
 
 // R9.1 and R9.4: the people who can sign in to the owner area. The owner
@@ -169,7 +168,7 @@ export async function openInvite(raw: string, db: Db = getPool()): Promise<OpenI
     email: row.email,
     role: row.role,
     key: row.secret,
-    uri: generateURI({ issuer: brandName(DEFAULT_LOCALE), label: row.email, secret: row.secret }),
+    uri: generateURI({ issuer: await businessName(db), label: row.email, secret: row.secret }),
   };
 }
 

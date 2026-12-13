@@ -1,6 +1,5 @@
-import { brand } from "@/brand";
-import { Icon } from "@/views/parts/ui/Icon";
 import { getI18n } from "@/i18n/server";
+import { BrandMark } from "@/views/parts/ui/BrandMark";
 
 export async function generateMetadata() {
   const { t } = await getI18n();
@@ -15,7 +14,7 @@ export default async function OfflinePage() {
     <main id="main" className="grid flex-1 place-items-center p-6">
       <div className="card flex max-w-sm flex-col items-center gap-4 p-8 text-center">
         <span className="grid size-16 place-items-center rounded-full bg-brand-soft text-brand">
-          <Icon name={brand.mark} size={32} />
+          <BrandMark size={32} />
         </span>
         <h1 className="text-2xl font-extrabold">{t("offline.title")}</h1>
         <p className="text-ink-muted">{t("offline.text")}</p>

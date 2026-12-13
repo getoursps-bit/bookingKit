@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { brand, siteStyle } from "@/brand";
-import { Icon } from "@/views/parts/ui/Icon";
+import { siteStyle } from "@/brand";
 import { pick } from "@/i18n/content";
 import { getI18n } from "@/i18n/server";
 import type { BusinessProfile } from "@/core/website/content";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { MobileMenu } from "./MobileMenu";
 import { NavLinks } from "./NavLinks";
+import { BrandMark } from "@/views/parts/ui/BrandMark";
 
 /** The logo, or the brand mark, in a soft blob (classic) or a rounded square (modern). */
 export function Logo({ url, size }: { url: string | null; size: "sm" | "lg" }) {
@@ -17,7 +17,7 @@ export function Logo({ url, size }: { url: string | null; size: "sm" | "lg" }) {
     <img src={url} alt="" className={`${box} ${shape} shrink-0 bg-paper object-cover`} />
   ) : (
     <span aria-hidden="true" className={`${box} ${shape} grid shrink-0 place-items-center bg-paper text-brand`}>
-      <Icon name={brand.mark} size={size === "sm" ? 24 : 36} strokeWidth={2} />
+      <BrandMark size={size === "sm" ? 24 : 36} strokeWidth={2} />
     </span>
   );
 }

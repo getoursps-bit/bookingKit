@@ -233,9 +233,15 @@ export async function resetPassword(
   return done ? { ok: true } : { ok: false, reason: "Code" };
 }
 
-export function newTotpSecret(email: string): { secret: string; uri: string } {
+/** The business name the owner set (it names the account in the authenticator app); client.json's when there is none. */
+export async function businessName(db?: Db): Promise<string> {
+  const [row] = await query<{ name: string }>("select name from business_profile where id = 1", [], db).catch(() => []);
+  return row?.name ?? brandName(DEFAULT_LOCALE);
+}
+
+export function newTotpSecret(email: string, issuer: string = brandName(DEFAULT_LOCALE)): { secret: string; uri: string } {
   const secret = generateSecret();
-  return { secret, uri: generateURI({ issuer: brandName(DEFAULT_LOCALE), label: email, secret }) };
+  return { secret, uri: generateURI({ issuer, label: email, secret }) };
 }
 
 export async function createSession(

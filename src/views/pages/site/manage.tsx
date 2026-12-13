@@ -1,6 +1,5 @@
 import { Fragment } from "react";
 import { cookies } from "next/headers";
-import { brand } from "@/brand";
 import { extensionViews } from "@/extension/views";
 import { Alert, errorText } from "@/views/parts/booking/parts";
 import { SubmitButton } from "@/views/parts/booking/SubmitButton";
@@ -20,6 +19,7 @@ import { CSRF_COOKIE } from "@/core/platform/security";
 import { pageMetadata } from "@/core/website/seo";
 import { getSiteData } from "@/core/website/site";
 import { localDateOf } from "@/core/platform/time";
+import { BrandMark } from "@/views/parts/ui/BrandMark";
 
 
 export async function generateMetadata() {
@@ -158,7 +158,7 @@ export default async function ManagePage({
                 <ul className="flex flex-col gap-2">
                   {view.lines.map((line, index) => (
                     <li key={index} className="flex items-center gap-3 rounded-2xl bg-paper p-3">
-                      <Icon name={brand.mark} className="text-brand" />
+                      <BrandMark className="text-brand" />
                       <span className="flex-1">
                         {line.label ? <span className="font-bold">{line.label} · </span> : null}
                         {line.serviceName}

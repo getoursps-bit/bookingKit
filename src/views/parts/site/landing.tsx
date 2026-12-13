@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { brand } from "@/brand";
 import { Icon } from "@/views/parts/ui/Icon";
 import { getI18n } from "@/i18n/server";
 import type { Service } from "@/core/booking/catalog";
 import { ServiceCard } from "./cards";
 import { GalleryGrid, type GalleryItem } from "./GalleryGrid";
+import { BrandMark } from "@/views/parts/ui/BrandMark";
 
 // Sections composed into the home page and the campaign landing pages.
 
@@ -126,7 +126,7 @@ export async function Hero({
         <img src={imageUrl} alt="" className="h-64 w-full rounded-card bg-placeholder object-cover md:h-[420px]" />
       ) : (
         <div aria-hidden="true" className="hidden h-[420px] place-items-center rounded-card bg-paper text-line-strong md:grid">
-          <Icon name={brand.mark} size={140} strokeWidth={1.2} />
+          <BrandMark size={140} strokeWidth={1.2} />
         </div>
       )}
     </section>

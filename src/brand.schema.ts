@@ -57,6 +57,7 @@ export type FontId = keyof typeof FONTS;
 
 /** Icons that can be the brand mark. Closed shapes only: the app icon fills the shape. */
 export const BRAND_MARKS = ["paw", "sparkle", "navigate", "chat"] as const;
+export type BrandMark = (typeof BRAND_MARKS)[number];
 
 /** Icons that can stand for the services (menu, owner menu, services page). */
 export const SERVICE_ICONS = ["scissors", "sparkle", "paw", "cup"] as const;

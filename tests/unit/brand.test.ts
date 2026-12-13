@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { generated, localesOf, readClient } from "../../scripts/apply-client";
 import { brandName } from "../../src/brand";
 import type { ThemeColor } from "../../src/brand.schema";
+import { COLOUR_PRESETS } from "../../src/core/website/colours";
 import { flatten } from "../../src/i18n/flatten";
 import { LOCALES } from "../../src/i18n/locales";
 import type { MessageKey } from "../../src/i18n/t";
@@ -124,4 +125,14 @@ describe("the rest of the code", () => {
       .map((file) => path.relative(ROOT, file));
     expect(found).toEqual([]);
   });
+});
+
+describe("the colour presets the owner can pick", () => {
+  for (const [name, set] of Object.entries(COLOUR_PRESETS)) {
+    it(`${name}: white on each shade, and the brand on the page and its soft tint, are readable (4.5:1)`, () => {
+      for (const shade of [set.brand, set.strong, set.deep]) expect(contrast("#ffffff", shade)).toBeGreaterThanOrEqual(4.5);
+      for (const page of [client.theme.colors.canvas, client.theme.colors.surface, client.theme.colors.paper, set.soft])
+        expect(contrast(set.brand, page)).toBeGreaterThanOrEqual(4.5);
+    });
+  }
 });

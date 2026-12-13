@@ -1,4 +1,3 @@
-import { brand } from "@/brand";
 import { Icon } from "@/views/parts/ui/Icon";
 import { pick } from "@/i18n/content";
 import { formatPrice } from "@/i18n/format";
@@ -6,6 +5,7 @@ import { getI18n } from "@/i18n/server";
 import type { Service } from "@/core/booking/catalog";
 import type { Product } from "@/core/website/content";
 import { Duration, Price } from "./values";
+import { BrandMark } from "@/views/parts/ui/BrandMark";
 
 /** A service: name and who it is for, what it includes, "from" price, length and "Choose". */
 export async function ServiceCard({
@@ -150,7 +150,7 @@ export async function ProductCard({
             compact ? "aspect-square" : "h-40"
           }`}
         >
-          <Icon name={brand.mark} size={40} />
+          <BrandMark size={40} />
         </div>
       )}
       <Heading className="mt-1 text-[15px] leading-snug font-medium md:text-base">

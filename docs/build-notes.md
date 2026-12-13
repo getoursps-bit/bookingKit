@@ -1035,3 +1035,11 @@ What: `db/seed/types.json` lists business types (general, hair, beauty, clinic, 
 Verified: typecheck, lint, `pnpm lang:check`; unit tests for the default client (271) and the sample client (272); the local site shows the three general services and the standard hours.
 
 Not done: browser tests not run. The header still links to products and the gallery when they are empty.
+
+## The name, mark and colour come from the database (D11, 2026-12-13)
+
+What: `getIdentity()` (`src/core/website/identity.ts`, once per request) gives the business name (business profile, per language), the mark (setting `brand.mark`) and the brand colour (setting `brand.colour`, one of `COLOUR_PRESETS` in `src/core/website/colours.ts`: teal, blue, violet, rose, green, slate), each falling back to `client.json`. Used by the page text (`{brand}` in the strings, `src/i18n/request.ts`; `messagesFor` takes the name), the root layout (a `<style>` laying the picked colours over `brand.css`, and the browser's theme colour), `BrandMark` (every server-rendered place that showed `brand.mark`), both app manifests and the app icons (now drawn per request), and the authenticator app's account name (`businessName()` in `staff/auth.ts`, so platform code reads the profile with its own query). These are what the setup page will write.
+
+Verified: typecheck, lint, unit tests (271; a new test checks every preset: white on its shades and the brand on the page and its soft tint at 4.5:1, which made the green darker); on the local site a picked rose colour, chat mark and another name showed in the page, header, manifest and app icon, then were reset.
+
+Not done: the owner calendar (a browser component) and outgoing email subjects without a subject still use `client.json`'s mark and name; message templates were seeded with the name and are not renamed yet (the setup page will do it). No settings screen for colour and mark yet (the setup page comes first). Browser tests not run.

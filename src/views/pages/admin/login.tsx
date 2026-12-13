@@ -1,15 +1,14 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { brand } from "@/brand";
 import { Alert } from "@/views/parts/booking/parts";
 import { SubmitButton } from "@/views/parts/booking/SubmitButton";
-import { Icon } from "@/views/parts/ui/Icon";
 import { LanguageSwitch } from "@/views/parts/admin/LanguageSwitch";
 import { getI18n } from "@/i18n/server";
 import type { Translate } from "@/i18n/t";
 import { isMessageKey } from "@/i18n/keys";
 import { getFeatures } from "@/core/platform/features";
 import { CSRF_COOKIE } from "@/core/platform/security";
+import { BrandMark } from "@/views/parts/ui/BrandMark";
 import {
   EMAIL_CODE_TTL_MIN,
   EMAIL_PENDING_COOKIE,
@@ -80,7 +79,7 @@ export default async function LoginPage({
     >
       <div className="flex items-center gap-3">
         <span className="grid size-12 place-items-center rounded-2xl bg-brand text-brand-ink">
-          <Icon name={brand.mark} size={24} />
+          <BrandMark size={24} />
         </span>
         <h1 className="text-2xl font-extrabold">{title}</h1>
       </div>

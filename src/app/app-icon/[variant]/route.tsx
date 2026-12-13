@@ -1,9 +1,10 @@
 import { ImageResponse } from "next/og";
-import { brand, theme } from "@/brand";
+import { theme } from "@/brand";
+import { getIdentity } from "@/core/website/identity";
 import { ICON_PATHS } from "@/views/parts/ui/Icon";
 
-// App icons drawn at build time from the brand mark, so there are no image
-// files to keep in sync. "maskable-512" keeps the mark inside the safe zone
+// App icons drawn from the brand mark and colour (the owner's, else
+// client.json's), so there are no image files to keep in sync. "maskable-512" keeps the mark inside the safe zone
 // that Android crops to a circle or squircle.
 const VARIANTS: Record<string, { size: number; mark: number; rounded: boolean }> = {
   "96": { size: 96, mark: 0.62, rounded: true },
@@ -13,17 +14,17 @@ const VARIANTS: Record<string, { size: number; mark: number; rounded: boolean }>
   "maskable-512": { size: 512, mark: 0.5, rounded: false },
 };
 
-export const dynamic = "force-static";
-
-export function generateStaticParams() {
-  return Object.keys(VARIANTS).map((variant) => ({ variant }));
-}
+export const dynamic = "force-dynamic";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ variant: string }> }) {
   const { variant } = await params;
   const spec = VARIANTS[variant];
   if (!spec) return new Response(null, { status: 404 });
   const mark = Math.round(spec.size * spec.mark);
+  const identity = await getIdentity();
+  const gradient = identity.picked
+    ? { from: identity.colours.brand, to: identity.colours.deep, mark: "#ffffff" }
+    : theme.appIcon;
   return new ImageResponse(
     <div
       style={{
@@ -32,12 +33,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ var
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: `linear-gradient(135deg, ${theme.appIcon.from} 0%, ${theme.appIcon.to} 100%)`,
+        background: `linear-gradient(135deg, ${gradient.from} 0%, ${gradient.to} 100%)`,
         borderRadius: spec.rounded ? spec.size * 0.22 : 0,
       }}
     >
-      <svg width={mark} height={mark} viewBox="0 0 24 24" fill={theme.appIcon.mark}>
-        <path d={ICON_PATHS[brand.mark]} />
+      <svg width={mark} height={mark} viewBox="0 0 24 24" fill={gradient.mark}>
+        <path d={ICON_PATHS[identity.mark]} />
       </svg>
     </div>,
     { width: spec.size, height: spec.size },

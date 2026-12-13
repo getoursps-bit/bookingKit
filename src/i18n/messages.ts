@@ -30,8 +30,7 @@ function merge(base: Group, extra: Group): Group {
 }
 
 /** A language's strings, the enabled extensions' strings and the client's own wording (client.json), in that order. */
-function forClient(locale: Locale, base: Messages): Messages {
-  const name = brandName(locale);
+function forClient(locale: Locale, base: Messages, name: string): Messages {
   let strings = named(base, name);
   for (const extension of extensions()) {
     const own = extension.messages?.[locale];
@@ -50,10 +49,16 @@ function forClient(locale: Locale, base: Messages): Messages {
 const packs: Record<Locale, Messages> = PACK_MESSAGES;
 // Built on first use, not on import: an extension's own code reads strings too,
 // so the registry and this file would otherwise wait on each other.
-const ready = new Map<Locale, Messages>();
+const ready = new Map<string, Messages>();
 
-export function messagesFor(locale: Locale): Messages {
-  let strings = ready.get(locale);
-  if (!strings) ready.set(locale, (strings = forClient(locale, packs[locale])));
+/** A language's strings with `{brand}` filled: the name the owner set (see getIdentity), else client.json's. */
+export function messagesFor(locale: Locale, name: string = brandName(locale)): Messages {
+  const key = `${locale}\n${name}`;
+  let strings = ready.get(key);
+  if (!strings) {
+    // The owner rarely renames the business; an old name's strings are dropped rather than kept.
+    for (const old of ready.keys()) if (old.startsWith(`${locale}\n`)) ready.delete(old);
+    ready.set(key, (strings = forClient(locale, packs[locale], name)));
+  }
   return strings;
 }

@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
-import { theme } from "@/brand";
 import { SkipLink } from "@/views/parts/ui/SkipLink";
 import { getI18n } from "@/i18n/server";
+import { getIdentity, identityStyle } from "@/core/website/identity";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,19 +18,29 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  // Lets the bottom bar sit under the iPhone home indicator, padded by safe-area insets.
-  viewportFit: "cover",
-  themeColor: theme.colors.brand,
-};
+export async function generateViewport(): Promise<Viewport> {
+  const { colours } = await getIdentity();
+  return {
+    width: "device-width",
+    initialScale: 1,
+    // Lets the bottom bar sit under the iPhone home indicator, padded by safe-area insets.
+    viewportFit: "cover",
+    themeColor: colours.brand,
+  };
+}
 
 /** Shell shared by the public site and the admin: page language and direction. Each group adds its own header. */
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const { locale, dir } = await getI18n();
+  // The owner's brand colour (setup page) over client.json's.
+  const colours = identityStyle(await getIdentity());
   return (
     <html lang={locale} dir={dir}>
+      {colours ? (
+        <head>
+          <style>{colours}</style>
+        </head>
+      ) : null}
       <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider>
           <SkipLink />

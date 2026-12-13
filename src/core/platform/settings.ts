@@ -2,6 +2,7 @@ import { z } from "zod";
 import { extensions } from "../../extension/registry";
 import { type Db, query, withTransaction } from "./db";
 import { writeAudit } from "./audit";
+import { BRAND_MARKS } from "../../brand.schema";
 
 const minutes = (max: number) => z.number().int().min(0).max(max);
 const phone = z
@@ -28,6 +29,9 @@ const SETTINGS_SCHEMA = {
   "whatsapp.senderNumber": phone.default(null),
   "whatsapp.chatNumber": phone.default(null),
   "cap.messagesMonthly": z.number().int().min(0).default(1000),
+  /** The brand colour and mark the owner picked (setup page); null keeps client.json's. Names from src/core/website/colours.ts and BRAND_MARKS. */
+  "brand.colour": z.enum(["teal", "blue", "violet", "rose", "green", "slate"]).nullable().default(null),
+  "brand.mark": z.enum(BRAND_MARKS).nullable().default(null),
 } as const;
 
 type Schema = typeof SETTINGS_SCHEMA;

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { brand } from "@/brand";
 import { InstallButton } from "@/views/parts/site/InstallButton";
 import { contactButtons } from "@/views/parts/site/ContactButtons";
 import { HoursTable } from "@/views/parts/site/HoursTable";
@@ -19,6 +18,7 @@ import { formatLocal, localDateOf } from "@/core/platform/time";
 import { listGallery, listProducts } from "@/core/website/content";
 import { jsonLdString, localBusinessJsonLd } from "@/core/website/seo";
 import { getSiteData } from "@/core/website/site";
+import { BrandMark } from "@/views/parts/ui/BrandMark";
 
 // The home page in the modern layout (`theme.style: "modern"`): straight
 // lines and plain cards that suit any business. The name and tagline with the
@@ -246,7 +246,7 @@ export default async function ModernHome() {
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={imageUrl} alt="" loading="lazy" className="size-full object-cover" />
                       ) : (
-                        <Icon name={brand.mark} size={32} className="text-ink-muted" />
+                        <BrandMark size={32} className="text-ink-muted" />
                       )}
                     </span>
                     <h3 className="text-[15px] leading-tight font-bold md:text-base">

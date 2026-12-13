@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { brand } from "@/brand";
 import { AdminFrame } from "@/views/parts/admin/AdminFrame";
 import { AdminNav } from "@/views/parts/admin/AdminNav";
 import { AdminServiceWorker } from "@/views/parts/admin/AdminPush";
@@ -8,6 +7,7 @@ import { extensionAdminPages } from "@/extension/views";
 import { getI18n } from "@/i18n/server";
 import { permissionsOf } from "@/core/platform/staff/permissions";
 import { requireStaffPage } from "@/core/platform/staff/session";
+import { BrandMark } from "@/views/parts/ui/BrandMark";
 
 /** Every admin page needs a signed-in staff member; the login page sits outside this group. */
 export default async function AdminLayout({ children }: { children: ReactNode }) {
@@ -23,7 +23,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             <div className="flex items-center justify-between gap-2">
               <p className="flex items-center gap-2 text-lg font-extrabold">
                 <span className="grid size-9 place-items-center rounded-full bg-brand text-brand-ink">
-                  <Icon name={brand.mark} size={18} />
+                  <BrandMark size={18} />
                 </span>
                 {t("admin.short")}
               </p>
