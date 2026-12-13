@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { brand } from "@/brand";
+import { brand, siteStyle } from "@/brand";
 import { Icon } from "@/views/parts/ui/Icon";
 import { pick } from "@/i18n/content";
 import { getI18n } from "@/i18n/server";
@@ -8,14 +8,15 @@ import { LanguageSwitch } from "./LanguageSwitch";
 import { MobileMenu } from "./MobileMenu";
 import { NavLinks } from "./NavLinks";
 
-/** The logo, or the brand mark, in a soft blob. */
+/** The logo, or the brand mark, in a soft blob (classic) or a rounded square (modern). */
 export function Logo({ url, size }: { url: string | null; size: "sm" | "lg" }) {
+  const shape = siteStyle === "modern" ? "rounded-control" : "blob";
   const box = size === "sm" ? "size-11 md:size-13" : "size-22 border-4 border-surface";
   return url ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={url} alt="" className={`${box} blob shrink-0 bg-paper object-cover`} />
+    <img src={url} alt="" className={`${box} ${shape} shrink-0 bg-paper object-cover`} />
   ) : (
-    <span aria-hidden="true" className={`${box} blob grid shrink-0 place-items-center bg-paper text-brand`}>
+    <span aria-hidden="true" className={`${box} ${shape} grid shrink-0 place-items-center bg-paper text-brand`}>
       <Icon name={brand.mark} size={size === "sm" ? 24 : 36} strokeWidth={2} />
     </span>
   );

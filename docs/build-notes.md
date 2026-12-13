@@ -1019,3 +1019,11 @@ What: the kit's own `client.json` uses `blueprints/neutral-theme.json`, the name
 Verified: `pnpm brand`; typecheck; unit tests (one assertion in `kit.test.ts` that compared a new client's look with the kit's demo look was removed, since both are now neutral).
 
 Not done: browser tests and visual snapshots not run; `pnpm verify:all` not run. A local database seeded earlier keeps its old business name (`pnpm seed` never overwrites); change it in the owner area or reset the database.
+
+## A modern layout for the public site (2026-12-13)
+
+What: `theme.style` in `client.json` (`"modern"` or `"classic"`; left out means classic, so clients made before it keep their look on `pnpm kit update`). The kit and `blueprints/neutral-theme.json` (so every `kit new` client) use modern. Modern home page `src/views/pages/site/home-modern.tsx`: the business name and tagline with the next free times beside them, three short promises (book any time, a reminder, change from the link), services as a list with a "Book" button each, photos and products in even grids, hours and location, "already booked?". No arch, blobs or scalloped edges; the header logo is a rounded square and the footer has no scalloped edge. The free-time helpers moved to `src/views/parts/site/freeTimes.ts` for both layouts. New strings `modern.*` in he, en, ar (the classic layout's wording is untouched).
+
+Verified: lint, typecheck, `pnpm lang:check`, unit tests (285); screenshots of the home page at 390 px and 1280 px.
+
+Not done: browser tests not run. Other public pages (services, contact, hours…) keep their shared look. The starting content (services, products) is still Fluffy Fur's; next: general services and business types, then the browser setup (decisions D11–D13).

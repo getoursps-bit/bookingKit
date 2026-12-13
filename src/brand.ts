@@ -12,6 +12,9 @@ export const brand = checked.brand;
 export const theme = checked.theme;
 export const languages = checked.languages;
 
+/** The public site's layout (see `theme.style` in brand.schema.ts). */
+export const siteStyle = theme.style ?? "classic";
+
 /** The icon that stands for the services. */
 export const serviceIcon = brand.serviceIcon ?? "scissors";
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { firstWith } from "@/extension/registry";
-import { brand } from "@/brand";
+import { brand, siteStyle } from "@/brand";
+import ModernHome from "./home-modern";
 import { CloudEdge } from "@/views/parts/site/CloudEdge";
 import { InstallButton } from "@/views/parts/site/InstallButton";
 import { contactButtons } from "@/views/parts/site/ContactButtons";
@@ -9,20 +9,18 @@ import { Duration, Price } from "@/views/parts/site/values";
 import { Icon } from "@/views/parts/ui/Icon";
 import { pick } from "@/i18n/content";
 import { formatPrice } from "@/i18n/format";
-import { DEFAULT_LOCALE, type Locale } from "@/i18n/locales";
 import { getI18n } from "@/i18n/server";
-import { isolate, type Translate } from "@/i18n/t";
-import { getWeek } from "@/core/booking/service";
-import { hourRanges } from "@/core/booking/hours";
-import { addLocalDays, weekdayOf } from "@/core/booking/slots";
+import { isolate } from "@/i18n/t";
+import { weekdayOf } from "@/core/booking/slots";
 import { getConfig } from "@/core/platform/config";
 import { whatsappLink } from "@/core/platform/links";
-import { listServices, type OpeningHours } from "@/core/booking/catalog";
+import { listServices } from "@/core/booking/catalog";
 import { listGallery, listProducts } from "@/core/website/content";
 import { jsonLdString, localBusinessJsonLd, pageMetadata } from "@/core/website/seo";
 import { getSiteData, isNoindex } from "@/core/website/site";
 import { getStorage } from "@/core/platform/storage";
 import { formatLocal, localDateOf } from "@/core/platform/time";
+import { closestText, freeTimes, freeTitle, openStatus } from "@/views/parts/site/freeTimes";
 
 // The home page from the "v3" design (docs/reference/templates/temp2): the
 // cover in an arch, a slogan, and a white card with the next free times and
@@ -33,66 +31,6 @@ import { formatLocal, localDateOf } from "@/core/platform/time";
 export async function generateMetadata() {
   const { profile, settings } = await getSiteData();
   return pageMetadata(profile, { path: "/" }, isNoindex(settings));
-}
-
-/** The closest free time and the four after it. */
-const SLOTS_SHOWN = 5;
-
-type FreeTimes = { date: string; slots: Date[] };
-
-/** Today's free start times, or the first day that has any. Null when nothing is free or the lookup fails. */
-async function freeTimes(today: string): Promise<FreeTimes | null> {
-  try {
-    // The free times are worked out for one service: the one an extension names, else the first that books online.
-    const services = await listServices({ activeOnly: true });
-    const named = firstWith("previewService");
-    const preview = named ? await named(services) : (services.find((service) => service.bookableOnline) ?? null);
-    if (!preview) return null;
-    const serviceIds = [preview.id];
-    const result = await getWeek({ date: today, serviceIds });
-    if (!result.ok) return null;
-    if (result.week.slots.length > 0) return { date: today, slots: result.week.slots.slice(0, SLOTS_SHOWN) };
-    const first = result.week.firstAvailable;
-    if (!first) return null;
-    const next = await getWeek({ date: first.date, serviceIds });
-    const slots = next.ok && next.week.slots.length > 0 ? next.week.slots : [first.start];
-    return { date: first.date, slots: slots.slice(0, SLOTS_SHOWN) };
-  } catch {
-    // The free times are a nice-to-have; the page still renders without them.
-    return null;
-  }
-}
-
-/** "Open today until 19:00", "Opens today at 09:00" or "Closed today". */
-function openStatus(t: Translate, hours: OpeningHours[], now: Date): { open: boolean; text: string } {
-  const ranges = hourRanges(hours.find((row) => row.weekday === weekdayOf(localDateOf(now))));
-  const time = formatLocal(now, "HH:mm", DEFAULT_LOCALE);
-  // In a break between two ranges the next opening is what matters.
-  for (const range of ranges) {
-    if (time < range.opens) return { open: false, text: t("home.opensToday", { time: isolate(range.opens) }) };
-    if (time < range.closes) return { open: true, text: t("home.openUntil", { time: isolate(range.closes) }) };
-  }
-  return { open: false, text: t("home.closedToday") };
-}
-
-/** "Free today", "Free tomorrow" or "Free Wednesday 12/11". */
-function freeTitle(t: Translate, locale: Locale, free: FreeTimes, today: string): string {
-  const first = free.slots[0];
-  if (!first || free.date === today) return t("home.freeToday");
-  if (free.date === addLocalDays(today, 1)) return t("home.freeTomorrow");
-  return t("home.freeOn", { day: isolate(formatLocal(first, "EEEE d/M", locale)) });
-}
-
-/** The closest free time as a line of text: "First available: today 15:30". */
-function closestText(t: Translate, locale: Locale, free: FreeTimes, first: Date, today: string): string {
-  const time = formatLocal(first, "HH:mm", locale);
-  const when =
-    free.date === today
-      ? t("home.todayAt", { time })
-      : free.date === addLocalDays(today, 1)
-        ? t("home.tomorrowAt", { time })
-        : formatLocal(first, "EEE d/M HH:mm", locale);
-  return t("home.firstFree", { when });
 }
 
 /** The pastel tints for pictures and product cards, with the ink that reads on each; they cycle down a list. */
@@ -128,7 +66,12 @@ function MoreLink({ href, label, className = "" }: { href: string; label: string
   );
 }
 
+/** The home page in the layout client.json picks (`theme.style`). */
 export default async function HomePage() {
+  return siteStyle === "modern" ? <ModernHome /> : <ClassicHome />;
+}
+
+async function ClassicHome() {
   const { t, locale, lp } = await getI18n();
   const { profile, hours, settings } = await getSiteData();
   const now = new Date();

@@ -189,6 +189,134 @@
         "en": "Accessibility"
       }
     },
+    "modern.eyebrow": {
+      "placeholders": [],
+      "text": {
+        "he": "קביעת תורים אונליין",
+        "ar": "حجز المواعيد عبر الإنترنت",
+        "en": "Online booking"
+      }
+    },
+    "modern.tagline": {
+      "placeholders": [],
+      "text": {
+        "he": "בוחרים שירות ושעה פנויה, ומקבלים אישור מיד.",
+        "ar": "اختر خدمة وموعدًا متاحًا، واحصل على تأكيد فورًا.",
+        "en": "Pick a service and a free time, and get a confirmation right away."
+      }
+    },
+    "modern.seeServices": {
+      "placeholders": [],
+      "text": {
+        "he": "לשירותים",
+        "ar": "الخدمات",
+        "en": "See services"
+      }
+    },
+    "modern.noFreeTimes": {
+      "placeholders": [],
+      "text": {
+        "he": "אין כרגע שעות פנויות אונליין. אפשר ליצור קשר ונמצא זמן.",
+        "ar": "لا توجد مواعيد متاحة عبر الإنترنت الآن. تواصل معنا وسنجد موعدًا.",
+        "en": "No free times online right now. Get in touch and we'll find a time."
+      }
+    },
+    "modern.anytimeTitle": {
+      "placeholders": [],
+      "text": {
+        "he": "פתוח להזמנות בכל שעה",
+        "ar": "احجز في أي وقت",
+        "en": "Book any time"
+      }
+    },
+    "modern.anytimeText": {
+      "placeholders": [],
+      "text": {
+        "he": "קובעים תור מתי שנוח, גם מחוץ לשעות הפתיחה.",
+        "ar": "احجز متى يناسبك، حتى خارج ساعات العمل.",
+        "en": "Book when it suits you, even outside opening hours."
+      }
+    },
+    "modern.reminderTitle": {
+      "placeholders": [],
+      "text": {
+        "he": "תזכורת לפני התור",
+        "ar": "تذكير قبل الموعد",
+        "en": "A reminder before"
+      }
+    },
+    "modern.reminderText": {
+      "placeholders": [],
+      "text": {
+        "he": "הודעה יום לפני, כדי שלא תשכחו.",
+        "ar": "رسالة قبل يوم، حتى لا تنسى.",
+        "en": "A message the day before, so you don't forget."
+      }
+    },
+    "modern.changeTitle": {
+      "placeholders": [],
+      "text": {
+        "he": "שינוי וביטול בקלות",
+        "ar": "تغيير وإلغاء بسهولة",
+        "en": "Easy to change"
+      }
+    },
+    "modern.changeText": {
+      "placeholders": [],
+      "text": {
+        "he": "מהקישור שבהודעת האישור, בלי להתקשר.",
+        "ar": "من الرابط في رسالة التأكيد، دون اتصال.",
+        "en": "Move or cancel from the link in your confirmation, no call needed."
+      }
+    },
+    "modern.servicesTitle": {
+      "placeholders": [],
+      "text": {
+        "he": "השירותים שלנו",
+        "ar": "خدماتنا",
+        "en": "Our services"
+      }
+    },
+    "modern.servicesIntro": {
+      "placeholders": [],
+      "text": {
+        "he": "בוחרים שירות ורואים את השעות הפנויות.",
+        "ar": "اختر خدمة لرؤية المواعيد المتاحة.",
+        "en": "Choose a service to see the free times."
+      }
+    },
+    "modern.book": {
+      "placeholders": [],
+      "text": {
+        "he": "לקביעה",
+        "ar": "احجز",
+        "en": "Book"
+      }
+    },
+    "modern.galleryTitle": {
+      "placeholders": [],
+      "text": {
+        "he": "גלריה",
+        "ar": "المعرض",
+        "en": "Gallery"
+      }
+    },
+    "modern.allProducts": {
+      "placeholders": [],
+      "text": {
+        "he": "לכל המוצרים",
+        "ar": "كل المنتجات",
+        "en": "All products"
+      }
+    },
+    "modern.visitTitle": {
+      "placeholders": [],
+      "text": {
+        "he": "שעות ומיקום",
+        "ar": "الساعات والموقع",
+        "en": "Hours and location"
+      }
+    },
     "home.bookNow": {
       "placeholders": [],
       "text": {

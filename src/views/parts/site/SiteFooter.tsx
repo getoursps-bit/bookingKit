@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon, type IconName } from "@/views/parts/ui/Icon";
+import { siteStyle } from "@/brand";
 import { pick } from "@/i18n/content";
 import { getI18n } from "@/i18n/server";
 import { socialLink } from "@/core/platform/links";
@@ -32,7 +33,7 @@ export async function SiteFooter({ profile }: { profile: BusinessProfile }) {
 
   return (
     <div className="mt-auto">
-      <CloudEdge color="night" />
+      {siteStyle === "classic" ? <CloudEdge color="night" /> : null}
       <footer className="bg-night text-surface pb-app">
         <div className="mx-auto flex max-w-[1240px] flex-col gap-5 px-4 pt-5 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-6 md:px-6 md:pt-8">
           <span className="font-display text-[32px] font-bold md:text-[48px]">{name}</span>

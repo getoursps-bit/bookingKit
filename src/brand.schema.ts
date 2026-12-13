@@ -129,6 +129,12 @@ export const clientSchema = z
       shadows: z.strictObject({ card: z.string().min(1), float: z.string().min(1), lift: z.string().min(1) }),
       /** The app icon: a two-colour gradient with the mark on it. */
       appIcon: z.strictObject({ from: hex, to: hex, mark: hex }),
+      /**
+       * The public site's layout: "modern" (straight lines, plain cards; the kit's
+       * and new clients' default) or "classic" (arches, blobs and scalloped edges).
+       * Left out means classic, so clients made before it keep their look.
+       */
+      style: z.enum(["classic", "modern"]).optional(),
     }),
   })
   .refine((client) => !client.languages.others.includes(client.languages.default), {

@@ -37,6 +37,7 @@ export const blueprintSchema = z
         radius: z.record(z.string(), z.string()),
         shadows: z.record(z.string(), z.string()),
         appIcon: z.record(z.string(), hex),
+        style: z.enum(["classic", "modern"]),
       })
       .partial()
       .default({}),
@@ -157,6 +158,7 @@ export function clientFrom(blueprint: Blueprint, base: Client["theme"]): Client 
       radius: { ...kit.theme.radius, ...(theme.radius as Partial<Client["theme"]["radius"]> | undefined) },
       shadows: { ...kit.theme.shadows, ...(theme.shadows as Partial<Client["theme"]["shadows"]> | undefined) },
       appIcon: { ...kit.theme.appIcon, ...(theme.appIcon as Partial<Client["theme"]["appIcon"]> | undefined) },
+      style: theme.style ?? kit.theme.style,
     },
   };
 }

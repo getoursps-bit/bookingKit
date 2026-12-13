@@ -25,6 +25,24 @@
     "myBooking": "My appointment",
     "a11yShort": "Accessibility"
   },
+  "modern": {
+    "eyebrow": "Online booking",
+    "tagline": "Pick a service and a free time, and get a confirmation right away.",
+    "seeServices": "See services",
+    "noFreeTimes": "No free times online right now. Get in touch and we'll find a time.",
+    "anytimeTitle": "Book any time",
+    "anytimeText": "Book when it suits you, even outside opening hours.",
+    "reminderTitle": "A reminder before",
+    "reminderText": "A message the day before, so you don't forget.",
+    "changeTitle": "Easy to change",
+    "changeText": "Move or cancel from the link in your confirmation, no call needed.",
+    "servicesTitle": "Our services",
+    "servicesIntro": "Choose a service to see the free times.",
+    "book": "Book",
+    "galleryTitle": "Gallery",
+    "allProducts": "All products",
+    "visitTitle": "Hours and location"
+  },
   "home": {
     "bookNow": "Book now",
     "servicesTitle": "Pick a pamper",
