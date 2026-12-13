@@ -189,6 +189,270 @@
         "en": "Accessibility"
       }
     },
+    "setup.title": {
+      "placeholders": [],
+      "text": {
+        "he": "הקמת האתר",
+        "ar": "إعداد الموقع",
+        "en": "Set up your site"
+      }
+    },
+    "setup.intro": {
+      "placeholders": [],
+      "text": {
+        "he": "כמה פרטים, והאתר מוכן. אפשר לשנות הכול אחר כך באזור הניהול.",
+        "ar": "بعض التفاصيل ويصبح موقعك جاهزًا. يمكنك تغيير كل شيء لاحقًا في منطقة الإدارة.",
+        "en": "A few details and your site is ready. You can change everything later in the owner area."
+      }
+    },
+    "setup.code": {
+      "placeholders": [],
+      "text": {
+        "he": "קוד הקמה",
+        "ar": "رمز الإعداد",
+        "en": "Setup code"
+      }
+    },
+    "setup.codeHelp": {
+      "placeholders": [],
+      "text": {
+        "he": "מופיע ביומן השרת כשהאתר עולה (או בהגדרה SETUP_TOKEN).",
+        "ar": "يظهر في سجل الخادم عند تشغيل الموقع (أو في الإعداد SETUP_TOKEN).",
+        "en": "Printed in the server log when the site starts (or set as SETUP_TOKEN)."
+      }
+    },
+    "setup.business": {
+      "placeholders": [],
+      "text": {
+        "he": "העסק",
+        "ar": "العمل",
+        "en": "Business"
+      }
+    },
+    "setup.name": {
+      "placeholders": [],
+      "text": {
+        "he": "שם העסק",
+        "ar": "اسم العمل",
+        "en": "Business name"
+      }
+    },
+    "setup.phone": {
+      "placeholders": [],
+      "text": {
+        "he": "טלפון",
+        "ar": "الهاتف",
+        "en": "Phone"
+      }
+    },
+    "setup.city": {
+      "placeholders": [],
+      "text": {
+        "he": "עיר",
+        "ar": "المدينة",
+        "en": "City"
+      }
+    },
+    "setup.address": {
+      "placeholders": [],
+      "text": {
+        "he": "כתובת",
+        "ar": "العنوان",
+        "en": "Address"
+      }
+    },
+    "setup.optional": {
+      "placeholders": [],
+      "text": {
+        "he": "לא חובה",
+        "ar": "اختياري",
+        "en": "optional"
+      }
+    },
+    "setup.type": {
+      "placeholders": [],
+      "text": {
+        "he": "סוג העסק",
+        "ar": "نوع العمل",
+        "en": "Type of business"
+      }
+    },
+    "setup.typeHelp": {
+      "placeholders": [],
+      "text": {
+        "he": "נטען שירותים ושעות לדוגמה, ואפשר לערוך אותם אחר כך.",
+        "ar": "نحمّل خدمات وساعات كمثال، ويمكنك تعديلها لاحقًا.",
+        "en": "Loads example services and hours; you can edit them later."
+      }
+    },
+    "setup.look": {
+      "placeholders": [],
+      "text": {
+        "he": "מראה",
+        "ar": "المظهر",
+        "en": "Look"
+      }
+    },
+    "setup.colour": {
+      "placeholders": [],
+      "text": {
+        "he": "צבע",
+        "ar": "اللون",
+        "en": "Colour"
+      }
+    },
+    "setup.mark": {
+      "placeholders": [],
+      "text": {
+        "he": "סמל",
+        "ar": "الرمز",
+        "en": "Mark"
+      }
+    },
+    "setup.owner": {
+      "placeholders": [],
+      "text": {
+        "he": "חשבון הבעלים",
+        "ar": "حساب المالك",
+        "en": "Owner account"
+      }
+    },
+    "setup.email": {
+      "placeholders": [],
+      "text": {
+        "he": "אימייל",
+        "ar": "البريد الإلكتروني",
+        "en": "Email"
+      }
+    },
+    "setup.ownerHelp": {
+      "placeholders": [],
+      "text": {
+        "he": "בשלב הבא בוחרים סיסמה ומחברים אפליקציית אימות.",
+        "ar": "في الخطوة التالية تختار كلمة مرور وتربط تطبيق مصادقة.",
+        "en": "Next you choose a password and connect an authenticator app."
+      }
+    },
+    "setup.submit": {
+      "placeholders": [],
+      "text": {
+        "he": "הקמת האתר",
+        "ar": "إعداد الموقع",
+        "en": "Set up the site"
+      }
+    },
+    "setup.colours.teal": {
+      "placeholders": [],
+      "text": {
+        "he": "טורקיז",
+        "ar": "فيروزي",
+        "en": "Teal"
+      }
+    },
+    "setup.colours.blue": {
+      "placeholders": [],
+      "text": {
+        "he": "כחול",
+        "ar": "أزرق",
+        "en": "Blue"
+      }
+    },
+    "setup.colours.violet": {
+      "placeholders": [],
+      "text": {
+        "he": "סגול",
+        "ar": "بنفسجي",
+        "en": "Violet"
+      }
+    },
+    "setup.colours.rose": {
+      "placeholders": [],
+      "text": {
+        "he": "אדום",
+        "ar": "أحمر",
+        "en": "Red"
+      }
+    },
+    "setup.colours.green": {
+      "placeholders": [],
+      "text": {
+        "he": "ירוק",
+        "ar": "أخضر",
+        "en": "Green"
+      }
+    },
+    "setup.colours.slate": {
+      "placeholders": [],
+      "text": {
+        "he": "אפור",
+        "ar": "رمادي",
+        "en": "Grey"
+      }
+    },
+    "setup.marks.paw": {
+      "placeholders": [],
+      "text": {
+        "he": "כף",
+        "ar": "مخلب",
+        "en": "Paw"
+      }
+    },
+    "setup.marks.sparkle": {
+      "placeholders": [],
+      "text": {
+        "he": "ניצוץ",
+        "ar": "بريق",
+        "en": "Sparkle"
+      }
+    },
+    "setup.marks.navigate": {
+      "placeholders": [],
+      "text": {
+        "he": "חץ",
+        "ar": "سهم",
+        "en": "Arrow"
+      }
+    },
+    "setup.marks.chat": {
+      "placeholders": [],
+      "text": {
+        "he": "בועה",
+        "ar": "فقاعة",
+        "en": "Bubble"
+      }
+    },
+    "setup.error.Code": {
+      "placeholders": [],
+      "text": {
+        "he": "הקוד שגוי.",
+        "ar": "الرمز غير صحيح.",
+        "en": "The code is wrong."
+      }
+    },
+    "setup.error.Invalid": {
+      "placeholders": [],
+      "text": {
+        "he": "יש לבדוק את השדות: שם, אימייל וטלפון (אם מולא).",
+        "ar": "تحقق من الحقول: الاسم والبريد الإلكتروني والهاتف (إن وُجد).",
+        "en": "Check the fields: name, email and phone (if filled in)."
+      }
+    },
+    "setup.error.Locked": {
+      "placeholders": [],
+      "text": {
+        "he": "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.",
+        "ar": "محاولات كثيرة. حاول مرة أخرى بعد بضع دقائق.",
+        "en": "Too many tries. Try again in a few minutes."
+      }
+    },
+    "setup.error.Closed": {
+      "placeholders": [],
+      "text": {
+        "he": "האתר כבר הוקם. נכנסים דרך דף הכניסה.",
+        "ar": "الموقع مُعدّ بالفعل. ادخل من صفحة الدخول.",
+        "en": "The site is already set up. Log in from the login page."
+      }
+    },
     "types.general.name": {
       "placeholders": [],
       "text": {

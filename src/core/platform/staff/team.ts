@@ -126,6 +126,34 @@ export async function createInvite(
   return { ok: true, link, emailed: sent?.ok === true };
 }
 
+/**
+ * The first owner's invitation, made by the setup page while there is no staff
+ * account: nobody invites and no email is sent; the page opens the link at once.
+ */
+export async function createOwnerInvite(email: string, db: Db = getPool()): Promise<{ ok: true; path: string } | { ok: false }> {
+  const address = email.trim().toLowerCase();
+  if (!EMAIL.test(address) || address.length > 200) return { ok: false };
+  const raw = newRawToken();
+  await withTransaction(async (client) => {
+    await query("delete from staff_invites", [], client);
+    const [row] = await query<{ id: number }>(
+      `insert into staff_invites (email, role, token_hash, invited_by, expires_at)
+       values ($1, 'owner', $2, null, now() + make_interval(days => $3::int)) returning id::int`,
+      [address, secretHash(`invite:${raw}`), INVITE_DAYS],
+      client,
+    );
+    await writeAudit(client, {
+      staffId: null,
+      actor: "system",
+      entity: "staff_invites",
+      entityId: row!.id,
+      action: "invite",
+      after: { email: address, role: "owner", by: "setup" },
+    });
+  }, db);
+  return { ok: true, path: `/admin/invite/${raw}` };
+}
+
 /** Withdraws an invitation; its link stops working. */
 export async function cancelInvite(id: number, by: number, db: Db = getPool()): Promise<boolean> {
   return withTransaction(async (client) => {

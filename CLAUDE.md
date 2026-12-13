@@ -12,7 +12,10 @@ in `docs/reference/` to explain why the engine works the way it does.
 ## Kit rules
 
 - Everything that makes a site one client's (name, colours, fonts, corner
-  rounding, logo mark, app icon, brand wording) lives in `client.json`. No
+  rounding, logo mark, app icon, brand wording) lives in `client.json`. From
+  D11 (2026-12-13) the name, mark and brand colour are set on the first-run
+  setup page and kept in the database; `client.json` gives their defaults,
+  read through `getIdentity()` (`src/core/website/identity.ts`). No
   client name, brand colour or client prefix anywhere else in `src/`,
   `public/`, `worker/` or `db/`; a unit test checks this.
 - `src/app/brand.css`, `src/i18n/*.generated.ts`, `src/extensions.generated.ts`,
@@ -97,4 +100,5 @@ requirements win and the design is corrected.
 - `pnpm test:e2e` needs `pnpm exec playwright install chromium` once; it starts its own server on port 3600.
 - `VISUAL=1 pnpm test:e2e visual` compares page pictures (`--update-snapshots` takes them).
 - `pnpm worker` runs the worker; `pnpm staff:create <email>` makes an owner account.
+- A new site with no account opens `/admin/setup` (business, type, look, owner); its code is printed in the server log at start, or set `SETUP_TOKEN`.
 - `pnpm import:dibs <file.csv> --dry-run` (then `--freeze-time=<ISO>`, `--queue-links`, `--export-future=<file>`); switch day steps are in `docs/launch-checklist.md`.

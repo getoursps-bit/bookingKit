@@ -9,6 +9,7 @@ import AdminHours from "./pages/admin/hours";
 import AdminInbox from "./pages/admin/inbox";
 import AdminInvite from "./pages/admin/invite";
 import AdminLogin from "./pages/admin/login";
+import AdminSetup from "./pages/admin/setup";
 import AdminSettings from "./pages/admin/settings";
 import AdminStaff from "./pages/admin/staff";
 import AdminStats from "./pages/admin/stats";
@@ -61,5 +62,6 @@ export const KIT_VIEWS = {
   "admin.extension": AdminExtension,
   "admin.frame": AdminFrame,
   "admin.login": AdminLogin,
+  "admin.setup": AdminSetup,
   "admin.invite": AdminInvite,
 };

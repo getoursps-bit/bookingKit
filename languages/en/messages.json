@@ -25,6 +25,47 @@
     "myBooking": "My appointment",
     "a11yShort": "Accessibility"
   },
+  "setup": {
+    "title": "Set up your site",
+    "intro": "A few details and your site is ready. You can change everything later in the owner area.",
+    "code": "Setup code",
+    "codeHelp": "Printed in the server log when the site starts (or set as SETUP_TOKEN).",
+    "business": "Business",
+    "name": "Business name",
+    "phone": "Phone",
+    "city": "City",
+    "address": "Address",
+    "optional": "optional",
+    "type": "Type of business",
+    "typeHelp": "Loads example services and hours; you can edit them later.",
+    "look": "Look",
+    "colour": "Colour",
+    "mark": "Mark",
+    "owner": "Owner account",
+    "email": "Email",
+    "ownerHelp": "Next you choose a password and connect an authenticator app.",
+    "submit": "Set up the site",
+    "colours": {
+      "teal": "Teal",
+      "blue": "Blue",
+      "violet": "Violet",
+      "rose": "Red",
+      "green": "Green",
+      "slate": "Grey"
+    },
+    "marks": {
+      "paw": "Paw",
+      "sparkle": "Sparkle",
+      "navigate": "Arrow",
+      "chat": "Bubble"
+    },
+    "error": {
+      "Code": "The code is wrong.",
+      "Invalid": "Check the fields: name, email and phone (if filled in).",
+      "Locked": "Too many tries. Try again in a few minutes.",
+      "Closed": "The site is already set up. Log in from the login page."
+    }
+  },
   "types": {
     "general": {
       "name": "General",
