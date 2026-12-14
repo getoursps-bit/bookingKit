@@ -1127,3 +1127,27 @@ Not done: browser tests; the login code step was not looked at in a browser
 (needs a real login). A client using Meta needs the `booking_code` template
 approved for the staff message too (it is the same template as the customer
 code).
+
+## The local database starts by itself (I9, T28, T29, 2026-12-14)
+
+What: `docker/compose.dev.yml` gives Postgres `restart: unless-stopped`, so it
+comes back after a reboot (T28). `pnpm dev` now runs `scripts/dev.ts` with tsx
+(was `dev.mjs`, see discussion C1) and first checks `DATABASE_URL`
+(`scripts/dev-database.ts`): reachable, it starts as before; down and it is the
+local dev database (localhost on the port the compose file publishes), it runs
+`docker compose -f docker/compose.dev.yml up -d --wait postgres` as
+`pnpm verify` does, then starts; down and anything else, it stops with a message
+naming only the host and port. No `DATABASE_URL`: unchanged (T29).
+
+Verified: new `dev-database.test.ts` (6 tests); with the container stopped,
+`pnpm dev` started it (healthy), then Next.js, and `/healthz` answered 200; the
+data (schemas `app` and `potatopeelrs`) was intact; a second `pnpm dev` with the
+database up started at once with no message; `pnpm typecheck`, eslint on the
+changed files. `pnpm verify:all` is no longer run (too slow, owner's call on
+2026-12-14); a run stopped part way showed all unit tests (292) and the build
+passing for the default client.
+
+Not done: not tried with a real reboot. `docker compose up` from this folder
+recreates the container when it was made from the other copy of the kit
+(`~/Projects/bookingKit`), and the other way round; the data volume is shared and
+kept.
