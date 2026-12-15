@@ -100,6 +100,8 @@ const schema = z
     TWILIO_FROM: optional,
     KAPSO_API_KEY: optional,
     KAPSO_PHONE_NUMBER_ID: optional,
+    /** Kapso's sandbox number has none of our templates: send the finished text instead (testing only). */
+    KAPSO_SANDBOX: z.enum(["true", "false"]).default("false"),
 
     EMAIL_DRIVER: z.enum(["http", "smtp", "gmail"]).default("http"),
     EMAIL_API_URL: optional,

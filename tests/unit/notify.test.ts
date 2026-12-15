@@ -157,6 +157,21 @@ describe("the Kapso driver", () => {
     expect(await createKapso().send(message)).toMatchObject({ ok: false, retry: true });
   });
 
+  it("sends the finished text instead of the template on the sandbox number", async () => {
+    useKapso();
+    process.env.KAPSO_SANDBOX = "true";
+    resetConfigForTests();
+    answer(200, { messages: [{ id: "wamid.sandbox" }] });
+    expect(await createKapso().send(message)).toMatchObject({ ok: true, providerRef: "wamid.sandbox" });
+    const [, init] = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0]!;
+    expect(JSON.parse((init as RequestInit).body as string)).toEqual({
+      messaging_product: "whatsapp",
+      to: "972555000123",
+      type: "text",
+      text: { body: message.body },
+    });
+  });
+
   it("refuses a message with no approved template without calling Kapso", async () => {
     useKapso();
     const called = vi.fn();

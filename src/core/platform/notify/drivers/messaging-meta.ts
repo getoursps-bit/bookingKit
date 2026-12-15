@@ -7,8 +7,13 @@ const GRAPH = "https://graph.facebook.com/v21.0";
 // next channel should be tried instead of retrying.
 const NOT_REACHABLE = new Set([131026, 131047, 131051, 131021, 470]);
 
-/** Where to send a WhatsApp Cloud API request and how to sign it in. */
-export type CloudApi = { url: string; headers: Record<string, string> };
+/**
+ * Where to send a WhatsApp Cloud API request and how to sign it in. `textOnly`
+ * sends the finished text instead of the approved template, for a test number
+ * that has none of our templates (WhatsApp allows it inside a chat the
+ * recipient opened).
+ */
+export type CloudApi = { url: string; headers: Record<string, string>; textOnly?: boolean };
 
 /** Sends approved template messages through Meta's WhatsApp Cloud API. */
 export function createMeta(): Driver {
@@ -26,7 +31,8 @@ export function createMeta(): Driver {
 export function cloudApiDriver(api: CloudApi): Driver {
   return {
     async send(message: OutgoingMessage): Promise<SendResult> {
-      if (!message.providerTemplate && message.kind !== "auto_reply") {
+      const template = api.textOnly ? null : message.providerTemplate;
+      if (!template && !api.textOnly && message.kind !== "auto_reply") {
         return { ok: false, error: "no approved template", retry: false };
       }
       const components: unknown[] = [];
@@ -51,10 +57,10 @@ export function cloudApiDriver(api: CloudApi): Driver {
           body: JSON.stringify({
             messaging_product: "whatsapp",
             to: message.to.replace(/^\+/, ""),
-            ...(message.providerTemplate
+            ...(template
               ? {
                   type: "template",
-                  template: { name: message.providerTemplate, language: { code: message.locale ?? DEFAULT_LOCALE }, components },
+                  template: { name: template, language: { code: message.locale ?? DEFAULT_LOCALE }, components },
                 }
               : { type: "text", text: { body: message.body } }),
           }),
