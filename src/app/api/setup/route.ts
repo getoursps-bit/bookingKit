@@ -6,7 +6,7 @@ import { runSetup, SetupInput } from "@/core/website/setup";
 
 export const dynamic = "force-dynamic";
 
-/** The setup page's form (D11, D12): the code, then the business, its look and the owner's email; on to the owner's invitation. */
+/** The setup page's form (D11, D12, T30): the code, then the business and its look; on to the login page. */
 export async function POST(request: NextRequest) {
   const form = await readForm(request);
   if (!csrfOk(request, form)) return next(request, "/admin/setup?error=Code", {}, 403);
@@ -17,17 +17,12 @@ export async function POST(request: NextRequest) {
 
   const input = SetupInput.safeParse({
     name: form.name ?? "",
-    phone: form.phone ?? "",
-    city: form.city ?? "",
-    address: form.address ?? "",
     language: form.language,
     type: form.type,
     colour: form.colour,
     mark: form.mark,
-    email: form.email ?? "",
   });
   if (!input.success) return next(request, "/admin/setup?error=Invalid", {}, 400);
-  const done = await runSetup(input.data);
-  if (!done) return next(request, "/admin/setup?error=Closed", {}, 409);
-  return next(request, done.invite);
+  if (!(await runSetup(input.data))) return next(request, "/admin/setup?error=Closed", {}, 409);
+  return next(request, "/admin/login");
 }

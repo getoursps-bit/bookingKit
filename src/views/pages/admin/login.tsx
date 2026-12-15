@@ -43,7 +43,7 @@ export default async function LoginPage({
   const { t, locale, lp } = await getI18n();
   const jar = await cookies();
   if (await resolveSession(jar.get(SESSION_COOKIE)?.value)) redirect("/admin");
-  // A new site has no owner yet: its first stop is the setup page.
+  // Until a new site has been set up, its first stop is the setup page.
   if (await setupOpen()) redirect("/admin/setup");
   const csrf = jar.get(CSRF_COOKIE)?.value ?? "";
   // Two ways in: password then app code (the default), or a code by email

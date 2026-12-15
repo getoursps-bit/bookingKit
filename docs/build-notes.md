@@ -1151,3 +1151,28 @@ Not done: not tried with a real reboot. `docker compose up` from this folder
 recreates the container when it was made from the other copy of the kit
 (`~/Projects/bookingKit`), and the other way round; the data volume is shared and
 kept.
+
+## Shorter setup page (T30, 2026-12-15)
+
+What: `/admin/setup` now asks only for the setup code, business name, main
+language, type and look. Phone, city and address are left as they were, for the
+owner area. The owner email is gone too: the site's creator makes the owner
+account (`pnpm staff:create <email>` for now, the control panel later), so setup
+no longer opens an owner invitation and goes on to the login page. Setup closes
+when the `setup.done` row is written to `settings`, not when the first staff
+account exists, so the creator can make the owner first. `setup.done` is left out
+of the settings schema on purpose, so the owner's settings form cannot reopen
+setup. Migration `0019_setup_done.sql` marks existing sites with an account as
+done. The browser tests' global setup marks it done too, because they make their
+own accounts. `createOwnerInvite` is kept for the control panel.
+
+Verified: `setup.db.test.ts` (5 tests, including setup staying open after an
+owner account exists, then closing); full unit suite (293 passed); `pnpm
+typecheck`; eslint on the changed files; `pnpm lang:check`; on the running dev
+server, the page renders without phone, city, address or email, and
+`/admin/login` redirects to it while setup is open.
+
+Not done: browser tests not run (they still fail to start, T32); the page not
+yet checked by eye at phone width or in Hebrew or Arabic. The login page still
+sends everyone to setup while it is open, so an owner made before setup cannot
+sign in until it is done.

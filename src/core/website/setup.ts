@@ -6,42 +6,28 @@ import { MESSAGES } from "@/i18n/packs.generated";
 import { BUSINESS_TYPES, type BusinessType, typeSeed } from "../../../db/seed/structure";
 import { listServices, setOpeningHours, upsertService } from "../booking/catalog";
 import { getPool, query, withTransaction } from "../platform/db";
-import { normalizePhone } from "../platform/links";
 import { log } from "../platform/log";
-import { setupOpen } from "../platform/setup";
+import { markSetupDone, setupOpen } from "../platform/setup";
 import { updateSetting } from "../platform/settings";
-import { createOwnerInvite } from "../platform/staff/team";
 import { COLOUR_KEYS } from "./colours";
 import { getBusinessProfile, updateBusinessProfile } from "./content";
 
-// The first-run setup (D11): one form sets who the business is, its main
-// language (D16), its starting services and hours, its colour and mark, and
-// makes the owner's invitation.
-// Everything stays editable in the owner area afterwards.
+// The first-run setup (D11): one form sets the business's name, its main
+// language (D16), its starting services and hours, its colour and mark.
+// The owner account is made by whoever creates the site (T30), and phone,
+// city and address are filled in later in the owner area, where everything
+// stays editable.
 
 /** The business types the setup page offers; "other" starts with the general services. */
 export const SETUP_TYPES = [...BUSINESS_TYPES.filter((type) => type !== "general"), "general"] as const;
 
 export const SetupInput = z.object({
   name: z.string().trim().min(1).max(80),
-  phone: z
-    .string()
-    .trim()
-    .max(30)
-    .transform((value, ctx) => {
-      if (!value) return null;
-      const e164 = normalizePhone(value);
-      if (!e164) ctx.addIssue({ code: "custom", message: "phone" });
-      return e164;
-    }),
-  city: z.string().trim().max(60).transform((value) => value || null),
-  address: z.string().trim().max(160).transform((value) => value || null),
   /** The main language, with the plain addresses; one of the site's languages. */
   language: z.enum(LOCALES),
   type: z.enum(BUSINESS_TYPES as [BusinessType, ...BusinessType[]]),
   colour: z.enum(COLOUR_KEYS),
   mark: z.enum(BRAND_MARKS),
-  email: z.string().trim().toLowerCase().email().max(200),
 });
 export type SetupInput = z.output<typeof SetupInput>;
 
@@ -54,14 +40,14 @@ function typeTexts(locale: string, type: BusinessType): NonNullable<TypeTexts["s
 }
 
 /**
- * Runs the setup in one transaction and returns the owner's invitation page.
- * Null when setup is closed (an owner exists) or the email is not usable.
+ * Runs the setup in one transaction and closes it. False when setup was
+ * already done.
  */
-export async function runSetup(input: SetupInput, db = getPool()): Promise<{ invite: string } | null> {
+export async function runSetup(input: SetupInput, db = getPool()): Promise<boolean> {
   const result = await withTransaction(async (client) => {
     // Checked again inside the transaction, so two forms sent at once cannot both run.
-    await query("lock table staff in share row exclusive mode", [], client);
-    if (!(await setupOpen(client))) return null;
+    await query("lock table settings in share row exclusive mode", [], client);
+    if (!(await setupOpen(client))) return false;
 
     const before = await getBusinessProfile(client);
     const oldName = before?.name ?? null;
@@ -69,9 +55,9 @@ export async function runSetup(input: SetupInput, db = getPool()): Promise<{ inv
       {
         name: input.name,
         tagline: before?.tagline ?? null,
-        city: input.city,
-        address: input.address,
-        phoneE164: input.phone,
+        city: before?.city ?? null,
+        address: before?.address ?? null,
+        phoneE164: before?.phoneE164 ?? null,
         social: before?.social ?? {},
         logoKey: before?.logoKey ?? null,
         coverKey: before?.coverKey ?? null,
@@ -135,13 +121,13 @@ export async function runSetup(input: SetupInput, db = getPool()): Promise<{ inv
       );
     }
 
-    const invite = await createOwnerInvite(input.email, client);
-    return invite.ok ? { invite: invite.path } : null;
+    await markSetupDone(client);
+    return true;
   }, db);
   if (result) {
     // This process's addresses follow at once; others reload it within a minute.
     setMainLocale(input.language);
-    log.info({ type: input.type, language: input.language }, "setup done; the owner's invitation is open");
+    log.info({ type: input.type, language: input.language }, "setup done");
   }
   return result;
 }

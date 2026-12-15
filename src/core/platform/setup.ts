@@ -2,8 +2,9 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { getConfig } from "./config";
 import { type Db, query } from "./db";
 
-// The first-run setup page (D11, D12) is open only while there is no staff
-// account, and only to someone with the setup code: SETUP_TOKEN when it is
+// The first-run setup page (D11, D12) is open only until setup has been done
+// (the 'setup.done' row in settings, T30; the owner account is made by the
+// site's creator, not here), and only to someone with the setup code: SETUP_TOKEN when it is
 // set, otherwise a code worked out from SESSION_SECRET, so every instance of
 // the site agrees on it without storing anything. The server prints it in its
 // log at start while setup is open.
@@ -28,8 +29,16 @@ export function setupCodeOk(typed: string): boolean {
   return left.length === right.length && left.length > 0 && timingSafeEqual(left, right);
 }
 
-/** True while setup may run: nobody has a staff account yet. */
+// Kept out of the settings schema on purpose, so the owner's settings form can never reopen setup.
+const SETUP_DONE = "setup.done";
+
+/** True while setup may run: it has not been done yet. */
 export async function setupOpen(db?: Db): Promise<boolean> {
-  const [row] = await query<{ any: boolean }>("select exists (select 1 from staff) as any", [], db);
-  return !row?.any;
+  const [row] = await query<{ done: boolean }>("select exists (select 1 from settings where key = $1) as done", [SETUP_DONE], db);
+  return !row?.done;
+}
+
+/** Closes setup for good. */
+export async function markSetupDone(db?: Db): Promise<void> {
+  await query("insert into settings (key, value) values ($1, 'true'::jsonb) on conflict (key) do nothing", [SETUP_DONE], db);
 }

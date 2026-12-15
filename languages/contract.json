@@ -245,30 +245,6 @@
         "en": "Business name"
       }
     },
-    "setup.phone": {
-      "placeholders": [],
-      "text": {
-        "he": "טלפון",
-        "ar": "الهاتف",
-        "en": "Phone"
-      }
-    },
-    "setup.city": {
-      "placeholders": [],
-      "text": {
-        "he": "עיר",
-        "ar": "المدينة",
-        "en": "City"
-      }
-    },
-    "setup.address": {
-      "placeholders": [],
-      "text": {
-        "he": "כתובת",
-        "ar": "العنوان",
-        "en": "Address"
-      }
-    },
     "setup.optional": {
       "placeholders": [],
       "text": {
@@ -339,30 +315,6 @@
         "he": "סמל",
         "ar": "الرمز",
         "en": "Mark"
-      }
-    },
-    "setup.owner": {
-      "placeholders": [],
-      "text": {
-        "he": "חשבון הבעלים",
-        "ar": "حساب المالك",
-        "en": "Owner account"
-      }
-    },
-    "setup.email": {
-      "placeholders": [],
-      "text": {
-        "he": "אימייל",
-        "ar": "البريد الإلكتروني",
-        "en": "Email"
-      }
-    },
-    "setup.ownerHelp": {
-      "placeholders": [],
-      "text": {
-        "he": "בשלב הבא בוחרים סיסמה ומחברים אפליקציית אימות.",
-        "ar": "في الخطوة التالية تختار كلمة مرور وتربط تطبيق مصادقة.",
-        "en": "Next you choose a password and connect an authenticator app."
       }
     },
     "setup.submit": {

@@ -100,5 +100,5 @@ requirements win and the design is corrected.
 - `pnpm test:e2e` needs `pnpm exec playwright install chromium` once; it starts its own server on port 3600.
 - `VISUAL=1 pnpm test:e2e visual` compares page pictures (`--update-snapshots` takes them).
 - `pnpm worker` runs the worker; `pnpm staff:create <email>` makes an owner account.
-- A new site with no account opens `/admin/setup` (business, type, look, owner); its code is printed in the server log at start, or set `SETUP_TOKEN`.
+- A new site opens `/admin/setup` (business name, language, type, look) until setup is done; its code is printed in the server log at start, or set `SETUP_TOKEN`. The owner account is made separately with `pnpm staff:create <email>`.
 - `pnpm import:dibs <file.csv> --dry-run` (then `--freeze-time=<ISO>`, `--queue-links`, `--export-future=<file>`); switch day steps are in `docs/launch-checklist.md`.

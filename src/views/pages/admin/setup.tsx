@@ -37,9 +37,10 @@ function liveLook(): string {
 }
 
 /**
- * The first-run setup page (D11, D12): one form for the business, its type,
- * its look and the owner's email; the owner's invitation page follows. Open
- * only while there is no staff account; afterwards the address does not exist.
+ * The first-run setup page (D11, D12, T30): one form for the business's name,
+ * main language, type and look; the login page follows. The owner account is
+ * made by whoever creates the site. Open only until setup has been done;
+ * afterwards the address does not exist.
  */
 export default async function SetupPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   if (!(await setupOpen())) notFound();
@@ -95,26 +96,6 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               {t("setup.name")}
             </label>
             <input id="name" name="name" className="input" required maxLength={80} autoComplete="organization" />
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="field">
-              <label htmlFor="phone" className="field-label">
-                {t("setup.phone")} <span className="font-normal text-ink-muted">({t("setup.optional")})</span>
-              </label>
-              <input id="phone" name="phone" type="tel" dir="ltr" className="input" maxLength={30} autoComplete="tel" />
-            </div>
-            <div className="field">
-              <label htmlFor="city" className="field-label">
-                {t("setup.city")} <span className="font-normal text-ink-muted">({t("setup.optional")})</span>
-              </label>
-              <input id="city" name="city" className="input" maxLength={60} autoComplete="address-level2" />
-            </div>
-          </div>
-          <div className="field">
-            <label htmlFor="address" className="field-label">
-              {t("setup.address")} <span className="font-normal text-ink-muted">({t("setup.optional")})</span>
-            </label>
-            <input id="address" name="address" className="input" maxLength={160} autoComplete="street-address" />
           </div>
         </fieldset>
 
@@ -205,30 +186,6 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               ))}
             </div>
           </fieldset>
-        </fieldset>
-
-        <fieldset className="card flex flex-col gap-3 p-5">
-          <legend className="float-start mb-1 text-lg font-bold">{t("setup.owner")}</legend>
-          <div className="field">
-            <label htmlFor="email" className="field-label">
-              {t("setup.email")}
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              dir="ltr"
-              className="input"
-              required
-              autoComplete="email"
-              autoCapitalize="off"
-              spellCheck={false}
-              aria-describedby="owner-help"
-            />
-            <p id="owner-help" className="text-sm text-ink-soft">
-              {t("setup.ownerHelp")}
-            </p>
-          </div>
         </fieldset>
 
         <SubmitButton className="btn btn-primary min-h-13 text-[17px] font-bold">{t("setup.submit")}</SubmitButton>
