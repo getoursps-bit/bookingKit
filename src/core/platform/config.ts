@@ -1,6 +1,11 @@
 import { z } from "zod";
 
-const optional = z.string().trim().min(1).optional();
+// A key left empty in the env file (`KEY=`) counts as not set, as env.example
+// promises: an empty service is switched off, not an error.
+const optional = z.preprocess(
+  (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+  z.string().trim().min(1).optional(),
+);
 
 /**
  * The drivers of each notification channel and the keys each one needs. A

@@ -20,6 +20,14 @@ describe("config", () => {
     for (const name of PROVIDER_NAMES) expect(providerMode(name)).toBe("off");
   });
 
+  it("treats keys left empty in the env file as not set", () => {
+    for (const key of ALL_PROVIDER_KEYS) process.env[key] = "";
+    expect(getConfig().PROVIDERS).toBe("fake");
+    resetConfigForTests();
+    process.env.PROVIDERS = "real";
+    for (const name of PROVIDER_NAMES) expect(providerMode(name)).toBe("off");
+  });
+
   it("turns a service on only when all its keys are set", () => {
     process.env.PROVIDERS = "real";
     process.env.EMAIL_API_URL = "https://email.example.test";
