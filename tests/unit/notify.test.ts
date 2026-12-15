@@ -6,6 +6,7 @@ import { ALL_PROVIDER_KEYS, DRIVER_KEYS, resetConfigForTests } from "@/core/plat
 import { Notify } from "@/core/platform/notify";
 import { driverNames } from "@/core/platform/notify/drivers";
 import { smtpDriver } from "@/core/platform/notify/drivers/email-smtp";
+import { createKapso } from "@/core/platform/notify/drivers/messaging-kapso";
 import { createTwilio, twilioForm } from "@/core/platform/notify/drivers/messaging-twilio";
 import type { OutgoingMessage } from "@/core/platform/notify/types";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
@@ -112,6 +113,55 @@ describe("the Twilio driver", () => {
     const called = vi.fn();
     vi.stubGlobal("fetch", called);
     expect(await createTwilio().send({ ...message, providerTemplate: null })).toMatchObject({ ok: false, retry: false });
+    expect(called).not.toHaveBeenCalled();
+  });
+});
+
+describe("the Kapso driver", () => {
+  const useKapso = () => {
+    process.env.PROVIDERS = "real";
+    Object.assign(process.env, { MESSAGING_DRIVER: "kapso", KAPSO_API_KEY: "test-only", KAPSO_PHONE_NUMBER_ID: "100000000000000" });
+    resetConfigForTests();
+  };
+  const answer = (status: number, body: unknown) =>
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(body), { status })));
+
+  it("is on with its two keys, and sends Meta's template request to Kapso with the API key", async () => {
+    useKapso();
+    expect(Notify.channels().messaging).toEqual({ driver: "kapso", mode: "real" });
+    answer(200, { messages: [{ id: "wamid.test" }] });
+    expect(await createKapso().send(message)).toEqual({ ok: true, providerRef: "wamid.test", costAgorot: 0 });
+    const [url, init] = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0]!;
+    expect(url).toBe("https://api.kapso.ai/meta/whatsapp/v24.0/100000000000000/messages");
+    expect((init as RequestInit).headers).toMatchObject({ "X-API-Key": "test-only", "Content-Type": "application/json" });
+    expect(JSON.parse((init as RequestInit).body as string)).toEqual({
+      messaging_product: "whatsapp",
+      to: "972555000123",
+      type: "template",
+      template: {
+        name: message.providerTemplate,
+        language: { code: DEFAULT_LOCALE },
+        components: [
+          { type: "body", parameters: [{ type: "text", text: "Monday 10:00" }] },
+          { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: "token-part" }] },
+        ],
+      },
+    });
+  });
+
+  it("reports what Kapso answered: cannot be reached, or try again", async () => {
+    useKapso();
+    answer(400, { error: { code: 131026, message: "not on WhatsApp" } });
+    expect(await createKapso().send(message)).toMatchObject({ ok: false, retry: false });
+    answer(503, {});
+    expect(await createKapso().send(message)).toMatchObject({ ok: false, retry: true });
+  });
+
+  it("refuses a message with no approved template without calling Kapso", async () => {
+    useKapso();
+    const called = vi.fn();
+    vi.stubGlobal("fetch", called);
+    expect(await createKapso().send({ ...message, providerTemplate: null })).toMatchObject({ ok: false, retry: false });
     expect(called).not.toHaveBeenCalled();
   });
 });

@@ -7,9 +7,23 @@ const GRAPH = "https://graph.facebook.com/v21.0";
 // next channel should be tried instead of retrying.
 const NOT_REACHABLE = new Set([131026, 131047, 131051, 131021, 470]);
 
+/** Where to send a WhatsApp Cloud API request and how to sign it in. */
+export type CloudApi = { url: string; headers: Record<string, string> };
+
 /** Sends approved template messages through Meta's WhatsApp Cloud API. */
 export function createMeta(): Driver {
   const config = getConfig();
+  return cloudApiDriver({
+    url: `${GRAPH}/${config.WHATSAPP_PHONE_NUMBER_ID}/messages`,
+    headers: { Authorization: `Bearer ${config.WHATSAPP_API_TOKEN}` },
+  });
+}
+
+/**
+ * A driver for any service that takes Meta's WhatsApp Cloud API requests as
+ * they are (Meta itself, Kapso): only the address and the sign-in differ.
+ */
+export function cloudApiDriver(api: CloudApi): Driver {
   return {
     async send(message: OutgoingMessage): Promise<SendResult> {
       if (!message.providerTemplate && message.kind !== "auto_reply") {
@@ -29,9 +43,9 @@ export function createMeta(): Driver {
       }
       let response: Response;
       try {
-        response = await fetch(`${GRAPH}/${config.WHATSAPP_PHONE_NUMBER_ID}/messages`, {
+        response = await fetch(api.url, {
           method: "POST",
-          headers: { Authorization: `Bearer ${config.WHATSAPP_API_TOKEN}`, "Content-Type": "application/json" },
+          headers: { ...api.headers, "Content-Type": "application/json" },
           // A template when one is approved; plain text only for the reply inside
           // a chat the customer opened (WhatsApp allows that for 24 hours).
           body: JSON.stringify({

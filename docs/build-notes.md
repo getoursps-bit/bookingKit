@@ -1176,3 +1176,23 @@ Not done: browser tests not run (they still fail to start, T32); the page not
 yet checked by eye at phone width or in Hebrew or Arabic. The login page still
 sends everyone to setup while it is open, so an owner made before setup cannot
 sign in until it is done.
+
+## WhatsApp through Kapso (T34, Q25, 2026-12-15)
+
+What: a third messaging driver, `MESSAGING_DRIVER=kapso`, with `KAPSO_API_KEY`
+and `KAPSO_PHONE_NUMBER_ID`. Kapso takes Meta's Cloud API requests unchanged,
+signed with `X-API-Key`, at `https://api.kapso.ai/meta/whatsapp/v24.0/<id>/messages`,
+so the Meta driver's request code became `cloudApiDriver` and both drivers use
+it. Templates (`booking_confirmation`, `booking_reminder`...) are approved in the
+Kapso account under the same names. Also committed on its own: empty env keys
+count as not set (T32).
+
+Verified: `notify.test.ts` with a faked Kapso (address, API key, template body
+with values and the link button, not-reachable vs try-again, no call without an
+approved template); `config.test.ts`; `pnpm typecheck`; eslint on the changed
+files.
+
+Not done: no real message sent yet (waits for the templates' approval in
+Kapso). Kapso's incoming-message callbacks are not wired, so the auto reply
+still needs the meta driver. The move into a WhatsApp channel module (Q25) comes
+with the module rework.

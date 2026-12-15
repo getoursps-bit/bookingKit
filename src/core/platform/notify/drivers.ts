@@ -3,6 +3,7 @@ import type { Db } from "../db";
 import { createHttpEmail } from "./drivers/email-http";
 import { createGmail, createSmtp } from "./drivers/email-smtp";
 import { createFake, createOff } from "./drivers/fake";
+import { createKapso } from "./drivers/messaging-kapso";
 import { createMeta } from "./drivers/messaging-meta";
 import { createTwilio } from "./drivers/messaging-twilio";
 import { createWebPush } from "./drivers/push-web";
@@ -13,7 +14,7 @@ import type { Channel, Driver } from "./types";
 // the channel on. A new provider is a file in drivers/, a line here and its
 // keys in config.ts; nothing else in the app changes.
 const DRIVERS: { [C in NotifyChannel]: Record<string, () => Driver> } = {
-  messaging: { meta: createMeta, twilio: createTwilio },
+  messaging: { meta: createMeta, twilio: createTwilio, kapso: createKapso },
   email: { http: createHttpEmail, smtp: createSmtp, gmail: createGmail },
   push: { webpush: createWebPush },
 };

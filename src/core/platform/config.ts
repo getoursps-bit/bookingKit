@@ -24,6 +24,8 @@ export const DRIVER_KEYS = {
     ],
     /** WhatsApp or SMS through Twilio. */
     twilio: ["TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_FROM"],
+    /** WhatsApp through Kapso, which takes Meta's Cloud API requests. */
+    kapso: ["KAPSO_API_KEY", "KAPSO_PHONE_NUMBER_ID"],
   },
   email: {
     /** An email service with an HTTPS send API. */
@@ -54,7 +56,7 @@ export type ProviderName = (typeof PROVIDER_NAMES)[number];
 /** fake: built-in stand-in (local and CI). real: keys set. off: not set up, so its features are switched off. */
 export type ProviderMode = "fake" | "real" | "off";
 
-type Env = Record<string, unknown> & { MESSAGING_DRIVER: "meta" | "twilio"; EMAIL_DRIVER: "http" | "smtp" | "gmail" };
+type Env = Record<string, unknown> & { MESSAGING_DRIVER: "meta" | "twilio" | "kapso"; EMAIL_DRIVER: "http" | "smtp" | "gmail" };
 
 /** The driver a channel uses. */
 export function driverOf(channel: NotifyChannel, env: Env = getConfig()): string {
@@ -92,10 +94,12 @@ const schema = z
     WEBHOOK_SECRET_MESSAGING: optional,
     WHATSAPP_VERIFY_TOKEN: optional,
 
-    MESSAGING_DRIVER: z.enum(["meta", "twilio"]).default("meta"),
+    MESSAGING_DRIVER: z.enum(["meta", "twilio", "kapso"]).default("meta"),
     TWILIO_ACCOUNT_SID: optional,
     TWILIO_AUTH_TOKEN: optional,
     TWILIO_FROM: optional,
+    KAPSO_API_KEY: optional,
+    KAPSO_PHONE_NUMBER_ID: optional,
 
     EMAIL_DRIVER: z.enum(["http", "smtp", "gmail"]).default("http"),
     EMAIL_API_URL: optional,
