@@ -1192,7 +1192,13 @@ with values and the link button, not-reachable vs try-again, no call without an
 approved template); `config.test.ts`; `pnpm typecheck`; eslint on the changed
 files.
 
-Not done: no real message sent yet (waits for the templates' approval in
-Kapso). Kapso's incoming-message callbacks are not wired, so the auto reply
+Later (same day): `KAPSO_SANDBOX=true` sends the finished text instead of the
+template, for Kapso's shared sandbox number, which has none of our templates.
+Live test on the sandbox with `PROVIDERS=real`: the booking code and the
+confirmation with its link arrived on WhatsApp. `env.example` now leaves
+`VAPID_SUBJECT` empty, so push without keys counts as off, not half set.
+
+Not done: no business number of our own connected, so no templates created or
+approved yet. Kapso's incoming-message callbacks are not wired, so the auto reply
 still needs the meta driver. The move into a WhatsApp channel module (Q25) comes
 with the module rework.
